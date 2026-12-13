@@ -180,7 +180,7 @@ test("el total lo calcula el servidor; el pedido es idempotente", async () => {
     ],
   });
   assert.equal(q.status, 200, q.text);
-  assert.equal(q.json.quote.subtotalMinor, 540000 + 11250);
+  assert.equal(q.json.quote.subtotalMinor, 520000 + 11250, "Gamepass desde 2.000 Robux: 26 por Robux");
   const key = crypto.randomUUID();
   const body = { quoteId: q.json.quote.id, paymentMethod: "nequi", useBalance: false, acceptTerms: true, idempotencyKey: key };
   const o1 = await A.call("/api/checkout/order", body);
@@ -263,7 +263,7 @@ test("cashback se otorga una vez al entregar y se revierte al reembolsar; sin do
   }
   let me = (await A.call("/api/me")).json.summary;
   const cop = () => me.wallet.money.find((m) => m.unit === "COP");
-  const paid = 540000 + 11250;
+  const paid = 520000 + 11250;
   assert.equal(cop().available, Math.floor((paid * 100) / 10000), "1 % de cashback, una sola vez");
   // Un evento repetido no vuelve a sumar
   await A.call(`/api/test-provider/${ref}`, { outcome: "succeeded", scenario: "duplicate" });

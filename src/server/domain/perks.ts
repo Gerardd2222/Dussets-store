@@ -21,6 +21,8 @@ export interface MembershipRules {
   cashbackBonusBps: number;
   /** Cupón de bienvenida: descuento único en la siguiente compra (500 = 5 %). */
   welcomeDiscountBps: number;
+  /** Precio por volumen de Robux desde esta cantidad para miembros (los demás, desde el tramo normal). */
+  wholesaleFromRobux: number;
 }
 
 export interface MembershipState {
@@ -39,6 +41,7 @@ export const DEFAULT_MEMBERSHIP: MembershipRules = {
   annualMinor: 119_000,
   cashbackBonusBps: 200,
   welcomeDiscountBps: 500,
+  wholesaleFromRobux: 1_000,
 };
 
 export const bpsOf = (amountMinor: number, bps: number) => (amountMinor > 0 && bps > 0 ? Math.floor((amountMinor * bps) / 10_000) : 0);

@@ -1,3 +1,4 @@
+import { quoteOptionsFor } from "./robuxStore.ts";
 import "server-only";
 import { z } from "zod";
 import {
@@ -23,7 +24,7 @@ import { listAllMethods, providerById, providerForMethod, canCharge } from "./pa
 import { GatewayError } from "./payments/gateways/common.ts";
 import type { ProviderEvent } from "./payments/provider.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
-import { quoteRobux } from "./domain/robux.ts";
+import { PASS_POLICY_2026, quoteRobux } from "./domain/robux.ts";
 import { PROBLEM_TEXT } from "./domain/passRules.ts";
 import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
 import { bpsOf, extendUntil, isMember, membershipPrice, purchaseDiscount } from "./domain/perks.ts";
@@ -147,7 +148,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
       if (!pricing) throw new DomainError("currency", `Aún no hay precio de Robux en ${currency}.`, 409);
       let q;
       try {
-        q = quoteRobux(l.net, l.method, pricing);
+        q = quoteRobux(l.net, l.method, pricing, PASS_POLICY_2026, quoteOptionsFor(db, userId));
       } catch (e) {
         throw new DomainError("amount", (e as Error).message, 422);
       }

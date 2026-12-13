@@ -101,3 +101,20 @@ test("el precio de un ítem sale de los Robux oficiales y la tarifa de Dussets; 
   assert.equal(itemPriceMinor({ priceInRobux: null }, "COP", rates), null);
   assert.equal(itemPriceMinor({ priceInRobux: 400, overrideMinor: 9_900 }, "COP", rates), 9_900);
 });
+
+test("tramo de Gamepass: 27 por Robux y 26 desde 2.000; miembros desde 1.000", async () => {
+  const { quoteRobux, robuxForBudget, unitPrice, PASS_POLICY_2026 } = await import("../src/server/domain/robux.ts");
+  const p = { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] } };
+  assert.equal(quoteRobux(1_000, "gamepass", p).totalMinor, 27_000);
+  assert.equal(quoteRobux(1_999, "gamepass", p).totalMinor, 1_999 * 27);
+  const q = quoteRobux(2_000, "gamepass", p);
+  assert.equal(q.totalMinor, 52_000, "2.000 Robux a 26.000 el millar");
+  assert.equal(q.discountMinor, 2_000, "el ahorro se muestra como descuento");
+  assert.equal(quoteRobux(10_000, "gamepass", p).totalMinor, 260_000);
+  assert.equal(quoteRobux(2_000, "group", p).totalMinor, 50_000, "Grupo no cambia");
+  assert.equal(unitPrice(1_000, "gamepass", p, { tierFromOverride: 1_000 }), 26, "Plus: desde 1.000");
+  assert.equal(quoteRobux(1_000, "gamepass", p, PASS_POLICY_2026, { tierFromOverride: 1_000 }).totalMinor, 26_000);
+  // Con presupuesto se aprovecha el tramo: 52.000 alcanza para 2.000 (y no para 1.925 a 27).
+  assert.equal(robuxForBudget(52_000, "gamepass", p)!.net, 2_000);
+  assert.equal(robuxForBudget(51_999, "gamepass", p)!.net, 1_925);
+});

@@ -89,6 +89,9 @@ Volver del proveedor al navegador no confirma nada: la página del pedido lee el
 
 ## Página de Robux
 
+Identidad visual: negro, grafito y plata (`src/styles/theme.css`; el acento se cambia en las variables `--blue*`). Gamepass: 27 por Robux y 26 desde 2.000 (`settings.robuxPricing.COP.tiers`); los miembros Plus tienen ese precio desde 1.000.
+
+(Versión anterior, ya reemplazada:) 
 `components/robux/RobuxFlow.tsx`: paquetes (`ROBUX_PACKS` en `server/robuxStore.ts`), cantidad personalizada, método de entrega, métodos de pago por país, resumen con cashback y compras recientes reales. "Popular" solo aparece si los pedidos lo muestran (mínimo 3); "Mejor valor" solo si un paquete tiene descuento por volumen. La compra abre una ventana Cuenta → Entrega → Pago con las cuentas de Roblox ya usadas (`/api/me/recipients`). El botón "Cambiar precio en Roblox" abre la página de ventas del pase: `create.roblox.com/dashboard/creations/experiences/{universo}/passes/{pase}/sales`. Íconos de pases y fotos de perfil: `/api/roblox/pass-icon/[id]` y `/api/roblox/avatar/[id]` (`server/roblox/imageProxy.ts`).
 
 ## Referidos

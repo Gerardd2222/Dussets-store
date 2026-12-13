@@ -13,20 +13,19 @@ export function PerksBanner({ referral, membership }: { referral: ReferralRules;
         {referral.enabled && (
           <Link href="/cuenta/referidos" className="perk perk--ref">
             <span className="pill"><Gift size={14} aria-hidden="true" /> Referidos</span>
-            <h2>Tus amigos compran. <span>Tú ganas el {pct(referral.commissionBps)}.</span></h2>
-            <p>Comparte tu código: tu amigo ahorra {pct(referral.friendDiscountBps)} en su primera compra y tú recibes el {pct(referral.commissionBps)} de lo que compre como saldo.</p>
+            <h2>Invita amigos, <span>gana saldo.</span></h2>
+            <p>Tu amigo paga {pct(referral.friendDiscountBps)} menos en su primera compra y tú recibes el {pct(referral.commissionBps)} de lo que compre, para tus próximos Robux.</p>
             <span className="perk__cta">Crear mi código <ArrowRight size={16} aria-hidden="true" /></span>
             <div className="perk__art" aria-hidden="true">
-              <div className="perk__bal"><small><Wallet size={12} /> Tu saldo</small><strong>+2.000 COP</strong><span>Ejemplo: tu amigo compra 40.000 COP</span></div>
-              {["#f59e0b", "#06b6d4", "#8b5cf6", "#ec4899"].map((c, n) => <span key={n} className={`ref__dot ref__dot--${n}`} style={{ background: `radial-gradient(circle at 35% 30%, #fff8, ${c})` }} />)}
+              <div className="refcard refcard--mini"><span className="refcard__brand">DUSSETS · CÓDIGO DE AMIGO</span><span className="refcard__chip" /><strong className="refcard__code">TUCODIGO</strong><span className="refcard__foot"><span><Wallet size={11} /> +{pct(referral.commissionBps)} para ti</span></span></div>
             </div>
           </Link>
         )}
         {membership.enabled && (
           <Link href="/plus" className="perk perk--plus">
             <span className="pill"><Crown size={14} aria-hidden="true" /> {membership.name}</span>
-            <h2>Compra más, <span><BadgePercent size={30} aria-hidden="true" /> gana más</span></h2>
-            <p>+{pct(membership.cashbackBonusBps)} de cashback, cupón de bienvenida de {pct(membership.welcomeDiscountBps)} y prioridad en entregas.</p>
+            <h2>Paga menos por tus Robux <span><BadgePercent size={26} aria-hidden="true" /> Plus</span></h2>
+            <p>Precio rebajado desde {membership.wholesaleFromRobux.toLocaleString("es-CO")} Robux, +{pct(membership.cashbackBonusBps)} de saldo en cada compra, {pct(membership.welcomeDiscountBps)} de bienvenida y prioridad en entregas.</p>
             <span className="perk__price">Primer mes <strong><Money minor={membership.firstMonthMinor} currency="COP" /></strong></span>
             <span className="perk__cta">Ver la membresía <ArrowRight size={16} aria-hidden="true" /></span>
           </Link>

@@ -1,3 +1,4 @@
+import { quoteOptionsFor } from "./robuxStore.ts";
 import "server-only";
 import { z } from "zod";
 import { mutateDb, newId, readDb, audit, type PassVerification, type RobloxRecipient } from "./store.ts";
@@ -30,18 +31,19 @@ export const calcSchema = z.object({
   value: z.number().int().positive().max(1_000_000_000_000),
 });
 
-export async function calculate(input: z.infer<typeof calcSchema>) {
+export async function calculate(input: z.infer<typeof calcSchema>, userId: string | null = null) {
   const db = await readDb();
+  const opts = quoteOptionsFor(db, userId);
   const pricing = db.settings.robuxPricing[input.currency as CurrencyCode];
   if (!pricing) throw new DomainError("currency", "Aún no hay precio de Robux en esa moneda.", 409);
   if (input.by === "robux") {
     try {
-      return { ok: true as const, quote: quoteRobux(input.value, input.method, pricing), limits: { min: pricing.min, max: pricing.max } };
+      return { ok: true as const, quote: quoteRobux(input.value, input.method, pricing, PASS_POLICY_2026, opts), limits: { min: pricing.min, max: pricing.max } };
     } catch (e) {
       throw new DomainError("amount", (e as Error).message, 422);
     }
   }
-  const q = robuxForBudget(input.value, input.method, pricing);
+  const q = robuxForBudget(input.value, input.method, pricing, opts);
   if (!q) throw new DomainError("budget", "Ese presupuesto no alcanza el mínimo de Robux.", 422, { min: pricing.min });
   return { ok: true as const, quote: q, limits: { min: pricing.min, max: pricing.max } };
 }

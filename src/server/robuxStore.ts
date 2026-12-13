@@ -1,15 +1,22 @@
 import "server-only";
-import { readDb } from "./store.ts";
-import { quoteRobux, type RobuxMethod } from "./domain/robux.ts";
+import { readDb, type Db } from "./store.ts";
+import { PASS_POLICY_2026, quoteRobux, type QuoteOptions, type RobuxMethod } from "./domain/robux.ts";
+import { isMember } from "./domain/perks.ts";
 import type { CurrencyCode } from "./domain/money.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus } from "./domain/lifecycle.ts";
 import { maskUser } from "./services.ts";
 
 /** Paquetes que se muestran en la página de Robux (además de la cantidad personalizada). */
-export const ROBUX_PACKS = [400, 800, 1_700, 4_500, 10_000, 20_000];
+export const ROBUX_PACKS = [200, 400, 500, 1_000, 2_000, 4_000, 10_000];
 
 const avatarPath = (userId: number) => `/api/roblox/avatar/${userId}`;
+
+/** Opciones de precio de una persona: los miembros Plus tienen el precio por volumen desde menos Robux. */
+export function quoteOptionsFor(db: Db, userId: string | null | undefined): QuoteOptions {
+  const u = userId ? db.users.find((x) => x.id === userId) : undefined;
+  return isMember(u?.membership) && db.settings.membership.enabled ? { tierFromOverride: db.settings.membership.wholesaleFromRobux } : {};
+}
 
 /**
  * Datos de la página de Robux, calculados en el servidor:
@@ -21,13 +28,14 @@ const avatarPath = (userId: number) => `/api/roblox/avatar/${userId}`;
 export async function robuxStorefront(currency: CurrencyCode, userId: string | null) {
   const db = await readDb();
   const pricing = db.settings.robuxPricing[currency];
+  const opts = quoteOptionsFor(db, userId);
   const methods: RobuxMethod[] = ["group", "gamepass"];
   const packs = pricing
     ? Object.fromEntries(
         methods.map((m) => [
           m,
           ROBUX_PACKS.filter((n) => n >= pricing.min && n <= pricing.max).map((n) => {
-            const q = quoteRobux(n, m, pricing);
+            const q = quoteRobux(n, m, pricing, PASS_POLICY_2026, opts);
             return { net: n, totalMinor: q.totalMinor, discountMinor: q.discountMinor, gross: q.gross };
           }),
         ]),
@@ -58,6 +66,13 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
     packs,
     limits: pricing ? { min: pricing.min, max: pricing.max } : null,
     perThousand: pricing ? { group: pricing.minorPerRobux.group * 1000, gamepass: pricing.minorPerRobux.gamepass * 1000 } : null,
+    // Tramos de precio por método, ya con el inicio anticipado de los miembros Plus.
+    tiers: pricing
+      ? (Object.fromEntries(
+          methods.map((m) => [m, (pricing.tiers?.[m] ?? []).map((t) => ({ fromRobux: opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux, perThousand: t.minorPerRobux * 1000 }))]),
+        ) as Record<RobuxMethod, Array<{ fromRobux: number; perThousand: number }>>)
+      : null,
+    member: !!opts.tierFromOverride,
     popular: popular && popular[1] >= 3 ? popular[0] : null,
     deliveredCount: robuxLines.length,
     recent,

@@ -4,7 +4,7 @@ import Script from "next/script";
 import "@/styles/globals.css";
 import "@/styles/motion.css";
 import "@/styles/shop.css";
-import "@/styles/blue.css";
+import "@/styles/theme.css";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { MOTION_HEAD_SCRIPT } from "@/lib/motion/headScript";
 import { getCatalog } from "@/server/services";

@@ -2,18 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BadgePercent, Check, ChevronDown, Crown, Headphones, Loader2, Rocket, Sparkles, Wallet } from "lucide-react";
+import { ArrowRight, BadgePercent, Check, Crown, Headphones, Loader2, Rocket, Sparkles, TrendingDown, Wallet } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { Dialog } from "@/components/ui/Dialog";
 import { Money } from "@/components/ui/Money";
 import { LoginForm } from "@/components/account/LoginForm";
+import { RobuxIcon } from "@/components/ui/RobuxIcon";
+import { formatRobux } from "@/server/domain/money";
 
 type Plan = "monthly" | "annual";
 interface Info {
-  rules: { enabled: boolean; name: string; monthlyMinor: number; firstMonthMinor: number; annualMinor: number; cashbackBonusBps: number; welcomeDiscountBps: number };
+  rules: { enabled: boolean; name: string; monthlyMinor: number; firstMonthMinor: number; annualMinor: number; cashbackBonusBps: number; welcomeDiscountBps: number; wholesaleFromRobux: number };
   prices: { monthly: number; monthlyRegular: number; annual: number; annualPerMonth: number; annualSavingPct: number; firstMonthApplies: boolean };
   state: { plan: Plan; since: string; until: string; welcomeUsed: boolean; active: boolean } | null;
   baseCashbackBps: number;
+  robux: { normal: number; tierFrom: number; tierUnit: number } | null;
 }
 interface QuoteMethod { method: string; name: string; available: boolean; reason?: string; feeMinor: number; totalMinor: number }
 const pct = (bps: number) => `${(bps / 100).toLocaleString("es-CO")} %`;
@@ -40,18 +43,18 @@ function Subscribe({ open, onClose, plan, info }: { open: boolean; onClose: () =
 
   const fee = quote?.methods.find((m) => m.method === method);
   return (
-    <Dialog open={open} onClose={onClose} label={`Suscribirme a ${info.rules.name}`} className="sub">
+    <Dialog open={open} onClose={onClose} label={`Activar ${info.rules.name}`} className="sub">
       <div className="sub__head">
-        <span className="plus-ico" aria-hidden="true"><Crown size={22} /></span>
-        <div><strong>{info.rules.name}</strong><span className="muted">{plan === "annual" ? "Plan anual · 12 meses" : info.prices.firstMonthApplies ? "Primer mes" : "Plan mensual · 1 mes"}</span></div>
+        <span className="plus-ico" aria-hidden="true"><Crown size={20} /></span>
+        <div><strong>{info.rules.name}</strong><span className="muted">{plan === "annual" ? "12 meses" : info.prices.firstMonthApplies ? "Primer mes" : "1 mes"}</span></div>
       </div>
       <div className="sub__body">
         {!user ? (
-          sessionLoaded && <><h3>Entra para suscribirte</h3><LoginForm compact onDone={() => {}} /></>
+          sessionLoaded && <><h3>Entra para activarla</h3><LoginForm compact onDone={() => {}} /></>
         ) : err ? (
           <p className="field__error" role="alert">{err}</p>
         ) : !quote ? (
-          <p className="muted"><Loader2 size={16} className="spin" aria-hidden="true" /> Preparando tu suscripción…</p>
+          <p className="muted"><Loader2 size={16} className="spin" aria-hidden="true" /> Preparando…</p>
         ) : (
           <>
             <div className="paymethods" role="radiogroup" aria-label="Método de pago">
@@ -67,7 +70,7 @@ function Subscribe({ open, onClose, plan, info }: { open: boolean; onClose: () =
               {fee && fee.feeMinor > 0 && <div><dt>Cargo del método</dt><dd><Money minor={fee.feeMinor} currency="COP" /></dd></div>}
               <div className="sub__total"><dt>Total</dt><dd><Money minor={fee?.totalMinor ?? quote.subtotalMinor} currency="COP" /></dd></div>
             </dl>
-            <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /> <span>Acepto los términos. La membresía no se renueva sola: te avisamos antes de que venza.</span></label>
+            <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /> <span>Acepto los términos. No se renueva sola: te avisamos antes de que venza.</span></label>
           </>
         )}
       </div>
@@ -97,6 +100,52 @@ function Subscribe({ open, onClose, plan, info }: { open: boolean; onClose: () =
   );
 }
 
+/** Compara un mes comprando Robux por Gamepass sin Plus y con Plus, con los precios reales de la tienda. */
+function Compare({ info }: { info: Info }) {
+  const [robux, setRobux] = useState(1_000);
+  if (!info.robux) return null;
+  const r = info.rules;
+  const unit = (n: number, member: boolean) => (n >= (member ? Math.min(info.robux!.tierFrom, r.wholesaleFromRobux) : info.robux!.tierFrom) ? info.robux!.tierUnit : info.robux!.normal);
+  const without = robux * unit(robux, false);
+  const withPlus = robux * unit(robux, true);
+  const cbWithout = Math.floor((without * info.baseCashbackBps) / 10_000);
+  const cbWith = Math.floor((withPlus * (info.baseCashbackBps + r.cashbackBonusBps)) / 10_000);
+  const welcome = Math.floor((withPlus * r.welcomeDiscountBps) / 10_000);
+  return (
+    <section className="pcmp">
+      <div className="pcmp__intro">
+        <p className="eyebrow">Haz la cuenta</p>
+        <h2>¿Cuánto te deja Plus?</h2>
+        <p className="muted">Elige cuántos Robux compras al mes por Gamepass. Usamos los precios de hoy de la tienda.</p>
+        <div className="pcmp__picks">
+          {[500, 1_000, 1_500, 2_000, 4_000, 10_000].map((n) => (
+            <button key={n} type="button" className={`qpick ${robux === n ? "is-on" : ""}`} onClick={() => setRobux(n)}><strong>{formatRobux(n)}</strong><small>Robux al mes</small></button>
+          ))}
+        </div>
+      </div>
+      <div className="pcmp__cols">
+        <div className="pcmp__col">
+          <span className="pcmp__tag">Sin Plus</span>
+          <dl>
+            <div><dt>Pagas</dt><dd><Money minor={without} currency="COP" /></dd></div>
+            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWithout} currency="COP" /></dd></div>
+          </dl>
+        </div>
+        <div className="pcmp__col pcmp__col--plus">
+          <span className="pcmp__tag"><Crown size={13} aria-hidden="true" /> Con Plus</span>
+          <dl>
+            <div><dt>Pagas</dt><dd><Money minor={withPlus} currency="COP" /></dd></div>
+            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWith} currency="COP" /></dd></div>
+            <div><dt>Cupón el primer mes</dt><dd>−<Money minor={welcome} currency="COP" /></dd></div>
+          </dl>
+          <p className="pcmp__diff">Cada mes te quedan <strong><Money minor={without - withPlus + cbWith - cbWithout} currency="COP" /></strong> más a favor{welcome ? <>, y <Money minor={welcome} currency="COP" /> extra el primer mes</> : null}.</p>
+        </div>
+      </div>
+      <p className="muted pcmp__fine">Compáralo con el precio del plan ({info.prices.firstMonthApplies ? <><Money minor={r.firstMonthMinor} currency="COP" /> el primer mes, luego </> : null}<Money minor={r.monthlyMinor} currency="COP" /> al mes). Rinde más si compras seguido o en cantidades de {formatRobux(r.wholesaleFromRobux)} a {formatRobux(info.robux.tierFrom - 1)} Robux.</p>
+    </section>
+  );
+}
+
 export function PlusPage() {
   const { user } = useStore();
   const [info, setInfo] = useState<Info | null>(null);
@@ -109,72 +158,89 @@ export function PlusPage() {
 
   if (!info) return <p className="muted">Cargando…</p>;
   const r = info.rules;
-  const benefits = [
-    { icon: Wallet, title: `+${pct(r.cashbackBonusBps)} de cashback`, text: `Recibes ${pct(info.baseCashbackBps + r.cashbackBonusBps)} o más en saldo en cada compra (según tu nivel), en lugar de ${pct(info.baseCashbackBps)}.` },
-    { icon: BadgePercent, title: `Cupón de bienvenida ${pct(r.welcomeDiscountBps)}`, text: "Descuento en tu siguiente compra de Robux o ítems apenas te suscribes." },
-    { icon: Rocket, title: "Prioridad en entregas", text: "Tus pedidos van primero en la cola de entregas." },
-    { icon: Headphones, title: "Soporte prioritario", text: "Tus mensajes se atienden primero en horario de soporte." },
-    { icon: Sparkles, title: "Insignia Plus", text: "Se ve en tu cuenta y en tus reseñas." },
-  ];
-  const price = plan === "annual" ? info.prices.annual : info.prices.monthly;
   const active = info.state?.active;
+  const buy = (p: Plan) => { setPlan(p); setOpen(true); };
 
   return (
-    <div className="plus">
-      <section className="plus__hero">
-        <div className="plus__copy">
-          <span className="pill"><Crown size={14} aria-hidden="true" /> {r.name}</span>
-          <h1>Compra más, <span className="plus__hl"><BadgePercent size={44} aria-hidden="true" /> gana más</span></h1>
-          <p>La membresía de Dussets: más cashback en cada compra, un cupón de bienvenida y prioridad en tus pedidos. {info.prices.firstMonthApplies ? <>Tu <strong>primer mes cuesta solo <Money minor={r.firstMonthMinor} currency="COP" /></strong>.</> : null}</p>
-          <div className="btn-row">
-            {active ? (
-              <span className="plus__active"><Check size={16} aria-hidden="true" /> Activa hasta el {fmtDate(info.state!.until)}</span>
-            ) : null}
-            <button type="button" className="btn btn--primary" onClick={() => setOpen(true)}>{active ? "Renovar" : "Suscribirme"} <ArrowRight size={16} aria-hidden="true" /></button>
-            <a href="#beneficios" className="btn btn--secondary">Ver beneficios <ChevronDown size={16} aria-hidden="true" /></a>
-          </div>
+    <div className="plus2">
+      <section className="plus2__hero">
+        <div className="plus2__copy">
+          <p className="eyebrow">{r.name}</p>
+          <h1>Paga menos por tus Robux. <span className="chrome-text">Recupera más en cada compra.</span></h1>
+          <p className="muted">La membresía de Dussets para quienes compran seguido. {info.prices.firstMonthApplies ? <>Pruébala: el primer mes cuesta <strong><Money minor={r.firstMonthMinor} currency="COP" /></strong>.</> : null}</p>
+          {active && <p className="plus2__active"><Check size={16} aria-hidden="true" /> Tu membresía está activa hasta el {fmtDate(info.state!.until)}.</p>}
         </div>
-
-        <div className="plus__card">
-          <div className="plus__card-head">
-            <span className="plus-ico" aria-hidden="true"><Crown size={22} /></span>
-            <div><small>{r.name.toUpperCase()}</small><strong>Membresía premium</strong></div>
-          </div>
-          <div className="seg plus__seg" role="tablist" aria-label="Plan">
-            <button type="button" role="tab" aria-selected={plan === "monthly"} className={plan === "monthly" ? "is-on" : ""} onClick={() => setPlan("monthly")}>Mensual</button>
-            <button type="button" role="tab" aria-selected={plan === "annual"} className={plan === "annual" ? "is-on" : ""} onClick={() => setPlan("annual")}>Anual <em>−{info.prices.annualSavingPct}%</em></button>
-          </div>
-          <div className="plus__price">
-            <strong><Money minor={price} currency="COP" /></strong>
-            <span>{plan === "annual" ? "/año" : info.prices.firstMonthApplies ? "primer mes" : "/mes"}</span>
-          </div>
-          <p className="muted plus__fine">
-            {plan === "annual"
-              ? <>Equivale a <Money minor={info.prices.annualPerMonth} currency="COP" /> al mes. Ahorras {info.prices.annualSavingPct} % frente al plan mensual.</>
-              : info.prices.firstMonthApplies
-                ? <>Después, <Money minor={info.prices.monthlyRegular} currency="COP" /> al mes si renuevas. No se cobra solo.</>
-                : <>Pagas mes a mes. No se renueva sola: te avisamos antes de que venza.</>}
-          </p>
-          <ul className="plus__list">
-            {benefits.map((b) => <li key={b.title}><span><b.icon size={16} aria-hidden="true" /></span>{b.title}</li>)}
-          </ul>
-          <button type="button" className="btn btn--primary btn--block" onClick={() => setOpen(true)}>{active ? "Renovar" : "Suscribirme"} · <Money minor={price} currency="COP" /></button>
+        <div className="mcard" aria-hidden="true">
+          <span className="mcard__brand">DUSSETS</span>
+          <span className="mcard__chip" />
+          <span className="mcard__plus"><Crown size={16} /> PLUS</span>
+          <span className="mcard__name">{user?.username ? `@${user.username}` : "TU NOMBRE AQUÍ"}</span>
+          <span className="mcard__since">{active ? `HASTA ${new Date(info.state!.until).toLocaleDateString("es-CO", { month: "2-digit", year: "2-digit" })}` : "MIEMBRO"}</span>
         </div>
       </section>
 
-      <section id="beneficios" className="plus__benefits">
-        <h2>Lo que incluye</h2>
-        <div className="plus__grid">
-          {benefits.map((b) => (
-            <article key={b.title} className="card plus__benefit">
-              <span className="plus-ico plus-ico--sm" aria-hidden="true"><b.icon size={18} /></span>
-              <h3>{b.title}</h3>
-              <p className="muted">{b.text}</p>
-            </article>
-          ))}
-        </div>
-        <p className="muted plus__note">Ejemplo: en una compra de 100.000 COP recibes {(100_000 * (info.baseCashbackBps + r.cashbackBonusBps) / 10_000).toLocaleString("es-CO")} COP de saldo con Plus, frente a {(100_000 * info.baseCashbackBps / 10_000).toLocaleString("es-CO")} COP sin Plus. El cupón de bienvenida no se suma al descuento de referido: se aplica el mayor.</p>
+      <section className="plans">
+        <article className="plan">
+          <h2>Mensual</h2>
+          {info.prices.firstMonthApplies ? (
+            <p className="plan__price"><strong><Money minor={r.firstMonthMinor} currency="COP" /></strong><span>primer mes</span></p>
+          ) : (
+            <p className="plan__price"><strong><Money minor={r.monthlyMinor} currency="COP" /></strong><span>/ mes</span></p>
+          )}
+          <p className="muted">{info.prices.firstMonthApplies ? <>Después <Money minor={r.monthlyMinor} currency="COP" /> al mes, solo si renuevas.</> : "Renuevas cuando quieras. Nada se cobra solo."}</p>
+          <button type="button" className="btn btn--secondary btn--block" onClick={() => buy("monthly")}>{active ? "Renovar un mes" : "Empezar"}</button>
+        </article>
+        <article className="plan plan--best">
+          <span className="plan__save">Ahorras <Money minor={r.monthlyMinor * 12 - r.annualMinor} currency="COP" /></span>
+          <h2>Anual</h2>
+          <p className="plan__price"><strong><Money minor={r.annualMinor} currency="COP" /></strong><span>/ año</span></p>
+          <p className="muted">Sale a <Money minor={info.prices.annualPerMonth} currency="COP" /> al mes: {info.prices.annualSavingPct} % menos que pagar mes a mes.</p>
+          <button type="button" className="btn btn--primary btn--block" onClick={() => buy("annual")}>{active ? "Renovar un año" : "Elegir anual"} <ArrowRight size={16} aria-hidden="true" /></button>
+        </article>
       </section>
+
+      <section className="perks2">
+        <article className="perk2 perk2--wide">
+          <div>
+            <span className="perk2__ico"><TrendingDown size={18} aria-hidden="true" /></span>
+            <h3>Precio rebajado desde {formatRobux(r.wholesaleFromRobux)} Robux</h3>
+            <p className="muted">{info.robux ? <>Sin Plus, el precio de <Money minor={info.robux.tierUnit * 1000} currency="COP" /> por 1.000 empieza en {formatRobux(info.robux.tierFrom)} Robux. Con Plus lo tienes desde {formatRobux(r.wholesaleFromRobux)}.</> : "Pagas el precio por volumen con menos Robux."}</p>
+          </div>
+          {info.robux && (
+            <div className="perk2__demo">
+              <div className="perk2__line"><span><RobuxIcon size={14} /> 1.000 Robux</span><s><Money minor={info.robux.normal * 1000} currency="COP" /></s></div>
+              <div className="perk2__line perk2__line--plus"><span><Crown size={14} /> Con Plus</span><strong><Money minor={info.robux.tierUnit * 1000} currency="COP" /></strong></div>
+            </div>
+          )}
+        </article>
+        <article className="perk2">
+          <span className="perk2__ico"><Wallet size={18} aria-hidden="true" /></span>
+          <h3>+{pct(r.cashbackBonusBps)} de saldo en cada compra</h3>
+          <p className="muted">Recibes {pct(info.baseCashbackBps + r.cashbackBonusBps)} o más (según tu nivel) en vez de {pct(info.baseCashbackBps)}. Lo usas en tu próximo pedido.</p>
+        </article>
+        <article className="perk2">
+          <span className="perk2__ico"><BadgePercent size={18} aria-hidden="true" /></span>
+          <h3>{pct(r.welcomeDiscountBps)} de descuento al activarla</h3>
+          <p className="muted">Se aplica solo en tu siguiente compra de Robux o ítems.</p>
+        </article>
+        <article className="perk2">
+          <span className="perk2__ico"><Rocket size={18} aria-hidden="true" /></span>
+          <h3>Tus pedidos, primero</h3>
+          <p className="muted">Van delante en la cola de entregas.</p>
+        </article>
+        <article className="perk2">
+          <span className="perk2__ico"><Headphones size={18} aria-hidden="true" /></span>
+          <h3>Soporte primero</h3>
+          <p className="muted">Tus mensajes se responden antes en horario de atención.</p>
+        </article>
+        <article className="perk2">
+          <span className="perk2__ico"><Sparkles size={18} aria-hidden="true" /></span>
+          <h3>Insignia Plus</h3>
+          <p className="muted">Se ve en tu cuenta y junto a tus reseñas.</p>
+        </article>
+      </section>
+
+      <Compare info={info} />
 
       <Subscribe open={open} onClose={() => setOpen(false)} plan={plan} info={info} />
     </div>

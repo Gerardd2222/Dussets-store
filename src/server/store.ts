@@ -457,7 +457,8 @@ export const DEFAULT_SETTINGS: Settings = {
   itemRates: { COP: { minorPerRobux: 25, roundToMinor: 50 } },
   robuxPricing: {
     // Precios por Robux iguales a la tabla publicada por Dussets (Grupo $25, Gamepass $27 por Robux).
-    COP: { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [] },
+    // Gamepass desde 2.000 Robux: 26 por Robux (1.000 por 26.000).
+    COP: { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] } },
   },
   paymentFees: { nequi: { bps: 0, fixedMinor: 0 }, bancolombia: { bps: 0, fixedMinor: 0 }, binance: { bps: 0, fixedMinor: 0 }, paypal: { bps: 0, fixedMinor: 0 } },
   rewards: {
@@ -628,6 +629,9 @@ async function load(): Promise<Db> {
     db.passwordResets ??= [];
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
+    db.settings.membership.wholesaleFromRobux ??= DEFAULT_MEMBERSHIP.wholesaleFromRobux;
+    // Precio por volumen de Gamepass (26 desde 2.000), si la base es anterior a este tramo.
+    if (db.settings.robuxPricing.COP && !db.settings.robuxPricing.COP.tiers) db.settings.robuxPricing.COP.tiers = { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] };
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
     if (missing.length) {

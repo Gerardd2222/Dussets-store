@@ -60,6 +60,26 @@ export interface RobuxPricing {
   max: number;
   /** Descuentos por volumen en puntos básicos (100 = 1 %), desde una cantidad. Vacío = sin descuento. */
   volumeDiscounts: Array<{ fromRobux: number; bps: number }>;
+  /**
+   * Precio por Robux rebajado desde una cantidad, por método (p. ej. Gamepass a 26 desde 2.000).
+   * Es exacto (sin redondeos de porcentaje): el ahorro se muestra como descuento por volumen.
+   */
+  tiers?: Partial<Record<RobuxMethod, Array<{ fromRobux: number; minorPerRobux: number }>>>;
+}
+
+/** Opciones del cliente: los miembros pueden tener el precio por volumen desde una cantidad menor. */
+export interface QuoteOptions {
+  tierFromOverride?: number | null;
+}
+
+/** Precio unitario aplicable a `net` (el menor de los tramos alcanzados). */
+export function unitPrice(net: number, method: RobuxMethod, p: RobuxPricing, opts: QuoteOptions = {}): number {
+  let unit = p.minorPerRobux[method];
+  for (const t of p.tiers?.[method] ?? []) {
+    const from = opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux;
+    if (net >= from && t.minorPerRobux < unit) unit = t.minorPerRobux;
+  }
+  return unit;
 }
 
 export interface RobuxQuote {
@@ -79,15 +99,17 @@ function discountBps(net: number, p: RobuxPricing): number {
   return bps;
 }
 
-export function quoteRobux(net: number, method: RobuxMethod, p: RobuxPricing, policy: RevenuePolicy = PASS_POLICY_2026): RobuxQuote {
+export function quoteRobux(net: number, method: RobuxMethod, p: RobuxPricing, policy: RevenuePolicy = PASS_POLICY_2026, opts: QuoteOptions = {}): RobuxQuote {
   assertPositiveInt(net, "net");
   if (net < p.min || net > p.max) throw new RangeError(`La cantidad debe estar entre ${p.min} y ${p.max} Robux`);
   const unit = p.minorPerRobux[method];
   assertPositiveInt(unit, "minorPerRobux");
   const subtotal = net * unit;
   if (!Number.isSafeInteger(subtotal)) throw new RangeError("Importe fuera de rango");
-  // El descuento se redondea hacia abajo: nunca favorece a la tienda con decimales.
-  const discount = Math.floor((subtotal * discountBps(net, p)) / 10_000);
+  // Tramo de precio (exacto) y después el porcentaje por volumen, redondeado hacia abajo:
+  // nunca favorece a la tienda con decimales.
+  const tierSaving = net * (unit - unitPrice(net, method, p, opts));
+  const discount = tierSaving + Math.floor(((subtotal - tierSaving) * discountBps(net, p)) / 10_000);
   return {
     net,
     method,
@@ -107,10 +129,11 @@ export function quoteRobux(net: number, method: RobuxMethod, p: RobuxPricing, po
  * rango. Dentro de cada tramo (mismo porcentaje) sí lo es: se busca el máximo de cada tramo y se
  * devuelve el mayor.
  */
-export function robuxForBudget(budgetMinor: number, method: RobuxMethod, p: RobuxPricing): RobuxQuote | null {
+export function robuxForBudget(budgetMinor: number, method: RobuxMethod, p: RobuxPricing, opts: QuoteOptions = {}): RobuxQuote | null {
   if (!Number.isSafeInteger(budgetMinor) || budgetMinor <= 0) return null;
-  const total = (n: number) => quoteRobux(n, method, p).totalMinor;
-  const cuts = [...new Set([p.min, ...p.volumeDiscounts.map((d) => d.fromRobux)])]
+  const total = (n: number) => quoteRobux(n, method, p, PASS_POLICY_2026, opts).totalMinor;
+  const tierCuts = (p.tiers?.[method] ?? []).map((t) => (opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux));
+  const cuts = [...new Set([p.min, ...p.volumeDiscounts.map((d) => d.fromRobux), ...tierCuts])]
     .filter((c) => c >= p.min && c <= p.max)
     .sort((a, b) => a - b);
   let best: number | null = null;
@@ -126,5 +149,5 @@ export function robuxForBudget(budgetMinor: number, method: RobuxMethod, p: Robu
     }
     if (best === null || lo > best) best = lo;
   });
-  return best === null ? null : quoteRobux(best, method, p);
+  return best === null ? null : quoteRobux(best, method, p, PASS_POLICY_2026, opts);
 }

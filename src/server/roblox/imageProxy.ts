@@ -24,7 +24,7 @@ export async function proxyRobloxImage(url: string | null): Promise<Response> {
 
 /** Imagen generada (SVG) para la simulación de Roblox. */
 export function svgPlaceholder(seed: number, label: string, kind: "user" | "pass"): Response {
-  const palette = ["#1d4ed8", "#2563eb", "#0ea5e9", "#4f46e5", "#0891b2", "#3b82f6"];
+  const palette = ["#3f3f46", "#52525b", "#27272a", "#71717a", "#44403c", "#57534e"];
   const bg = palette[seed % palette.length];
   const safe = label.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase();
   const body =

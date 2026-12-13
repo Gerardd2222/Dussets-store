@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Gift, Link2, Send, Share2, Trophy, Users, Wallet, Percent, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Copy, Gift, Link2, Minus, Plus, Send, Trophy, Users, Wallet, X } from "lucide-react";
 import { apiFetch } from "@/features/store/StoreProvider";
-import { Dialog } from "@/components/ui/Dialog";
 import { Money } from "@/components/ui/Money";
 import { relativeTime } from "@/features/activity/useActivity";
 
@@ -19,205 +18,206 @@ interface Panel {
   ranking: Array<{ position: number; name: string; buyers: number; you: boolean }>;
 }
 
-const TUTORIAL_KEY = "ds_ref_tutorial_v1";
+const GUIDE_KEY = "ds_ref_guide_hidden";
 const pct = (bps: number) => `${(bps / 100).toLocaleString("es-CO")} %`;
 
-function Tutorial({ open, onClose, rules }: { open: boolean; onClose: () => void; rules: Panel["rules"] }) {
-  const [i, setI] = useState(0);
-  const slides = [
-    { art: <div className="tut__art tut__art--hub"><span><Share2 size={16} /> Compartir</span><span><Wallet size={16} /> Comisiones</span><span className="tut__me"><Users size={30} /></span><span><Trophy size={16} /> Ranking</span><span><Users size={16} /> Invitados</span></div>, title: "Así funciona tu panel", text: "Aquí compartes tu código, ves lo que ganas y sigues a tus amigos. Te lo mostramos en tres pasos cortos." },
-    { art: <div className="tut__art"><div className="tut__code"><Link2 size={18} /> Tu código</div><div className="tut__nets"><span>WhatsApp</span><span>Telegram</span><span>Discord</span><span>TikTok</span><span>X</span></div></div>, title: "Tu código, listo para compartir", text: `Tienes tu enlace y un mensaje listo para WhatsApp, Discord, TikTok y más. Tus amigos entran con ${pct(rules.friendDiscountBps)} de descuento en su primera compra.` },
-    { art: <div className="tut__art"><div className="tut__calc"><div><span>Si un amigo compra</span><strong>40.000 COP</strong></div><div><span>Tú ganas <em>{pct(rules.commissionBps)}</em></span><strong className="is-ok">{(40_000 * rules.commissionBps / 10_000).toLocaleString("es-CO")} COP</strong></div></div></div>, title: "Cuando tu amigo compra, una parte es tuya", text: "Tu parte es un porcentaje de lo que pagan en Dussets. Se suma a tu saldo cuando su pedido se entrega por completo." },
-    { art: <div className="tut__art tut__art--podium"><span className="p2">2</span><span className="p1">1</span><span className="p3">3</span></div>, title: "Sigue a tus amigos y sube en el ranking", text: "En Invitados ves quién entró con tu código y quién ya compró. En Ranking, quién trajo más amigos que compran." },
-  ];
-  const s = slides[i]!;
+function Stepper({ value, onChange, min, max, step, label, format }: { value: number; onChange: (n: number) => void; min: number; max: number; step: number; label: string; format: (n: number) => React.ReactNode }) {
   return (
-    <Dialog open={open} onClose={onClose} label="Cómo funciona el programa de referidos" className="tut">
-      {s.art}
-      <div className="tut__dots" aria-hidden="true">{slides.map((_, n) => <span key={n} className={n <= i ? "is-on" : ""} />)}</div>
-      <div className="tut__body">
-        <h2>{s.title}</h2>
-        <p className="muted">{s.text}</p>
+    <div className="stepper">
+      <span className="stepper__label">{label}</span>
+      <div className="stepper__ctl">
+        <button type="button" aria-label={`Menos: ${label}`} onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}><Minus size={16} /></button>
+        <strong>{format(value)}</strong>
+        <button type="button" aria-label={`Más: ${label}`} onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}><Plus size={16} /></button>
       </div>
-      <div className="tut__foot">
-        {i < slides.length - 1 ? <button type="button" className="link-btn" onClick={onClose}>Saltar</button> : <span />}
-        <div className="btn-row">
-          {i > 0 && <button type="button" className="icon-btn" aria-label="Anterior" onClick={() => setI(i - 1)}><ArrowLeft size={16} /></button>}
-          {i < slides.length - 1 ? (
-            <button type="button" className="btn btn--primary" onClick={() => setI(i + 1)}>Siguiente <ArrowRight size={16} aria-hidden="true" /></button>
-          ) : (
-            <button type="button" className="btn btn--primary" onClick={onClose}>Empezar</button>
-          )}
-        </div>
-      </div>
-    </Dialog>
-  );
-}
-
-function ShareButtons({ link, code, discount }: { link: string; code: string; discount: string }) {
-  const [copied, setCopied] = useState<string | null>(null);
-  const msg = `Compra Robux e ítems de Roblox en Dussets Store con mi código ${code} y te llevas ${discount} de descuento en tu primera compra: ${link}`;
-  const copy = (what: string, text: string) => navigator.clipboard?.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(null), 1500); }).catch(() => {});
-  const nets = [
-    { id: "whatsapp", label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(msg)}` },
-    { id: "telegram", label: "Telegram", href: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg)}` },
-    { id: "x", label: "X", href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}` },
-  ];
-  return (
-    <div className="share">
-      {nets.map((n) => <a key={n.id} className={`share__btn share__btn--${n.id}`} href={n.href} target="_blank" rel="noopener noreferrer"><Send size={15} aria-hidden="true" /> {n.label}</a>)}
-      <button type="button" className="share__btn" onClick={() => copy("discord", msg)}>{copied === "discord" ? <Check size={15} /> : <Copy size={15} />} Discord</button>
-      <button type="button" className="share__btn" onClick={() => copy("tiktok", msg)}>{copied === "tiktok" ? <Check size={15} /> : <Copy size={15} />} TikTok</button>
-      <button type="button" className="share__btn" onClick={() => copy("msg", msg)}>{copied === "msg" ? <Check size={15} /> : <Copy size={15} />} Copiar mensaje</button>
     </div>
   );
 }
 
-const FAQ = (r: Panel["rules"]) => [
-  { q: "¿Cuánto gano exactamente?", a: `El ${pct(r.commissionBps)} de lo que paga cada amigo que entró con tu código, en cada compra de productos (la membresía no cuenta).` },
-  { q: "¿Cuándo llega lo que gano?", a: "Aparece como pendiente cuando tu amigo paga y pasa a disponible cuando su pedido se entrega por completo. Si el pedido se reembolsa, la comisión se anula." },
-  { q: "¿Qué puedo hacer con el saldo?", a: "Usarlo al pagar cualquier compra en Dussets. Lo ves en Billetera y en Transacciones." },
-  { q: "¿Qué gana mi amigo?", a: `${pct(r.friendDiscountBps)} de descuento en su primera compra, aplicado automáticamente al pagar.` },
-  { q: "¿Puedo usar mi propio código?", a: "No. Un código solo vale para cuentas nuevas de otras personas, antes de su primera compra." },
-];
+function Share({ link, code, discount }: { link: string; code: string; discount: string }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const msg = `Te paso mi código de Dussets Store: ${code}. Con él tienes ${discount} de descuento en tu primera compra de Robux o ítems. ${link}`;
+  const copy = (what: string, text: string) => navigator.clipboard?.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(null), 1500); }).catch(() => {});
+  return (
+    <div className="rshare">
+      <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><Send size={14} aria-hidden="true" /> WhatsApp</a>
+      <a href={`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><Send size={14} aria-hidden="true" /> Telegram</a>
+      <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><Send size={14} aria-hidden="true" /> X</a>
+      <button type="button" onClick={() => copy("msg", msg)}>{copied === "msg" ? <Check size={14} /> : <Copy size={14} />} Mensaje para Discord o TikTok</button>
+    </div>
+  );
+}
 
 export function ReferralPanel() {
   const [p, setP] = useState<Panel | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [tut, setTut] = useState(false);
+  const [guide, setGuide] = useState(true);
   const [desired, setDesired] = useState("");
   const [friendCode, setFriendCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
-  const [sale, setSale] = useState(40_000);
+  const [friends, setFriends] = useState(3);
+  const [spend, setSpend] = useState(30_000);
   const [copied, setCopied] = useState(false);
-  const [tab, setTab] = useState<"invitados" | "comisiones" | "ranking">("invitados");
+  const [view, setView] = useState<"actividad" | "ranking">("actividad");
 
   const load = () => apiFetch<Panel>("/api/referrals/panel").then(setP).catch((e) => setErr((e as Error).message));
   useEffect(() => {
     void load();
     try {
-      if (!localStorage.getItem(TUTORIAL_KEY)) setTut(true);
+      setGuide(!localStorage.getItem(GUIDE_KEY));
     } catch {}
   }, []);
-  const closeTut = () => {
-    setTut(false);
-    try { localStorage.setItem(TUTORIAL_KEY, "1"); } catch {}
+  const hideGuide = () => {
+    setGuide(false);
+    try { localStorage.setItem(GUIDE_KEY, "1"); } catch {}
   };
 
   if (err) return <p className="field__error">{err}</p>;
   if (!p) return <p className="muted">Cargando…</p>;
   const r = p.rules;
   const steps = [
-    { done: !!p.code, title: "Crea tu código y compártelo", text: `Tu amigo entra con ${pct(r.friendDiscountBps)} de descuento en su primera compra.` },
-    { done: p.stats.buyers > 0, title: "Tu amigo compra", text: `Te llevas el ${pct(r.commissionBps)} de lo que paga. Cada compra suma.` },
-    { done: p.stats.availableMinor > 0, title: "Recibes tu saldo", text: "Llega a tu billetera cuando su pedido se entrega, y lo usas al pagar." },
+    { done: !!p.code, title: "Crea tu código", text: "Elige uno fácil de recordar o deja que lo creemos por ti." },
+    { done: p.stats.invited > 0, title: "Compártelo", text: `Tu amigo entra con tu enlace y tiene ${pct(r.friendDiscountBps)} de descuento en su primera compra.` },
+    { done: p.stats.availableMinor > 0, title: "Recibe saldo", text: `Te llevas el ${pct(r.commissionBps)} de lo que pague. Llega a tu saldo cuando su pedido se entrega.` },
   ];
-  const doneCount = steps.filter((s) => s.done).length;
+  const monthly = Math.floor((friends * spend * r.commissionBps) / 10_000);
+  const activity = [
+    ...p.invited.map((u) => ({ at: u.joinedAt, icon: <Users size={15} />, title: `${u.name} se unió con tu código`, meta: `${u.purchases} ${u.purchases === 1 ? "compra" : "compras"}`, amount: u.earnedMinor, state: "" })),
+    ...p.commissions.map((c) => ({ at: c.at, icon: <Wallet size={15} />, title: `Comisión${c.order ? ` · ${c.order}` : ""}`, meta: c.status === "pending" ? "Pendiente hasta la entrega" : c.status === "available" ? "En tu saldo" : "Anulada por reembolso", amount: c.amountMinor, state: c.status })),
+  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return (
-    <div className="ref">
-      <Tutorial open={tut} onClose={closeTut} rules={r} />
-
-      <section className="ref__hero card">
+    <div className="refs">
+      <header className="refs__head">
         <div>
-          <p className="eyebrow">Programa de referidos</p>
-          <h1>Tus amigos compran. <span className="ref__hl">Tú ganas el {pct(r.commissionBps)}.</span></h1>
-          <p className="muted">Comparte tu código. Tu amigo ahorra un <strong>{pct(r.friendDiscountBps)} en su primera compra</strong> y tú recibes <strong>el {pct(r.commissionBps)} de todo lo que compre</strong> como saldo de Dussets.</p>
+          <p className="eyebrow">Programa de amigos</p>
+          <h1>Invita a tus amigos. <span className="chrome-text">Gana saldo con cada compra suya.</span></h1>
+          <p className="muted">Tu amigo paga {pct(r.friendDiscountBps)} menos en su primera compra y tú recibes el {pct(r.commissionBps)} de lo que compre, como saldo para tus próximos pedidos.</p>
+        </div>
+        <div className="refcard-wrap">
+          <div className="refcard" aria-label="Tu código de amigo">
+            <span className="refcard__brand">DUSSETS · CÓDIGO DE AMIGO</span>
+            <span className="refcard__chip" aria-hidden="true" />
+            <strong className="refcard__code">{p.code ?? "• • • • • •"}</strong>
+            <span className="refcard__foot"><span>{pct(r.friendDiscountBps)} para tu amigo</span><span>{pct(r.commissionBps)} para ti</span></span>
+          </div>
           {p.code && p.link ? (
-            <div className="ref__link">
-              <span className="ref__url"><Link2 size={16} aria-hidden="true" /> {p.link.replace(/^https?:\/\//, "")}</span>
-              <button type="button" className="btn btn--primary" onClick={() => navigator.clipboard?.writeText(p.link!).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>
-                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {copied ? "Copiado" : "Copiar enlace"}
+            <div className="refcard__actions">
+              <span className="refcard__url"><Link2 size={14} aria-hidden="true" /> {p.link.replace(/^https?:\/\//, "")}</span>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => navigator.clipboard?.writeText(p.link!).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}>
+                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />} {copied ? "Copiado" : "Copiar enlace"}
               </button>
             </div>
           ) : (
-            <form className="ref__create" onSubmit={async (e) => { e.preventDefault(); setMsg(null); try { await apiFetch("/api/referrals/code", { code: desired || undefined }); await load(); } catch (x) { setMsg((x as Error).message); } }}>
-              <input value={desired} onChange={(e) => setDesired(e.target.value.toUpperCase())} placeholder="TUCODIGO (opcional)" maxLength={16} aria-label="Código deseado" />
-              <button className="btn btn--primary"><Gift size={16} aria-hidden="true" /> Crear mi código</button>
+            <form className="refcard__actions" onSubmit={async (e) => { e.preventDefault(); setMsg(null); try { await apiFetch("/api/referrals/code", { code: desired || undefined }); await load(); } catch (x) { setMsg((x as Error).message); } }}>
+              <input value={desired} onChange={(e) => setDesired(e.target.value.toUpperCase())} placeholder="TU CÓDIGO (opcional)" maxLength={16} aria-label="Código deseado" />
+              <button className="btn btn--primary btn--sm"><Gift size={15} aria-hidden="true" /> Crear mi código</button>
             </form>
           )}
           {msg && <p className="field__error" role="alert">{msg}</p>}
-          <button type="button" className="link-btn" onClick={() => setTut(true)}>Ver cómo funciona</button>
+          {p.code && p.link && <Share link={p.link} code={p.code} discount={pct(r.friendDiscountBps)} />}
         </div>
-        <div className="ref__net" aria-hidden="true">
-          <div className="ref__balance"><small>Tu saldo por referidos</small><strong><Money minor={p.stats.availableMinor} currency="COP" /></strong><span>Pendiente: <Money minor={p.stats.pendingMinor} currency="COP" /></span></div>
-          {["#f59e0b", "#06b6d4", "#8b5cf6", "#ec4899"].map((c, n) => <span key={n} className={`ref__dot ref__dot--${n}`} style={{ background: `radial-gradient(circle at 35% 30%, #fff8, ${c})` }} />)}
-        </div>
-      </section>
+      </header>
 
-      {p.code && p.link && (
-        <section className="card ref__sec">
-          <h2><Share2 size={20} aria-hidden="true" /> Compartir</h2>
-          <p className="muted">Tu código es <strong className="ref__code">{p.code}</strong>. Envíalo con un mensaje ya escrito:</p>
-          <ShareButtons link={p.link} code={p.code} discount={pct(r.friendDiscountBps)} />
-        </section>
-      )}
-
-      <div className="ref__grid">
-        <section className="card ref__sec">
-          <div className="ref__steps-head"><h2>Primeros pasos</h2><span className="muted">{doneCount} de 3</span></div>
-          <div className="ref__progress">{steps.map((s, n) => <span key={n} className={s.done ? "is-on" : ""} />)}</div>
-          <ol className="ref__steps">
+      {guide ? (
+        <section className="guide">
+          <div className="guide__head">
+            <h2>Empieza aquí</h2>
+            <button type="button" className="icon-btn icon-btn--sm" aria-label="Ocultar guía" onClick={hideGuide}><X size={15} /></button>
+          </div>
+          <ol className="guide__steps">
             {steps.map((s, n) => (
-              <li key={n} className={s.done ? "is-done" : n === doneCount ? "is-now" : ""}>
-                <span className="ref__num">{s.done ? <Check size={14} /> : n + 1}</span>
-                <div>{n === doneCount && !s.done && <span className="tag">Ahora</span>}<strong>{s.title}</strong><small className="muted">{s.text}</small></div>
+              <li key={s.title} className={s.done ? "is-done" : ""}>
+                <span className="guide__n">{s.done ? <Check size={14} /> : n + 1}</span>
+                <strong>{s.title}</strong>
+                <small className="muted">{s.text}</small>
               </li>
             ))}
           </ol>
         </section>
+      ) : (
+        <button type="button" className="link-btn refs__guide-link" onClick={() => setGuide(true)}>Ver cómo funciona</button>
+      )}
 
-        <section className="card ref__sec">
-          <h2><Percent size={20} aria-hidden="true" /> ¿Cuánto puedes ganar?</h2>
-          <p className="muted">Tú ganas</p>
-          <strong className="ref__earn"><Money minor={Math.floor((sale * r.commissionBps) / 10_000)} currency="COP" /></strong>
-          <label className="field">
-            <span>si un amigo compra <strong><Money minor={sale} currency="COP" /></strong></span>
-            <input type="range" min={3_000} max={400_000} step={1_000} value={sale} onChange={(e) => setSale(Number(e.target.value))} />
-          </label>
-          <p className="muted ref__fine">Tu comisión es del {pct(r.commissionBps)} de lo que tus amigos pagan en productos, sin contar su cashback.</p>
+      <div className="refs__stats">
+        <div><small>Amigos invitados</small><strong>{p.stats.invited}</strong></div>
+        <div><small>Ya compraron</small><strong>{p.stats.buyers}</strong></div>
+        <div><small>En tu saldo</small><strong><Money minor={p.stats.availableMinor} currency="COP" /></strong></div>
+        <div><small>Por llegar</small><strong><Money minor={p.stats.pendingMinor} currency="COP" /></strong></div>
+      </div>
+
+      <div className="refs__grid">
+        <section className="card refs__calc">
+          <h2>¿Cuánto ganarías al mes?</h2>
+          <Stepper label="Amigos que compran" value={friends} onChange={setFriends} min={1} max={50} step={1} format={(n) => n} />
+          <Stepper label="Lo que gasta cada uno al mes" value={spend} onChange={setSpend} min={5_000} max={500_000} step={5_000} format={(n) => <Money minor={n} currency="COP" />} />
+          <div className="refs__result">
+            <span className="muted">Recibirías cada mes</span>
+            <strong><Money minor={monthly} currency="COP" /></strong>
+            <small className="muted">Al año: <Money minor={monthly * 12} currency="COP" /> en saldo para tus Robux.</small>
+          </div>
+        </section>
+
+        <section className="card refs__act">
+          <div className="seg refs__seg" role="tablist">
+            <button type="button" role="tab" aria-selected={view === "actividad"} className={view === "actividad" ? "is-on" : ""} onClick={() => setView("actividad")}>Actividad</button>
+            <button type="button" role="tab" aria-selected={view === "ranking"} className={view === "ranking" ? "is-on" : ""} onClick={() => setView("ranking")}>Ranking</button>
+          </div>
+          {view === "actividad" ? (
+            activity.length ? (
+              <ul className="refs__feed">
+                {activity.map((a, i) => (
+                  <li key={i} className={a.state === "void" ? "is-void" : ""}>
+                    <span className="refs__ico" aria-hidden="true">{a.icon}</span>
+                    <span><strong>{a.title}</strong><small className="muted">{relativeTime(a.at)} · {a.meta}</small></span>
+                    {a.amount > 0 && <span className="refs__amt">+<Money minor={a.amount} currency="COP" /></span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted refs__empty">Cuando alguien use tu código o compre, lo verás aquí.</p>
+            )
+          ) : p.ranking.length ? (
+            <ol className="refs__rank">
+              {p.ranking.map((x) => (
+                <li key={x.position} className={x.you ? "is-you" : ""}>
+                  <span className="refs__pos">{x.position}</span>
+                  <strong>{x.name}{x.you ? " · tú" : ""}</strong>
+                  <span className="muted">{x.buyers} {x.buyers === 1 ? "amigo" : "amigos"}</span>
+                  {x.position <= 3 && <Trophy size={15} aria-hidden="true" />}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="muted refs__empty">El ranking cuenta amigos que ya compraron. Sé el primero.</p>
+          )}
         </section>
       </div>
 
-      <div className="kpis kpis--4">
-        <div className="kpi"><small>Invitados</small><strong>{p.stats.invited}</strong><small className="muted">Entraron con tu código</small></div>
-        <div className="kpi"><small>Ya compraron</small><strong>{p.stats.buyers}</strong><small className="muted">Amigos con al menos una compra</small></div>
-        <div className="kpi kpi--accent"><small>Ganado disponible</small><strong><Money minor={p.stats.availableMinor} currency="COP" /></strong><small className="muted">Pendiente: <Money minor={p.stats.pendingMinor} currency="COP" /></small></div>
-        <div className="kpi"><small>Tu puesto</small><strong>{p.stats.position ? `#${p.stats.position}` : "—"}</strong><small className="muted">En el ranking</small></div>
-      </div>
-
-      <section className="card ref__sec">
-        <div className="chips" role="tablist">
-          {(["invitados", "comisiones", "ranking"] as const).map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={`chip ${tab === t ? "is-on" : ""}`} onClick={() => setTab(t)}>{t === "invitados" ? "Invitados" : t === "comisiones" ? "Comisiones" : "Ranking"}</button>)}
-        </div>
-        {tab === "invitados" && (p.invited.length ? (
-          <ul className="ref__list">{p.invited.map((u, n) => <li key={n}><span className="rvc__av">{u.name.slice(0, 2).toUpperCase()}</span><span><strong>{u.name}</strong><small className="muted">Se unió {relativeTime(u.joinedAt)} · {u.purchases} {u.purchases === 1 ? "compra" : "compras"}</small></span><strong className="is-ok">+<Money minor={u.earnedMinor} currency="COP" /></strong></li>)}</ul>
-        ) : <div className="ref__empty"><strong>Aún no tienes invitados</strong><p className="muted">Comparte tu enlace. Cuando alguien se una con tu código, aparece aquí con lo que ganas.</p></div>)}
-        {tab === "comisiones" && (p.commissions.length ? (
-          <ul className="ref__list">{p.commissions.map((c) => <li key={c.id}><span className="rvc__av"><Wallet size={16} /></span><span><strong>Comisión {c.order ? `· ${c.order}` : ""}</strong><small className="muted">{relativeTime(c.at)} · {c.status === "pending" ? "pendiente hasta la entrega" : c.status === "available" ? "disponible en tu saldo" : "anulada por reembolso"}</small></span><strong className={c.status === "void" ? "muted" : "is-ok"}>+<Money minor={c.amountMinor} currency="COP" /></strong></li>)}</ul>
-        ) : <div className="ref__empty"><strong>Sin comisiones todavía</strong><p className="muted">Cuando un amigo pague, verás aquí cada compra y cuánto te toca.</p></div>)}
-        {tab === "ranking" && (p.ranking.length ? (
-          <ol className="ref__list ref__rank">{p.ranking.map((x) => <li key={x.position} className={x.you ? "is-you" : ""}><span className={`ref__medal m${x.position}`}>{x.position}</span><span><strong>{x.name}{x.you ? " (tú)" : ""}</strong><small className="muted">{x.buyers} {x.buyers === 1 ? "amigo que compró" : "amigos que compraron"}</small></span><Trophy size={16} aria-hidden="true" /></li>)}</ol>
-        ) : <div className="ref__empty"><strong>El ranking empieza con la primera compra</strong><p className="muted">Gana un puesto por cada amigo que compre con tu código.</p></div>)}
-      </section>
-
       {p.canApplyCode && (
-        <section className="card ref__sec">
-          <h2>¿Te invitó un amigo?</h2>
-          <p className="muted">Escribe su código antes de tu primera compra y te llevas {pct(r.friendDiscountBps)} de descuento.</p>
-          <form className="ref__create" onSubmit={async (e) => { e.preventDefault(); setMsg(null); try { await apiFetch("/api/referrals/apply", { code: friendCode }); setFriendCode(""); await load(); } catch (x) { setMsg((x as Error).message); } }}>
+        <section className="card refs__apply">
+          <div>
+            <h2>¿Un amigo te pasó su código?</h2>
+            <p className="muted">Escríbelo antes de tu primera compra y pagas {pct(r.friendDiscountBps)} menos.</p>
+          </div>
+          <form onSubmit={async (e) => { e.preventDefault(); setMsg(null); try { await apiFetch("/api/referrals/apply", { code: friendCode }); setFriendCode(""); await load(); } catch (x) { setMsg((x as Error).message); } }}>
             <input value={friendCode} onChange={(e) => setFriendCode(e.target.value.toUpperCase())} placeholder="CÓDIGO" maxLength={16} aria-label="Código de tu amigo" required />
-            <button className="btn btn--secondary">Aplicar código</button>
+            <button className="btn btn--secondary btn--sm">Aplicar</button>
           </form>
         </section>
       )}
-      {p.referredBy && <p className="muted">Te invitó {p.referredBy.name}. Tu primera compra lleva {pct(r.friendDiscountBps)} de descuento.</p>}
+      {p.referredBy && <p className="muted">Te invitó {p.referredBy.name}: tu primera compra lleva {pct(r.friendDiscountBps)} de descuento.</p>}
 
-      <section className="card ref__sec">
-        <h2>Preguntas frecuentes</h2>
-        <div className="ref__faq">
-          {FAQ(r).map((f) => <details key={f.q}><summary>{f.q} <ChevronDown size={16} aria-hidden="true" /></summary><p className="muted">{f.a}</p></details>)}
-        </div>
+      <section className="refs__rules">
+        <h2>Reglas claras</h2>
+        {[
+          ["¿Sobre qué gano?", `Sobre lo que tu amigo paga en Robux e ítems (no la membresía), en todas sus compras.`],
+          ["¿Cuándo llega?", "Queda pendiente al pagar y pasa a tu saldo cuando su pedido se entrega. Si se reembolsa, se anula."],
+          ["¿En qué lo uso?", "En cualquier compra de Dussets: lo eliges al pagar."],
+          ["¿Puedo usar mi código?", "No. Vale para cuentas nuevas de otras personas, antes de su primera compra."],
+        ].map(([q, a]) => (
+          <details key={q}><summary>{q} <ChevronDown size={16} aria-hidden="true" /></summary><p className="muted">{a}</p></details>
+        ))}
       </section>
     </div>
   );
