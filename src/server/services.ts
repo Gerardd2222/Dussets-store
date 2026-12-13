@@ -100,41 +100,74 @@ export async function getActivity(limit = 8): Promise<ActivityItem[]> {
 
 // ---------- Reseñas ----------
 
-export type PublicReview = Omit<Review, "orderCode" | "status">;
+export type PublicReview = Omit<Review, "orderCode" | "status" | "userId">;
 
 export async function getApprovedReviews(): Promise<PublicReview[]> {
   const db = await readDb();
-  return db.reviews.filter((r) => r.status === "approved").map(({ orderCode: _c, status: _s, ...r }) => r);
+  return db.reviews.filter((r) => r.status === "approved").map(({ orderCode: _c, status: _s, userId: _u, ...r }) => r);
 }
 
 export const reviewSchema = z.object({
-  orderCode: z.string().trim().toUpperCase().regex(/^DS-[A-Z0-9]{6}$/),
+  /** Con pedido entregado, la reseña queda como compra verificada. Sin pedido, es una reseña general. */
+  orderCode: z.string().trim().toUpperCase().regex(/^DS-[A-Z0-9]{6}$/).nullable().optional(),
   rating: z.number().int().min(1).max(5),
   comment: z.string().trim().min(10, "Escribe al menos 10 caracteres").max(280, "Máximo 280 caracteres"),
 });
 
-/** Solo el dueño de un pedido entregado puede reseñarlo; queda pendiente de moderación y enlazado al pedido. */
-export async function submitReview(userId: string, input: z.infer<typeof reviewSchema>): Promise<void> {
-  await mutateDb((db) => {
-    const o = db.orders.find((x) => x.code === input.orderCode);
-    if (!o || o.userId !== userId) throw new DomainError("order", "Pedido no encontrado.", 404);
-    if (overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) !== "delivered") throw new DomainError("order", "Solo un pedido entregado puede dejar reseña.", 409);
-    if (o.reviewed) throw new DomainError("order", "Este pedido ya tiene una reseña.", 409);
-    o.reviewed = true;
-    const name = o.lines[0]?.recipient.username ?? "Cliente";
+const maskName = (name: string) => `${name.slice(0, 2)}***${name.slice(-1)}`;
+
+/**
+ * Reseñas: quedan pendientes de moderación. Con un pedido entregado del autor, "compra verificada"
+ * (una por pedido). Sin pedido, una reseña general cada 30 días por cuenta, marcada sin compra verificada.
+ */
+export async function submitReview(userId: string, input: z.infer<typeof reviewSchema>): Promise<{ verified: boolean }> {
+  return mutateDb((db) => {
+    const user = db.users.find((u) => u.id === userId);
+    if (input.orderCode) {
+      const o = db.orders.find((x) => x.code === input.orderCode);
+      if (!o || o.userId !== userId) throw new DomainError("order", "Pedido no encontrado.", 404);
+      if (overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) !== "delivered") throw new DomainError("order", "Solo un pedido entregado puede dejar reseña.", 409);
+      if (o.reviewed) throw new DomainError("order", "Este pedido ya tiene una reseña.", 409);
+      o.reviewed = true;
+      db.reviews.unshift({
+        id: newId(),
+        name: maskName(o.lines[0]?.recipient.username ?? user?.username ?? "Cliente"),
+        rating: input.rating,
+        comment: input.comment,
+        createdAt: new Date().toISOString(),
+        status: "pending",
+        verified: !o.demo,
+        demo: o.demo,
+        orderCode: o.code,
+        country: o.country,
+        gameSlug: o.lines.find((l) => l.gameSlug)?.gameSlug,
+        userId,
+      });
+      audit(db, userId, "review.submit", o.code);
+      return { verified: !o.demo };
+    }
+    const recent = db.reviews.find((r) => r.userId === userId && !r.orderCode && Date.parse(r.createdAt) > Date.now() - 30 * 86_400_000);
+    if (recent) throw new DomainError("review", "Ya enviaste una reseña general este mes. Puedes reseñar cada pedido entregado.", 409);
     db.reviews.unshift({
       id: newId(),
-      name: `${name.slice(0, 2)}***${name.slice(-1)}`,
+      name: maskName(user?.username ?? user?.email.split("@")[0] ?? "Cliente"),
       rating: input.rating,
       comment: input.comment,
       createdAt: new Date().toISOString(),
       status: "pending",
-      verified: !o.demo,
-      demo: o.demo,
-      orderCode: o.code,
-      country: o.country,
-      gameSlug: o.lines.find((l) => l.gameSlug)?.gameSlug,
+      verified: false,
+      demo: !commerceEnabled(),
+      userId,
     });
-    audit(db, userId, "review.submit", o.code);
+    audit(db, userId, "review.submit", "general");
+    return { verified: false };
   });
+}
+
+/** Pedidos entregados del usuario que aún no tienen reseña (para elegir en el formulario). */
+export async function reviewableOrders(userId: string) {
+  const db = await readDb();
+  return db.orders
+    .filter((o) => o.userId === userId && !o.reviewed && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered")
+    .map((o) => ({ code: o.code, label: o.lines.length === 1 ? o.lines[0]!.name : `${o.lines.length} productos`, image: o.lines.find((l) => l.image)?.image ?? null, at: o.updatedAt }));
 }

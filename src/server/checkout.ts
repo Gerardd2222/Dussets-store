@@ -26,6 +26,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { quoteRobux } from "./domain/robux.ts";
 import { PROBLEM_TEXT } from "./domain/passRules.ts";
 import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
+import { bpsOf, extendUntil, isMember, membershipPrice, purchaseDiscount } from "./domain/perks.ts";
 import {
   canAttempt,
   canFulfill,
@@ -56,6 +57,7 @@ const lineSchema = z.discriminatedUnion("kind", [
     passId: z.number().int().positive().nullable().optional(),
     verificationId: z.string().max(80).nullable().optional(),
   }),
+  z.object({ kind: z.literal("membership"), plan: z.enum(["monthly", "annual"]) }),
 ]);
 
 export const quoteSchema = z.object({
@@ -95,7 +97,29 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     const r = await lookupRecipient(input.itemRecipient);
     itemRecipient = { userId: r.userId, username: r.username, displayName: r.displayName, avatarUrl: r.avatarUrl };
   }
+  const buyer = db.users.find((u) => u.id === userId);
+  if (input.lines.some((l) => l.kind === "membership") && input.lines.length > 1) {
+    throw new DomainError("membership", "La membresía se compra sola, sin otros productos en el mismo pedido.", 422);
+  }
   for (const l of input.lines) {
+    if (l.kind === "membership") {
+      const r = db.settings.membership;
+      if (!r.enabled) throw new DomainError("membership", "La membresía no está disponible ahora.", 409);
+      if (currency !== "COP") throw new DomainError("currency", "La membresía se cobra en pesos colombianos (COP).", 409);
+      const price = membershipPrice(l.plan, !!buyer?.everMember, r);
+      lines.push({
+        id: newId("ql_"),
+        kind: "membership",
+        name: `${r.name} · ${l.plan === "annual" ? "12 meses" : buyer?.everMember ? "1 mes" : "primer mes"}`,
+        image: "/img/plus-badge.svg",
+        quantity: 1,
+        unitPriceMinor: price,
+        totalMinor: price,
+        recipient: { userId: 0, username: buyer?.username ?? buyer?.email.split("@")[0] ?? "tu-cuenta", displayName: "Tu cuenta de Dussets", avatarUrl: null },
+        membership: { plan: l.plan },
+      });
+      continue;
+    }
     if (l.kind === "item") {
       const p = db.products.find((x) => x.key === l.productKey && x.published);
       if (!p) throw new DomainError("product", "Un producto del carrito ya no está disponible.", 409, { productKey: l.productKey });
@@ -152,7 +176,15 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     }
   }
   const subtotal = lines.reduce((s, l) => s + l.totalMinor, 0);
-  const discount = 0; // Cupones: sin reglas definidas todavía; el campo existe para la siguiente fase.
+  // Descuentos: primera compra por referido o cupón de bienvenida de la membresía (el mayor, no se suman).
+  const goods = lines.filter((l) => l.kind !== "membership").reduce((s, l) => s + l.totalMinor, 0);
+  const hasPaidBefore = db.orders.some((o) => o.userId === userId && (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded"));
+  const { discountMinor: discount, reason: discountReason } = purchaseDiscount(
+    goods,
+    { referralFirstPurchase: !!buyer?.referredBy && !hasPaidBefore, memberWelcome: isMember(buyer?.membership) && !buyer?.membership?.welcomeUsed },
+    db.settings.referral,
+    db.settings.membership,
+  );
   const quote: Quote = {
     id: newId("q_"),
     userId,
@@ -163,6 +195,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     lines,
     subtotalMinor: subtotal,
     discountMinor: discount,
+    discountReason,
     balanceAvailableMinor: availableIn(db.ledger, userId, currency),
     methods: await feeOptions(db, input.country, currency, subtotal - discount),
   };
@@ -246,6 +279,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
         lines: structuredClone(quote.lines),
         subtotalMinor: quote.subtotalMinor,
         discountMinor: quote.discountMinor,
+        discountReason: quote.discountReason ?? null,
         feeMinor: fee.feeMinor,
         balanceAppliedMinor: balanceApplied,
         totalMinor: total,
@@ -368,8 +402,25 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   if (!canPay(o.payment, "paid")) return;
   o.payment = "paid";
   event(o, { area: "payment", status: "paid", actor, note });
+  const buyer = db.users.find((u) => u.id === o.userId);
+  const plus = isMember(buyer?.membership);
   for (const l of o.lines) {
     if (l.fulfillment !== "waiting_payment") continue;
+    if (l.kind === "membership" && l.membership && buyer) {
+      // La membresía se activa al confirmarse el pago: no pasa por la cola de entregas.
+      const prev = buyer.membership;
+      buyer.membership = {
+        plan: l.membership.plan,
+        since: isMember(prev) ? prev!.since : now(),
+        until: extendUntil(prev?.until, l.membership.plan),
+        welcomeUsed: buyer.everMember ? (prev?.welcomeUsed ?? true) : false,
+      };
+      buyer.everMember = true;
+      l.fulfillment = "delivered";
+      event(o, { area: "fulfillment", status: "delivered", actor: "system", lineId: l.id, note: `${db.settings.membership.name} activa hasta ${buyer.membership.until.slice(0, 10)}` });
+      audit(db, "system", "membership.activate", `${buyer.id} ${l.membership.plan} ${buyer.membership.until}`);
+      continue;
+    }
     l.fulfillment = "queued";
     const key = `${o.id}:${l.id}`;
     if (!db.fulfillments.some((f) => f.uniqueKey === key)) {
@@ -385,6 +436,7 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
               ? `Volver a verificar y comprar el pase ${l.robux.passId} de ${l.recipient.username} a ${l.robux.gross} R$ exactos. Si la cuenta compradora ve otro precio (Managed Pricing), no comprar: pasar a "requiere acción".`
               : `Pagar ${l.robux?.net} Robux desde el grupo a ${l.recipient.username} (id ${l.recipient.userId}) cuando cumpla el tiempo de Roblox.`
             : `Entregar ${l.quantity} × ${l.name} a ${l.recipient.username} (id ${l.recipient.userId}) dentro del juego. Método de entrega por confirmar por producto.`,
+        priority: plus,
         attempts: 0,
         evidence: [],
         updatedAt: now(),
@@ -395,9 +447,18 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   }
   // Saldo usado: confirmado. Beneficios: quedan pendientes hasta la entrega completa.
   for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "available";
-  const paid = o.accepted.totalMinor;
+  if (o.accepted.discountReason === "member_welcome" && buyer?.membership) buyer.membership.welcomeUsed = true;
+  // Beneficios sobre lo pagado por productos (la membresía no genera cashback ni comisión).
+  const membershipPart = o.lines.filter((l) => l.kind === "membership").reduce((s, l) => s + l.totalMinor, 0);
+  const paid = Math.max(0, o.accepted.totalMinor - membershipPart);
   const xpNow = balances(db.ledger, o.userId).find((b) => b.unit === "XP")?.available ?? 0;
-  const cb = cashbackFor(paid, xpNow, db.settings.rewards);
+  const cb = cashbackFor(paid, xpNow, db.settings.rewards) + (plus ? bpsOf(paid, db.settings.membership.cashbackBonusBps) : 0);
+  // Comisión de quien invitó: pendiente hasta que el pedido se entregue por completo.
+  const referrer = buyer?.referredBy ? db.users.find((u) => u.id === buyer.referredBy) : undefined;
+  const commission = referrer && db.settings.referral.enabled ? bpsOf(paid, db.settings.referral.commissionBps) : 0;
+  if (referrer && commission > 0 && !db.ledger.some((e) => e.uniqueKey === `referral:${o.id}`)) {
+    db.ledger.push({ id: newId("le_"), userId: referrer.id, unit: o.currency, kind: "referral", amount: commission, status: "pending", orderId: o.id, uniqueKey: `referral:${o.id}`, createdAt: now(), note: `Comisión por la compra de un amigo (${o.code})` });
+  }
   const xp = xpFor(paid, db.settings.rewards);
   if (cb > 0 && !db.ledger.some((e) => e.uniqueKey === `cashback:${o.id}`)) {
     db.ledger.push({ id: newId("le_"), userId: o.userId, unit: o.currency, kind: "cashback", amount: cb, status: "pending", orderId: o.id, uniqueKey: `cashback:${o.id}`, createdAt: now(), note: `Cashback de ${o.code}` });
@@ -405,6 +466,8 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   if (xp > 0 && !db.ledger.some((e) => e.uniqueKey === `xp:${o.id}`)) {
     db.ledger.push({ id: newId("le_"), userId: o.userId, unit: "XP", kind: "xp", amount: xp, status: "pending", orderId: o.id, uniqueKey: `xp:${o.id}`, createdAt: now(), note: `XP de ${o.code}` });
   }
+  // Un pedido que ya quedó entregado al pagar (solo membresía) libera sus beneficios de inmediato.
+  if (o.lines.every((l) => l.fulfillment === "delivered")) settleRewards(db, o);
   audit(db, actor, "order.paid", o.code);
 }
 
@@ -524,7 +587,7 @@ function setLine(db: Db, o: Order, lineId: string, to: FulfillmentStatus, actor:
 /** Beneficios: pasan a disponibles una sola vez, cuando todo el pedido está entregado. */
 function settleRewards(db: Db, o: Order) {
   for (const e of db.ledger) {
-    if (e.orderId === o.id && (e.kind === "cashback" || e.kind === "xp") && e.status === "pending") {
+    if (e.orderId === o.id && (e.kind === "cashback" || e.kind === "xp" || e.kind === "referral") && e.status === "pending") {
       e.status = "available";
       event(o, { area: "reward", status: `${e.kind}_available`, actor: "system", note: `${e.amount} ${e.unit}` });
     }

@@ -20,6 +20,33 @@ function toQuoteLine(l: CartLine) {
     : { kind: "robux" as const, net: l.net, method: l.method, recipientUsername: l.recipient.username, passId: l.passId, verificationId: l.verificationId };
 }
 
+/** "¿Tienes un código?": aplica el código de un amigo antes de la primera compra y recalcula. */
+function FriendCode({ onApplied }: { onApplied: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!open) return <button type="button" className="link-btn co__code-link" onClick={() => setOpen(true)}>¿Tienes un código de amigo?</button>;
+  return (
+    <form
+      className="co__code"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setMsg(null);
+        try {
+          await apiFetch("/api/referrals/apply", { code });
+          onApplied();
+        } catch (err) {
+          setMsg((err as Error).message);
+        }
+      }}
+    >
+      <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="CÓDIGO" maxLength={16} required aria-label="Código de amigo" />
+      <button className="btn btn--secondary btn--sm">Aplicar</button>
+      {msg && <p className="field__error" role="alert">{msg}</p>}
+    </form>
+  );
+}
+
 export function CheckoutFlow() {
   const router = useRouter();
   const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready } = useStore();
@@ -197,9 +224,10 @@ export function CheckoutFlow() {
           <h2>Resumen</h2>
           {quote ? (
             <>
+              {!quote.discountMinor && <FriendCode onApplied={requestQuote} />}
               <dl>
                 <div><dt>Subtotal</dt><dd><Money minor={quote.subtotalMinor} currency={quote.currency} /></dd></div>
-                <div><dt>Descuento</dt><dd>{quote.discountMinor ? <>−<Money minor={quote.discountMinor} currency={quote.currency} /></> : "—"}</dd></div>
+                <div><dt>Descuento{quote.discountReason === "referral" ? " de amigo" : quote.discountReason === "member_welcome" ? " de bienvenida Plus" : ""}</dt><dd>{quote.discountMinor ? <>−<Money minor={quote.discountMinor} currency={quote.currency} /></> : "—"}</dd></div>
                 <div><dt>Cargo del método</dt><dd>{fee ? <Money minor={fee.feeMinor} currency={quote.currency} /> : "—"}</dd></div>
                 {quote.balanceAvailableMinor > 0 && (
                   <div className="co__balance">

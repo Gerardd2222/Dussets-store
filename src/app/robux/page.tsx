@@ -8,10 +8,6 @@ export default function RobuxPage() {
   return (
     <div className="page">
       <div className="wrap">
-        <header className="page__head">
-          <h1>Comprar Robux</h1>
-          <p className="muted">Escribe cuántos Robux quieres o cuánto quieres gastar. Por Gamepass verificamos tu pase en Roblox antes de que pagues.</p>
-        </header>
         <Suspense>
           <RobuxFlow />
         </Suspense>

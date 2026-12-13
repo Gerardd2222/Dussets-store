@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit, mutateDb, newId, readDb, type User } from "./store.ts";
 import { DomainError } from "./errors.ts";
+import { linkReferral, REF_COOKIE } from "./referrals.ts";
 import { hashPassword, passwordProblem, PASSWORD_MAX, STORE_USERNAME, verifyPassword } from "./domain/password.ts";
 
 // Acceso de clientes:
@@ -46,6 +47,7 @@ export async function requestLoginCode(email: string): Promise<{ demoCode: strin
 }
 
 export async function verifyLoginCode(email: string, code: string): Promise<User> {
+  const refCode = (await cookies()).get(REF_COOKIE)?.value ?? null;
   const user = await mutateDb((db) => {
     const entry = db.loginCodes.find((c) => c.email === email);
     if (!entry || Date.parse(entry.expiresAt) < Date.now()) throw new DomainError("code", "El código venció. Pide uno nuevo.", 400);
@@ -63,6 +65,7 @@ export async function verifyLoginCode(email: string, code: string): Promise<User
       u = { id: newId("u_"), email, createdAt: new Date().toISOString(), role: "customer", prefs: { currency: "COP", language: "es" }, notificationsSeenAt: null };
       db.users.push(u);
       audit(db, "system", "user.create", u.id);
+      linkReferral(db, u, refCode);
     }
     return u;
   });
@@ -106,6 +109,7 @@ export async function registerAccount(input: z.infer<typeof registerSchema>): Pr
   const problem = passwordProblem(input.password, { email: input.email, username: input.username });
   if (problem) throw new DomainError("password", problem, 422);
   const passwordHash = hashPassword(input.password);
+  const refCode = (await cookies()).get(REF_COOKIE)?.value ?? null;
   const user = await mutateDb((db) => {
     if (db.users.some((u) => sameName(u.username, input.username))) throw new DomainError("username", "Ese usuario ya está en uso. Prueba con otro.", 409);
     const existing = db.users.find((u) => u.email === input.email);
@@ -126,6 +130,7 @@ export async function registerAccount(input: z.infer<typeof registerSchema>): Pr
     };
     db.users.push(u);
     audit(db, "system", "user.register", u.id);
+    linkReferral(db, u, refCode);
     return u;
   });
   await startSession(user);

@@ -1,0 +1,79 @@
+import "server-only";
+import { readDb } from "./store.ts";
+import { quoteRobux, type RobuxMethod } from "./domain/robux.ts";
+import type { CurrencyCode } from "./domain/money.ts";
+import { balances, levelFor } from "./domain/ledger.ts";
+import { overallStatus } from "./domain/lifecycle.ts";
+import { maskUser } from "./services.ts";
+
+/** Paquetes que se muestran en la página de Robux (además de la cantidad personalizada). */
+export const ROBUX_PACKS = [400, 800, 1_700, 4_500, 10_000, 20_000];
+
+const avatarPath = (userId: number) => `/api/roblox/avatar/${userId}`;
+
+/**
+ * Datos de la página de Robux, calculados en el servidor:
+ *  - precio de cada paquete por método (con el descuento por volumen que haya configurado);
+ *  - "Popular" solo si los pedidos muestran el paquete más pedido; "Mejor valor" solo si un paquete tiene descuento;
+ *  - pedidos entregados y reseñas reales (sin cifras inventadas);
+ *  - cashback de la persona según su nivel.
+ */
+export async function robuxStorefront(currency: CurrencyCode, userId: string | null) {
+  const db = await readDb();
+  const pricing = db.settings.robuxPricing[currency];
+  const methods: RobuxMethod[] = ["group", "gamepass"];
+  const packs = pricing
+    ? Object.fromEntries(
+        methods.map((m) => [
+          m,
+          ROBUX_PACKS.filter((n) => n >= pricing.min && n <= pricing.max).map((n) => {
+            const q = quoteRobux(n, m, pricing);
+            return { net: n, totalMinor: q.totalMinor, discountMinor: q.discountMinor, gross: q.gross };
+          }),
+        ]),
+      ) as Record<RobuxMethod, Array<{ net: number; totalMinor: number; discountMinor: number; gross: number | null }>>
+    : null;
+
+  // Pedidos de Robux entregados (los de demostración cuentan solo mientras la tienda está en demo).
+  const delivered = db.orders.filter((o) => overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered");
+  const robuxLines = delivered.flatMap((o) => o.lines.filter((l) => l.kind === "robux" && l.robux).map((l) => ({ o, l })));
+  const counts = new Map<number, number>();
+  for (const { l } of robuxLines) counts.set(l.robux!.net, (counts.get(l.robux!.net) ?? 0) + 1);
+  const popular = [...counts.entries()].filter(([n]) => ROBUX_PACKS.includes(n)).sort((a, b) => b[1] - a[1])[0];
+  const recent = robuxLines
+    .sort((a, b) => Date.parse(b.o.updatedAt) - Date.parse(a.o.updatedAt))
+    .slice(0, 6)
+    .map(({ o, l }) => ({ name: maskUser(l.recipient.username), avatar: avatarPath(l.recipient.userId), net: l.robux!.net, method: l.robux!.method, at: o.updatedAt, demo: o.demo }));
+
+  const reviews = db.reviews.filter((r) => r.status === "approved");
+  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
+
+  let cashbackBps = db.settings.rewards.cashbackBps;
+  if (userId && cashbackBps > 0) {
+    const xp = balances(db.ledger, userId).find((b) => b.unit === "XP")?.available ?? 0;
+    cashbackBps += levelFor(xp, db.settings.rewards).current.cashbackBonusBps;
+  }
+
+  return {
+    packs,
+    limits: pricing ? { min: pricing.min, max: pricing.max } : null,
+    perThousand: pricing ? { group: pricing.minorPerRobux.group * 1000, gamepass: pricing.minorPerRobux.gamepass * 1000 } : null,
+    popular: popular && popular[1] >= 3 ? popular[0] : null,
+    deliveredCount: robuxLines.length,
+    recent,
+    reviews: { count: reviews.length, avg: avg ? Math.round(avg * 10) / 10 : null, demo: reviews.some((r) => r.demo) },
+    cashbackBps,
+  };
+}
+
+/** Cuentas de Roblox que la persona ya usó (pedidos y verificaciones), las más recientes primero. */
+export async function savedRecipients(userId: string) {
+  const db = await readDb();
+  const seen = new Map<number, { userId: number; username: string; displayName: string; avatarUrl: string; lastUsed: string }>();
+  const add = (u: { userId: number; username: string; displayName: string }, at: string) => {
+    const prev = seen.get(u.userId);
+    if (!prev || Date.parse(at) > Date.parse(prev.lastUsed)) seen.set(u.userId, { ...u, avatarUrl: avatarPath(u.userId), lastUsed: at });
+  };
+  for (const o of db.orders) if (o.userId === userId) for (const l of o.lines) add(l.recipient, o.createdAt);
+  return [...seen.values()].sort((a, b) => Date.parse(b.lastUsed) - Date.parse(a.lastUsed)).slice(0, 5);
+}

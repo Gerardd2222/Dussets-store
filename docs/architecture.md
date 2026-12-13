@@ -87,3 +87,19 @@ Volver del proveedor al navegador no confirma nada: la página del pedido lee el
 
 `transactionsFor()` en `src/server/account.ts` une pagos (intentos), reembolsos y movimientos de saldo; `/cuenta/transacciones` los muestra con filtros, agrupados por mes, con detalle, línea de tiempo y exportación CSV. El id de la pasarela se muestra recortado.
 
+## Página de Robux
+
+`components/robux/RobuxFlow.tsx`: paquetes (`ROBUX_PACKS` en `server/robuxStore.ts`), cantidad personalizada, método de entrega, métodos de pago por país, resumen con cashback y compras recientes reales. "Popular" solo aparece si los pedidos lo muestran (mínimo 3); "Mejor valor" solo si un paquete tiene descuento por volumen. La compra abre una ventana Cuenta → Entrega → Pago con las cuentas de Roblox ya usadas (`/api/me/recipients`). El botón "Cambiar precio en Roblox" abre la página de ventas del pase: `create.roblox.com/dashboard/creations/experiences/{universo}/passes/{pase}/sales`. Íconos de pases y fotos de perfil: `/api/roblox/pass-icon/[id]` y `/api/roblox/avatar/[id]` (`server/roblox/imageProxy.ts`).
+
+## Referidos
+
+`server/referrals.ts` y `domain/perks.ts`. Cada cuenta crea su código; el enlace `/r/CODIGO` lo guarda 30 días en una cookie y se aplica al crear la cuenta (también se puede escribir en el pago o en el panel, antes de la primera compra). El amigo tiene 5 % de descuento en su primera compra; quien invita gana 5 % de lo que el amigo paga en productos, como saldo pendiente que pasa a disponible cuando el pedido se entrega y se anula si se reembolsa. Panel: `/cuenta/referidos` (tutorial, compartir, invitados, comisiones, ranking).
+
+## Dussets Plus (membresía)
+
+`server/membership.ts`, regla en `settings.membership`: primer mes 8.000 COP (una sola vez), luego 14.900/mes o 119.000/año (33 % menos). Beneficios: +2 % de cashback, cupón de bienvenida 5 % (un uso; no se suma al de referido, se aplica el mayor), prioridad en la cola de entregas e insignia. Se compra como un pedido normal con una línea `membership` (sola, en COP) y se activa al confirmarse el pago. No se renueva sola.
+
+## Reseñas
+
+`/resenas`: lista con filtros y formulario. Con un pedido entregado, compra verificada (una por pedido); sin pedido, una reseña general cada 30 días. Todas pasan por moderación en /admin y nunca se publica el autor.
+

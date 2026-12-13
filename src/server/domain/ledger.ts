@@ -3,7 +3,7 @@
 import type { CurrencyCode } from "./money.ts";
 
 export type LedgerUnit = CurrencyCode | "XP";
-export type LedgerKind = "cashback" | "xp" | "balance_spend" | "refund_credit" | "adjustment" | "reversal";
+export type LedgerKind = "cashback" | "xp" | "balance_spend" | "refund_credit" | "adjustment" | "reversal" | "referral";
 export type LedgerStatus = "pending" | "available" | "void";
 
 export interface LedgerEntry {

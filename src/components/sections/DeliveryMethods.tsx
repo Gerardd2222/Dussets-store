@@ -12,7 +12,7 @@ import { goToCatalog } from "@/components/commerce/catalogFocus";
 
 const COPY: Record<DeliveryMethodId, { img: string; badge: string; lead: string; steps: string[]; icon: typeof Users }> = {
   group: {
-    img: "/img/method-group.png",
+    img: "/img/method-group.webp",
     badge: "Precio más bajo",
     lead: "Te unes a nuestro grupo de Roblox y recibes los Robux desde el grupo cuando cumples el tiempo que Roblox exige.",
     steps: ["Únete al grupo de Dussets en Roblox.", "Elige tu paquete y paga.", "Recibes los Robux desde el grupo."],

@@ -29,6 +29,12 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 - **Comisiones.** `settings.paymentFees` está en 0 para las pasarelas: decidir si se trasladan al cliente o se absorben (referencia de PagoKit: Wompi 2,65 % + $900; Mercado Pago 3,49 %).
 - **Stripe no aplica:** no abre cuentas a comercios de Colombia.
 
+## Referidos y membresía
+
+- **Valores por defecto, no decididos por Dussets:** comisión 5 %, descuento del amigo 5 %, membresía 8.000 / 14.900 / 119.000 COP, +2 % de cashback y cupón de 5 %. Están en `settings.referral` y `settings.membership`; falta pantalla en /admin para editarlos.
+- **Cobro recurrente:** la membresía no se renueva sola (las pasarelas exigen otro flujo para suscripciones). Falta el aviso de vencimiento por correo.
+- **Términos:** el programa de referidos y la membresía necesitan condiciones escritas (abuso de cuentas, vigencia del saldo, cancelación).
+
 ## Datos y reglas que Dussets debe definir
 
 - **Tarifa de ítems por regalo:** 25 COP por Robux (1.000 R$ = $25.000). Robux por Gamepass: 27 COP por Robux (1.000 R$ = $27.000). Ajustables en `/admin`.

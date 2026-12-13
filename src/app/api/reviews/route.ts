@@ -11,7 +11,7 @@ export async function GET() {
 export async function POST(req: Request) {
   return api({ write: true, limit: ["review", 5, 60_000] }, async () => {
     const u = await requireUser();
-    await submitReview(u.id, reviewSchema.parse(await req.json()));
-    return { ok: true };
+    const r = await submitReview(u.id, reviewSchema.parse(await req.json()));
+    return { ok: true, ...r };
   });
 }

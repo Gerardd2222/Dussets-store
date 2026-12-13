@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Wallet, Award, Settings, LogOut, ArrowLeftRight } from "lucide-react";
+import { LayoutDashboard, Package, Wallet, Award, Settings, LogOut, ArrowLeftRight, Gift, Crown } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 
 const ITEMS = [
@@ -11,6 +11,8 @@ const ITEMS = [
   { href: "/cuenta/transacciones", label: "Transacciones", icon: ArrowLeftRight },
   { href: "/cuenta/billetera", label: "Billetera", icon: Wallet },
   { href: "/cuenta/beneficios", label: "Beneficios", icon: Award },
+  { href: "/cuenta/referidos", label: "Referidos", icon: Gift },
+  { href: "/plus", label: "Dussets Plus", icon: Crown },
   { href: "/cuenta/ajustes", label: "Ajustes", icon: Settings },
 ];
 

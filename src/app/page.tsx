@@ -11,12 +11,14 @@ import { getActivity, getApprovedReviews, getCatalog } from "@/server/services";
 import { listGames, popularProducts } from "@/server/catalog";
 import { requestCurrency } from "@/server/prefs";
 import { GamesShowcase } from "@/components/sections/GamesShowcase";
+import { PerksBanner } from "@/components/sections/PerksBanner";
+import { readDb } from "@/server/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const currency = await requestCurrency();
-  const [catalog, reviews, activity, games, popular] = await Promise.all([getCatalog(), getApprovedReviews(), getActivity(8), listGames(currency), popularProducts(currency, 8)]);
+  const [catalog, reviews, activity, games, popular, db] = await Promise.all([getCatalog(), getApprovedReviews(), getActivity(8), listGames(currency), popularProducts(currency, 8), readDb()]);
   return (
     <>
       <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} />
@@ -25,6 +27,7 @@ export default async function Home() {
       <DeliveryMethods />
       <Catalog />
       <PaymentMethods />
+      <PerksBanner referral={db.settings.referral} membership={db.settings.membership} />
       <HowItWorks />
       <ReviewsMarquee reviews={reviews} />
       <FaqSection faqs={catalog.faqs} supportHours={catalog.settings.supportHours} />

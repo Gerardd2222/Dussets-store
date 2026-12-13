@@ -1,3 +1,4 @@
+import { DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, type MembershipPlan, type MembershipRules, type MembershipState, type ReferralRules } from "./domain/perks.ts";
 import "server-only";
 import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
@@ -124,6 +125,13 @@ export interface User {
   sessionVersion?: number;
   failedLogins?: number;
   lockedUntil?: string | null;
+  /** Programa de referidos: código propio, quién lo invitó y cuándo. */
+  referralCode?: string;
+  referredBy?: string | null;
+  referredAt?: string | null;
+  membership?: MembershipState | null;
+  /** Si alguna vez fue miembro (el primer mes rebajado es solo una vez). */
+  everMember?: boolean;
 }
 
 export interface PasswordReset {
@@ -174,7 +182,7 @@ export interface PassVerification {
 
 export interface QuoteLine {
   id: string;
-  kind: "item" | "robux";
+  kind: "item" | "robux" | "membership";
   productKey?: string;
   gameSlug?: string;
   name: string;
@@ -183,6 +191,7 @@ export interface QuoteLine {
   unitPriceMinor: number;
   totalMinor: number;
   recipient: RobloxRecipient;
+  membership?: { plan: MembershipPlan };
   robux?: {
     net: number;
     method: RobuxMethod;
@@ -212,6 +221,7 @@ export interface Quote {
   lines: QuoteLine[];
   subtotalMinor: number;
   discountMinor: number;
+  discountReason?: "referral" | "member_welcome" | null;
   balanceAvailableMinor: number;
   methods: FeeOption[];
 }
@@ -245,6 +255,7 @@ export interface Order {
     lines: QuoteLine[];
     subtotalMinor: number;
     discountMinor: number;
+    discountReason?: "referral" | "member_welcome" | null;
     feeMinor: number;
     balanceAppliedMinor: number;
     totalMinor: number;
@@ -300,6 +311,8 @@ export interface Fulfillment {
   attempts: number;
   evidence: Array<{ at: string; by: string; note: string }>;
   updatedAt: string;
+  /** Cliente con membresía: va primero en la cola de entregas. */
+  priority?: boolean;
 }
 
 // ---------- Soporte ----------
@@ -329,6 +342,8 @@ export interface Review {
   orderCode?: string;
   country?: CountryCode;
   gameSlug?: string;
+  /** Autor (nunca se publica). */
+  userId?: string;
 }
 
 export interface AuditLog {
@@ -359,6 +374,8 @@ export interface Settings {
   quoteTtlMinutes: number;
   paymentTtlMinutes: number;
   verificationTtlMinutes: number;
+  referral: ReferralRules;
+  membership: MembershipRules;
 }
 
 export interface Db {
@@ -456,6 +473,8 @@ export const DEFAULT_SETTINGS: Settings = {
   quoteTtlMinutes: 15,
   paymentTtlMinutes: 30,
   verificationTtlMinutes: 20,
+  referral: DEFAULT_REFERRAL,
+  membership: DEFAULT_MEMBERSHIP,
 };
 
 // ---------- Semilla del catálogo (data/catalog, generada por scripts/import-catalog.mjs) ----------
@@ -607,6 +626,8 @@ async function load(): Promise<Db> {
     }
     const db = raw as unknown as Db;
     db.passwordResets ??= [];
+    db.settings.referral ??= DEFAULT_REFERRAL;
+    db.settings.membership ??= DEFAULT_MEMBERSHIP;
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
     if (missing.length) {

@@ -75,6 +75,9 @@ export interface PassCandidate {
   isForSale: boolean;
   problems: PassProblem[];
   problemText: string[];
+  /** Ícono servido por la tienda y enlace directo a la página de ventas del pase en el Creator Hub. */
+  iconUrl: string;
+  salesUrl: string;
 }
 
 const MAX_EXPERIENCES = 100;
@@ -114,7 +117,7 @@ function candidate(p: UniversePass, universeId: number, experienceName: string, 
     userId,
     required,
   );
-  return { passId: p.passId, name: p.name, universeId, experienceName, priceInRobux: p.priceInRobux, isForSale: p.isForSale, problems: ev.problems, problemText: ev.problems.map((x) => PROBLEM_TEXT[x]) };
+  return { passId: p.passId, name: p.name, universeId, experienceName, priceInRobux: p.priceInRobux, isForSale: p.isForSale, problems: ev.problems, problemText: ev.problems.map((x) => PROBLEM_TEXT[x]), iconUrl: passIconPath(p.passId), salesUrl: passSalesUrl(universeId, p.passId) };
 }
 
 // ---------- Verificación (siempre consulta de nuevo a Roblox) ----------
@@ -144,6 +147,13 @@ export interface VerificationResult {
 
 /** URL documentada por Roblox para llegar a la experiencia; el resto del camino se explica en pasos. */
 export const CREATOR_DASHBOARD_URL = "https://create.roblox.com/dashboard/creations";
+
+/** Página de ventas (precio) del pase en el Creator Hub. Sin experiencia conocida, el panel general. */
+export function passSalesUrl(universeId: number | null | undefined, passId: number): string {
+  return universeId ? `https://create.roblox.com/dashboard/creations/experiences/${universeId}/passes/${passId}/sales` : CREATOR_DASHBOARD_URL;
+}
+/** Ícono del pase servido por la tienda (la política de seguridad no permite imágenes de Roblox directas). */
+export const passIconPath = (passId: number) => `/api/roblox/pass-icon/${passId}`;
 
 export async function verifyPass(userId: string, input: z.infer<typeof verifySchema>): Promise<VerificationResult> {
   const passId = typeof input.pass === "number" ? input.pass : parsePassId(input.pass);
@@ -177,7 +187,7 @@ export async function verifyPass(userId: string, input: z.infer<typeof verifySch
         }
       }
     }
-    iconUrl = await gw.passIconUrl(passId).catch(() => null);
+    iconUrl = ((await gw.passIconUrl(passId).catch(() => null)) || gw.mode === "mock") ? passIconPath(passId) : null;
   } catch (e) {
     if (e instanceof DomainError) throw e;
     return wrap(e);
@@ -222,7 +232,7 @@ export async function verifyPass(userId: string, input: z.infer<typeof verifySch
     expiresAt: v.expiresAt,
     policyId: v.policyId,
     mode: gw.mode,
-    editUrl: CREATOR_DASHBOARD_URL,
+    editUrl: passSalesUrl(universeId, passId),
   };
 }
 

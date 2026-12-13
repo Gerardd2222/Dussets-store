@@ -1,0 +1,139 @@
+// Referidos, membresía y reseñas contra el servidor en marcha (ROBLOX_GATEWAY=mock npm run dev).
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? readFileSync(".env.local", "utf8").match(/^ADMIN_TOKEN=(.+)$/m)?.[1];
+
+function client() {
+  const jar = new Map();
+  const call = async (path, body) => {
+    const headers = { origin: BASE };
+    if (body !== undefined) headers["content-type"] = "application/json";
+    if (jar.size) headers.cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+    const res = await fetch(BASE + path, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body), redirect: "manual" });
+    for (const c of res.headers.getSetCookie?.() ?? []) {
+      const [kv] = c.split(";");
+      const i = kv.indexOf("=");
+      jar.set(kv.slice(0, i), kv.slice(i + 1));
+    }
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    return { status: res.status, json, text, headers: res.headers };
+  };
+  return { call, jar };
+}
+
+const uid = Date.now().toString(36).slice(-6);
+const PASS = "Cielo-Azul-2026";
+const admin = client();
+const register = (c, name) => c.call("/api/auth/register", { email: `${name}-${uid}@test.dev`, username: `${name}_${uid}`, password: PASS, acceptTerms: true });
+
+async function buy(c, lines, extra = {}) {
+  const q = await c.call("/api/checkout/quote", { currency: "COP", country: "CO", lines, ...extra });
+  assert.equal(q.status, 200, q.text);
+  const o = await c.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "nequi", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+  assert.equal(o.status, 200, o.text);
+  const ref = o.json.redirectUrl.split("/").pop();
+  const paid = await c.call(`/api/test-provider/${ref}`, { outcome: "succeeded" });
+  assert.equal(paid.status, 200, paid.text);
+  return { quote: q.json.quote, code: o.json.code };
+}
+
+async function deliverAll(code) {
+  const data = (await admin.call("/api/admin")).json;
+  for (const q of data.queue.filter((x) => x.code === code)) {
+    if (q.status === "queued") await admin.call("/api/admin", { action: "fulfillment", code, lineId: q.lineId, step: "start" });
+    const r = await admin.call("/api/admin", { action: "fulfillment", code, lineId: q.lineId, step: "deliver", note: "Prueba: entregado" });
+    assert.equal(r.status, 200, r.text);
+  }
+}
+
+before(async () => {
+  const s = await admin.call("/api/admin/session", { token: ADMIN_TOKEN });
+  assert.equal(s.status, 200, "login admin");
+});
+
+test("referidos: enlace, descuento del amigo en su primera compra y comisión al entregar", async () => {
+  const A = client();
+  assert.equal((await register(A, "ref")).status, 200);
+  const code = (await A.call("/api/referrals/code", {})).json.code;
+  assert.match(code, /^[A-Z0-9]{4,16}$/);
+
+  const B = client();
+  const visit = await B.call(`/r/${code}`);
+  assert.equal(visit.status, 303);
+  assert.ok(B.jar.get("ds_ref"), "el enlace guarda el código");
+  assert.equal((await register(B, "amigo")).status, 200);
+
+  const lines = [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }];
+  const first = await buy(B, lines);
+  assert.equal(first.quote.discountReason, "referral");
+  assert.equal(first.quote.discountMinor, Math.floor((first.quote.subtotalMinor * 500) / 10000), "5 % en la primera compra");
+
+  let panel = (await A.call("/api/referrals/panel")).json;
+  assert.equal(panel.stats.invited, 1);
+  const paid = first.quote.subtotalMinor - first.quote.discountMinor;
+  assert.equal(panel.stats.pendingMinor, Math.floor((paid * 500) / 10000), "comisión pendiente del 5 %");
+  assert.equal(panel.stats.availableMinor, 0);
+  await deliverAll(first.code);
+  panel = (await A.call("/api/referrals/panel")).json;
+  assert.equal(panel.stats.availableMinor, Math.floor((paid * 500) / 10000), "disponible al entregar");
+  assert.equal(panel.ranking[0]?.you, true);
+
+  const second = await B.call("/api/checkout/quote", { currency: "COP", country: "CO", lines });
+  assert.equal(second.json.quote.discountMinor, 0, "el descuento es solo la primera compra");
+  assert.equal((await A.call("/api/referrals/apply", { code })).status, 409, "no puede usar su propio código");
+  assert.equal((await B.call("/api/referrals/apply", { code })).status, 409, "ya tiene código");
+  const C = client();
+  await register(C, "otro");
+  assert.equal((await C.call("/api/referrals/apply", { code: "NOEXISTE99" })).status, 404);
+  assert.equal((await C.call("/api/referrals/apply", { code })).status, 200, "se puede aplicar a mano antes de comprar");
+});
+
+test("membresía: primer mes 8.000, activa al pagar, cupón de bienvenida y renovación a 14.900", async () => {
+  const M = client();
+  await register(M, "plus");
+  let info = (await M.call("/api/membership")).json;
+  assert.equal(info.prices.monthly, 8000);
+  assert.equal(info.state, null);
+  const mixed = await M.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "membership", plan: "monthly" }, { kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }] });
+  assert.equal(mixed.status, 422, "la membresía va sola");
+  const sub = await buy(M, [{ kind: "membership", plan: "monthly" }]);
+  assert.equal(sub.quote.subtotalMinor, 8000);
+  info = (await M.call("/api/membership")).json;
+  assert.equal(info.state.active, true);
+  assert.equal(info.prices.monthly, 14900, "el primer mes rebajado es una sola vez");
+  const order = (await M.call(`/api/orders/${sub.code}`)).json.order;
+  assert.ok(order.lines.every((l) => l.fulfillment === "delivered"), "se activa sin pasar por la cola");
+
+  const goods = await buy(M, [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }]);
+  assert.equal(goods.quote.discountReason, "member_welcome");
+  assert.equal(goods.quote.discountMinor, Math.floor((goods.quote.subtotalMinor * 500) / 10000));
+  const queue = (await admin.call("/api/admin")).json.queue;
+  assert.equal(queue.find((q) => q.code === goods.code)?.priority, true, "prioridad en la cola");
+  const next = await M.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }] });
+  assert.equal(next.json.quote.discountMinor, 0, "el cupón de bienvenida es de un solo uso");
+  await deliverAll(goods.code);
+  const me = (await M.call("/api/me")).json.summary;
+  const paid = goods.quote.subtotalMinor - goods.quote.discountMinor;
+  assert.equal(me.wallet.money.find((m) => m.unit === "COP").available, Math.floor((paid * 100) / 10000) + Math.floor((paid * 200) / 10000), "1 % + 2 % de Plus");
+});
+
+test("reseñas: general una vez al mes, verificada por pedido y moderadas", async () => {
+  const R = client();
+  assert.equal((await R.call("/api/reviews", { rating: 5, comment: "Muy buena tienda, todo claro." })).status, 401);
+  await register(R, "resena");
+  const ok = await R.call("/api/reviews", { rating: 5, comment: "Muy buena tienda, todo claro." });
+  assert.equal(ok.status, 200, ok.text);
+  assert.equal(ok.json.verified, false);
+  assert.equal((await R.call("/api/reviews", { rating: 4, comment: "Otra reseña general seguida." })).status, 409);
+  assert.equal((await R.call("/api/reviews", { orderCode: "DS-ZZZZZZ", rating: 4, comment: "Pedido que no es mío." })).status, 404);
+  const pub = (await R.call("/api/reviews")).json.items;
+  assert.ok(!pub.some((r) => r.comment === "Muy buena tienda, todo claro."), "pendiente de moderación: no se publica");
+  assert.ok(pub.every((r) => !("userId" in r)), "nunca se publica el autor");
+  const page = await R.call("/resenas");
+  assert.equal(page.status, 200);
+});

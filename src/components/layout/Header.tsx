@@ -304,7 +304,8 @@ function NotificationsMenu() {
 const LINKS = [
   { href: "/juegos", label: "Juegos", picker: true },
   { href: "/robux", label: "Robux" },
-  { href: "/#resenas", label: "Reseñas" },
+  { href: "/resenas", label: "Reseñas" },
+  { href: "/plus", label: "Plus" },
   { href: "/ayuda", label: "Ayuda" },
 ];
 
@@ -396,7 +397,7 @@ export function Header() {
             <ul>
               <li><button type="button" onClick={() => { setMenu(false); setPicker(true); }}>Juegos</button></li>
               <li><Link href="/robux">Comprar Robux</Link></li>
-              <li><Link href="/#resenas">Reseñas</Link></li>
+              <li><Link href="/resenas">Reseñas</Link></li>
               <li><Link href="/ayuda">Ayuda</Link></li>
               <li><Link href={user ? "/cuenta" : "/entrar"}>{user ? <><User size={16} aria-hidden="true" /> Mi cuenta</> : "Entrar"}</Link></li>
             </ul>
