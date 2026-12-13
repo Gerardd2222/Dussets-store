@@ -11,8 +11,6 @@ next-env.d.ts
 shots/
 .taste-skill/
 
-# Material de referencia privado (se genera con npm run import:catalog)
-/public/catalog/**/*.webp
 # Capturas de revisión
 /capturas/
 /dussets-store-codigo.zip

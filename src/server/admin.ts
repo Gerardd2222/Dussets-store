@@ -5,6 +5,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { DomainError } from "./errors.ts";
 import { publicOrder, sweepExpired } from "./checkout.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
+import { costRobux } from "./catalog.ts";
 
 export async function getAdminData() {
   await sweepExpired();
@@ -45,7 +46,8 @@ export async function getAdminData() {
       availability: p.availability,
       featured: p.featured,
       priceOverride: p.priceOverride,
-      priceCOP: itemPriceMinor({ priceInRobux: p.roblox?.priceInRobux ?? null, overrideMinor: p.priceOverride.COP ?? null }, "COP", db.settings.itemRates),
+      priceCOP: itemPriceMinor({ priceInRobux: costRobux(p), overrideMinor: p.priceOverride.COP ?? null }, "COP", db.settings.itemRates),
+      giftRobux: p.gift?.robux ?? null,
       delivery: p.delivery,
       giftInName: p.reference.giftInName,
       source: p.reference.source,

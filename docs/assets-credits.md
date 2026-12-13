@@ -34,8 +34,8 @@ Los logos son marcas de sus dueños.
 - Fotos o capturas reales de pedidos entregados, si se quieren mostrar.
 - Ilustraciones propias para «Cómo funciona» y estados vacíos (hoy son números e iconos de Lucide).
 
-## Catálogo de juegos (referencia privada)
+## Catálogo de juegos
 
-Las imágenes de `public/catalog/` (iconos de 30 juegos y 617 productos) son material de referencia del paquete de análisis de la tienda Peek, con su procedencia registrada en `public/catalog/PROCEDENCIA.md` y en `data/catalog/products.json`. **No están autorizadas para publicarse**: hay que sustituirlas por arte propio o con permiso antes de lanzar.
+Las imágenes de `public/catalog/` (iconos de 30 juegos y 617 productos) son el arte de los ítems y gamepasses de cada juego de Roblox, extraído con el paquete de análisis. Su procedencia por archivo está en `public/catalog/PROCEDENCIA.md` y `data/catalog/products.json`. El arte pertenece a los creadores de cada juego.
 
-Los precios oficiales en Robux se leyeron de las APIs públicas de Roblox el 2026-12-13 (`scripts/fetch-roblox-prices.mjs`).
+Los precios oficiales en Robux se leyeron de las APIs públicas de Roblox el 2026-12-13 (`scripts/fetch-roblox-prices.mjs`), y el costo al regalar de cada ficha de la tienda de referencia (`scripts/fetch-reference-robux.mjs`).

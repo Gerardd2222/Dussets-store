@@ -77,8 +77,13 @@ test("búsqueda encuentra juegos y productos; filtros por categoría con contado
   assert.deepEqual(cats, { "frutas-permanentes": 34, gamepasses: 7, "boosts-y-productos": 5 });
   // Cada producto trae su propia imagen (la del archivo importado para esa clave)
   for (const p of g.json.products) assert.equal(p.image, `/catalog/blox-fruits/${p.slug}.webp`);
-  // Sin precio oficial no se inventa precio
-  assert.equal(g.json.products.find((p) => p.name === "Buddha").priceMinor, null);
+  // Precio = el mayor entre el precio oficial y el costo al regalar, × 25 COP por Robux
+  const buddha = g.json.products.find((p) => p.name === "Buddha");
+  assert.equal(buddha.priceMinor, 1650 * 25, "sin precio oficial usa el costo al regalar");
+  const boost = g.json.products.find((p) => p.name === "EXP Boost (15 Mins)");
+  assert.equal(boost.giftRobux, 30);
+  assert.equal(boost.priceMinor, 750, "cuesta más al regalar: 30 R$ × 25");
+  assert.equal(g.json.products.find((p) => p.name === "Dragon").priceMinor, 125000);
 });
 
 // 3. Cálculo

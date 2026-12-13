@@ -77,6 +77,8 @@ export interface Product {
     fetchedAt?: string;
     status: "candidate" | "confirmed" | "ambiguous";
   } | null;
+  /** Costo en Robux de entregar el producto como regalo (puede superar el precio normal). */
+  gift: { robux: number; source: string; fetchedAt: string | null } | null;
   repeatable: boolean;
   maxQuantity: number;
   reference: {

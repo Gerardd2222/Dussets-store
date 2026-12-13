@@ -36,6 +36,10 @@ const items = JSON.parse(readFileSync(path.join(pkg, "catalogo-productos.json"),
 const priorityRows = readFileSync(path.join(pkg, "prioridad-juegos.csv"), "utf8").replace(/^﻿/, "").trim().split("\n").slice(1);
 const missing = JSON.parse(readFileSync(path.join(pkg, "imagenes-pendientes.json"), "utf8"));
 const universes = JSON.parse(readFileSync(path.join(ROOT, "data/roblox/universes.json"), "utf8"));
+// Costo en Robux de entregar cada producto como regalo, leído de la tienda de referencia
+// (scripts/fetch-reference-robux.mjs). Puede ser mayor que el precio normal del producto.
+const refFile = path.join(ROOT, "data/catalog/reference-robux.json");
+const reference = existsSync(refFile) ? JSON.parse(readFileSync(refFile, "utf8")) : { prices: {}, fetchedAt: null };
 
 // Categorías comerciales de la referencia -> nombre y orden en Dussets. El tipo técnico va aparte.
 const CATEGORY_LABEL = {
@@ -154,6 +158,7 @@ for (const it of items) {
         ? { status: "ambiguous" }
         : null,
     // Repetible: un producto de desarrollador puede comprarse varias veces; un pase, una sola vez por cuenta.
+    gift: reference.prices[key] != null ? { robux: reference.prices[key], source: reference.source, fetchedAt: reference.fetchedAt } : null,
     repeatable: match ? match.kind === "developer-product" : false,
     maxQuantity: match?.kind === "developer-product" ? 10 : 1,
     reference: {

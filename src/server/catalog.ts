@@ -17,6 +17,8 @@ export interface PublicProduct {
   image: string | null;
   priceMinor: number | null;
   priceInRobux: number | null;
+  /** Robux que cuesta entregarlo como regalo, si es mayor que el precio normal. */
+  giftRobux: number | null;
   /** "available": se puede añadir; "no_price": sin precio en esta moneda; "unavailable": no disponible. */
   state: "available" | "no_price" | "unavailable";
   /** true solo con un método de entrega confirmado por Dussets. En demo se puede probar igual. */
@@ -53,7 +55,7 @@ function soldCounts(db: Db): Map<string, number> {
 }
 
 export function toPublicProduct(p: Product, currency: CurrencyCode, db: Db, sold = soldCounts(db)): PublicProduct {
-  const priceMinor = itemPriceMinor({ priceInRobux: p.roblox?.priceInRobux ?? null, overrideMinor: p.priceOverride[currency] ?? null }, currency, db.settings.itemRates);
+  const priceMinor = itemPriceMinor({ priceInRobux: costRobux(p), overrideMinor: p.priceOverride[currency] ?? null }, currency, db.settings.itemRates);
   const deliveryVerified = p.delivery.giftingStatus === "verified" && p.delivery.kind !== "unset";
   const sellable = p.availability === "available" && p.delivery.giftingStatus !== "unavailable" && p.delivery.giftingStatus !== "retired";
   return {
@@ -69,6 +71,7 @@ export function toPublicProduct(p: Product, currency: CurrencyCode, db: Db, sold
     image: p.images?.card ?? null,
     priceMinor,
     priceInRobux: p.roblox?.priceInRobux ?? null,
+    giftRobux: p.gift && p.gift.robux > (p.roblox?.priceInRobux ?? 0) ? p.gift.robux : null,
     state: !sellable ? "unavailable" : priceMinor == null ? "no_price" : "available",
     deliveryVerified,
     deliveryKind: p.delivery.kind,
@@ -79,6 +82,18 @@ export function toPublicProduct(p: Product, currency: CurrencyCode, db: Db, sold
     featured: p.featured,
     sold: sold.get(p.key) ?? 0,
   };
+}
+
+/**
+ * Robux en los que se basa el precio: el mayor entre el precio oficial en Roblox y el costo de
+ * entregarlo como regalo. Así un producto que cuesta más al regalarse nunca se vende por debajo del costo.
+ */
+export function costRobux(p: Product): number | null {
+  const official = p.roblox?.priceInRobux ?? null;
+  const gift = p.gift?.robux ?? null;
+  if (official == null) return gift;
+  if (gift == null) return official;
+  return Math.max(official, gift);
 }
 
 const visible = (p: Product) => p.published && p.delivery.giftingStatus !== "retired";

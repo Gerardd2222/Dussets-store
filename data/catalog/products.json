@@ -24,6 +24,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -60,6 +65,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -98,6 +108,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 5000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -134,6 +149,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -172,6 +192,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -208,6 +233,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -246,6 +276,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -282,6 +317,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -320,6 +360,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 3500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -356,6 +401,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -394,6 +444,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -430,6 +485,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 4000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -468,6 +528,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 3000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -504,6 +569,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 3000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -542,6 +612,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -570,6 +645,11 @@
    "sha256": "85e0ad90b6b1eb41c4fdb4d7b6fcf21129372d5b221f210a67712c53e3764af9"
   },
   "roblox": null,
+  "gift": {
+   "robux": 2500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -606,6 +686,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2425,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -644,6 +729,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -680,6 +770,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -718,6 +813,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -754,6 +854,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -792,6 +897,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -828,6 +938,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -866,6 +981,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -902,6 +1022,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -940,6 +1065,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1900,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -976,6 +1106,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1014,6 +1149,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1051,6 +1191,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1079,6 +1224,11 @@
    "sha256": "3a36a9f83c9b1272c789c1190eabc2cfb4eccd50878f1c636d59bcd4e925aff5"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -1115,6 +1265,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1153,6 +1308,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1275,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1189,6 +1349,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1227,6 +1392,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1263,6 +1433,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1301,6 +1476,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 975,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1337,6 +1517,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1375,6 +1560,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 850,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1411,6 +1601,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1449,6 +1644,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1485,6 +1685,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 4000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1523,6 +1728,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1559,6 +1769,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 850,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1597,6 +1812,11 @@
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1625,6 +1845,11 @@
    "sha256": "8cb7392fe57718f8fd223116bb11121a04899edf017175e3b37867b37792e80a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -1661,6 +1886,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:16.124Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -1699,6 +1929,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1736,6 +1971,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1764,6 +2004,11 @@
    "sha256": "7700da94a8fee360cd765d5aa526ccf085a018d0b61907d54ce6497240b96cce"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -1800,6 +2045,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -1838,6 +2088,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -1874,6 +2129,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -1912,6 +2172,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -1948,6 +2213,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -1986,6 +2256,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2023,6 +2298,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2051,6 +2331,11 @@
    "sha256": "10ff91071c7261fe02f9465b9710671dc54703a18dd7a8a271a6c4903ab0f192"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2079,6 +2364,11 @@
    "sha256": "7af7434dc0f7efb929019a56960ad4ba4165698d395fd8a04a7dc9f240b79e3e"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2107,6 +2397,11 @@
    "sha256": "fe236571ab1a124c4bdc31191ca7955a647b887c005af26ebc37521e220671ae"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2135,6 +2430,11 @@
    "sha256": "3d5e21a262e125c29fd9fcd81480079450233989a594f1c9bc569423a42296cd"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2171,6 +2471,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2209,6 +2514,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 5000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2245,6 +2555,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2283,6 +2598,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2319,6 +2639,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2357,6 +2682,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2393,6 +2723,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -2431,6 +2766,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 850,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2467,6 +2807,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1900,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -2505,6 +2850,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -2541,6 +2891,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 125,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -2579,6 +2934,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2615,6 +2975,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2653,6 +3018,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2689,6 +3059,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2727,6 +3102,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2763,6 +3143,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2801,6 +3186,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2837,6 +3227,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2875,6 +3270,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2911,6 +3311,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -2949,6 +3354,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -2985,6 +3395,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3023,6 +3438,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3059,6 +3479,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3097,6 +3522,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3134,6 +3564,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 830,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3162,6 +3597,11 @@
    "sha256": "cceb59d9354678f806bc8ca31eb9469f44230881af8a61752732f22672df7d62"
   },
   "roblox": null,
+  "gift": {
+   "robux": 630,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3190,6 +3630,11 @@
    "sha256": "b09a625931e228a4a7b25f9e8c60d75c7cbfe1a95a9333a7d68aa6a3ef7f7be1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 630,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3218,6 +3663,11 @@
    "sha256": "28bc50ed039b835de1fdf2ee7a6868155e8ab38a79a5cb47f9fc4b72465ec0ea"
   },
   "roblox": null,
+  "gift": {
+   "robux": 630,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3246,6 +3696,11 @@
    "sha256": "7cedb443608fa68ecf41600320e076ca0435b2ad65b6f1fbf2efee2a61e7b89c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 630,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3282,6 +3737,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 730,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3320,6 +3780,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3356,6 +3821,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 730,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3394,6 +3864,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 730,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3430,6 +3905,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3468,6 +3948,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3504,6 +3989,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3542,6 +4032,11 @@
    "fetchedAt": "2026-12-13T03:29:17.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 5000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -3570,6 +4065,11 @@
    "sha256": "bb257d9d3e90ee40cc07e460c81955bba0e6f963823e5b30e5d069a5e3927916"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3598,6 +4098,11 @@
    "sha256": "2996446b37f71121d563eb113aecb968e6a3e0c427f82f2e66fe0f0062f40674"
   },
   "roblox": null,
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3634,6 +4139,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 290,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -3672,6 +4182,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3708,6 +4223,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -3746,6 +4266,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3782,6 +4307,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -3820,6 +4350,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3856,6 +4391,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -3894,6 +4434,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -3930,6 +4475,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -3968,6 +4518,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4004,6 +4559,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -4042,6 +4602,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4078,6 +4643,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -4116,6 +4686,11 @@
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 280,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4152,6 +4727,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:18.315Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -4190,6 +4770,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4226,6 +4811,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4264,6 +4854,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4300,6 +4895,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4338,6 +4938,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4374,6 +4979,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4412,6 +5022,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4448,6 +5063,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4486,6 +5106,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4522,6 +5147,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4560,6 +5190,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4588,6 +5223,11 @@
    "sha256": "75fd39ac718aad9dc5518fe63d411bea06bf4370b2212950952e9f20c835610f"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4616,6 +5256,11 @@
    "sha256": "fac025cf6713a45a56d7daa64f3f8091207a751bfbc3760fd712518ce93cfa39"
   },
   "roblox": null,
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4644,6 +5289,11 @@
    "sha256": "30998fa0b0d02f1c44e7b2e20686a6a78e53b1a118173728a3f9e27a59c2393c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4680,6 +5330,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4718,6 +5373,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4754,6 +5414,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4792,6 +5457,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4828,6 +5498,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -4866,6 +5541,11 @@
    "fetchedAt": "2026-12-13T03:29:19.237Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -4894,6 +5574,11 @@
    "sha256": "df9f6b5c73242f40644495ebbec9852d475068fd03b20bd364fd67dacdd6be4a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -4930,6 +5615,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -4968,6 +5658,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5004,6 +5699,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -5042,6 +5742,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5078,6 +5783,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5116,6 +5826,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5152,6 +5867,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5190,6 +5910,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 60,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5226,6 +5951,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5264,6 +5994,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5300,6 +6035,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5338,6 +6078,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 125,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5366,6 +6111,11 @@
    "sha256": "b15a3b849c959d77f2d455b8876835504fa24a19f7f94f38d151b80ca2854031"
   },
   "roblox": null,
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5402,6 +6152,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -5440,6 +6195,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5476,6 +6236,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5514,6 +6279,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 230,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5550,6 +6320,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5588,6 +6363,11 @@
    "fetchedAt": "2026-12-13T03:29:20.319Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5624,6 +6404,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5662,6 +6447,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5690,6 +6480,11 @@
    "sha256": "849c93f51377500d2f49eafc3140e0ab997b823e41212c29576d1c494403116c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5718,6 +6513,11 @@
    "sha256": "bb5756c691c8a87e419a7e57a441a7f2f732b1e726b577ed5ebc1045cf205c7a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5755,6 +6555,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5785,6 +6590,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5813,6 +6623,11 @@
    "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
   },
   "roblox": null,
+  "gift": {
+   "robux": 40,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5850,6 +6665,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5878,6 +6698,11 @@
    "sha256": "bdc3de48d6b9829771e6a950f8ebbb086ca6747cafb8ff9e4ff5bd4f00a965ea"
   },
   "roblox": null,
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -5914,6 +6739,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -5952,6 +6782,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 900,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -5980,6 +6815,11 @@
    "sha256": "b0adb018b6fd3dfa5f337f55f4baf21ed0a3f64315697d8d0665ad6eeb92acd1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6008,6 +6848,11 @@
    "sha256": "e6e334ae27b9c1b2bb56623ac94f11152b25688130e802402cc83c00969f4159"
   },
   "roblox": null,
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6036,6 +6881,11 @@
    "sha256": "ae18381c0bb4cdff54becb0ac2a0fc9beaf90308d0e700da26fea8934c35a346"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6064,6 +6914,11 @@
    "sha256": "8c8dbcff43808f5879753f373d10271157a71b9d41447718b6a45d67ae9a891a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6092,6 +6947,11 @@
    "sha256": "06dd636c22d25ec5e1608e13779d139ae302a83d1548ea2798a0e0d46b142536"
   },
   "roblox": null,
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6120,6 +6980,11 @@
    "sha256": "43a68c40d60e09f8a5d0110dd23e09cd1950470321f540f9fa05d22f5730f4ee"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6156,6 +7021,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6194,6 +7064,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6230,6 +7105,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6268,6 +7148,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6304,6 +7189,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6342,6 +7232,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6378,6 +7273,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6416,6 +7316,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6452,6 +7357,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6490,6 +7400,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6518,6 +7433,11 @@
    "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6546,6 +7466,11 @@
    "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
   },
   "roblox": null,
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6574,6 +7499,11 @@
    "sha256": "c9b91767290b32a0c40cafc94ce4c9d15876e0ff21b3697a75285c0950307664"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6605,6 +7535,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -6638,6 +7573,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6669,6 +7609,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -6707,6 +7652,11 @@
    "fetchedAt": "2026-12-13T03:29:21.373Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6743,6 +7693,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6781,6 +7736,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -6817,6 +7777,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -6855,6 +7820,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 125,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6891,6 +7861,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 170,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -6929,6 +7904,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -6965,6 +7945,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 625,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -7003,6 +7988,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7039,6 +8029,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7077,6 +8072,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7113,6 +8113,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 125,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -7151,6 +8156,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 375,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7187,6 +8197,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -7225,6 +8240,11 @@
    "fetchedAt": "2026-12-13T03:29:22.984Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7261,6 +8281,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7299,6 +8324,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7335,6 +8365,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7373,6 +8408,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7409,6 +8449,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 480,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7447,6 +8492,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7483,6 +8533,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 120,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -7521,6 +8576,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7557,6 +8617,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7595,6 +8660,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7631,6 +8701,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 480,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7669,6 +8744,11 @@
    "fetchedAt": "2026-12-13T03:29:26.350Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 120,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -7705,6 +8785,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 190,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7743,6 +8828,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7779,6 +8869,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7817,6 +8912,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 3950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7853,6 +8953,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 14500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7891,6 +8996,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -7927,6 +9037,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 490,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -7965,6 +9080,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 90,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -8001,6 +9121,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -8039,6 +9164,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -8075,6 +9205,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -8113,6 +9248,11 @@
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -8149,6 +9289,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:27.724Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -8187,6 +9332,11 @@
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8224,6 +9374,11 @@
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8252,6 +9407,11 @@
    "sha256": "dc25aef2cb02523ce3ee8e965829de0b75b592864f912c702dc9350a3f8716d7"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8280,6 +9440,11 @@
    "sha256": "44b4686e8ff829ab647d9b68e0ef801ddce9cbbaaa74c2435eeb148fc973415a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8316,6 +9481,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8354,6 +9524,11 @@
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 345,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8390,6 +9565,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -8428,6 +9608,11 @@
    "fetchedAt": "2026-12-13T03:29:28.648Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8464,6 +9649,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8502,6 +9692,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8538,6 +9733,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8576,6 +9776,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8612,6 +9817,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8650,6 +9860,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8686,6 +9901,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8724,6 +9944,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8760,6 +9985,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8798,6 +10028,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8834,6 +10069,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8872,6 +10112,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8908,6 +10153,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -8946,6 +10196,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -8982,6 +10237,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -9020,6 +10280,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9056,6 +10321,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -9094,6 +10364,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9130,6 +10405,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -9168,6 +10448,11 @@
    "fetchedAt": "2026-12-13T03:29:29.596Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9196,6 +10481,11 @@
    "sha256": "77c5153b4887c87c53bd418702ca22738f0e0a1767df261be754dcba3f8cab74"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9232,6 +10522,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 230,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -9270,6 +10565,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9306,6 +10606,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -9344,6 +10649,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9380,6 +10690,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 40,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -9418,6 +10733,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9455,6 +10775,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 320,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9483,6 +10808,11 @@
    "sha256": "1a1ee58d9b36baa0d4bb0b4a49f495f69d6d16adc1594e2c5e653c2a0e54ef2d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9511,6 +10841,11 @@
    "sha256": "71e6a8e5e973d70a3385f77975b1d4c12cc95b5882b89d4ac8ab4c8d9aa8c18a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9539,6 +10874,11 @@
    "sha256": "d47319519ae1b7ef3740a685e6cbee8214d15b8def507a1072d0348ebc6592a0"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9575,6 +10915,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -9613,6 +10958,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9650,6 +11000,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9678,6 +11033,11 @@
    "sha256": "1a0cc00c41187cf2d476eda64eb72a094f5a68a82fe4b5ba3a7b9446de2ecc76"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9706,6 +11066,11 @@
    "sha256": "9c6c0c092a7dfaf743cb3cc1f38bcf5da10a493ade259f649b229562de546824"
   },
   "roblox": null,
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9734,6 +11099,11 @@
    "sha256": "12ad044c4a08e9cb7ac5a4c8363f9a68bbda220dde676f88262487d86438ab63"
   },
   "roblox": null,
+  "gift": {
+   "robux": 2000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9762,6 +11132,11 @@
    "sha256": "6523c89898b7c802bb6c0b2e77f1b0bacb1b5cb04a5a5c10bec73c3b41bd5d3d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 3900,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9790,6 +11165,11 @@
    "sha256": "e56c02bd4b20011f07d62c67cd9854af1005764f44d39fe643b845ccf5f81516"
   },
   "roblox": null,
+  "gift": {
+   "robux": 7800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9826,6 +11206,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -9864,6 +11249,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9900,6 +11290,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -9938,6 +11333,11 @@
    "fetchedAt": "2026-12-13T03:29:30.543Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -9966,6 +11366,11 @@
    "sha256": "a3303179b54fa7ed032e04e54b36e0979d256441f37fbf106fd15c1cc83cbc1d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -9994,6 +11399,11 @@
    "sha256": "f8ddded2e50e358541f3dc458732f5a4282d34fbde74f0a79635ef3780a2cff6"
   },
   "roblox": null,
+  "gift": {
+   "robux": 8000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10030,6 +11440,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 340,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10068,6 +11483,11 @@
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10104,6 +11524,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1690,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10142,6 +11567,11 @@
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10178,6 +11608,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10216,6 +11651,11 @@
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10244,6 +11684,11 @@
    "sha256": "a2419e0cced377381c8f1a818c0ce8b06dd75c5c90687d428b389a0be847968d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10272,6 +11717,11 @@
    "sha256": "ab6d50328d84b61bd408f443551048de5d7f9c9320e984545c4606f27b3fee1d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10300,6 +11750,11 @@
    "sha256": "bcc0916b8b9a372111391f36650c369b3f8a3301a078894b1dbd117814f25d9e"
   },
   "roblox": null,
+  "gift": {
+   "robux": 2500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10328,6 +11783,11 @@
    "sha256": "b1128be9228f6f7f8340af7310671a40c4bd54ca3fb82a80c7f481316e4bb88c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10356,6 +11816,11 @@
    "sha256": "66cfefb12e738c618c7f7845b55f95ca887d66ae538193f72d46e1509fd983a4"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10384,6 +11849,11 @@
    "sha256": "efa7bcef107811caa68b31e97f322737e81b0ab2f927fec66b20d1dbe6952b0d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 375,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10412,6 +11882,11 @@
    "sha256": "26b7b0eb58ebf23c25e4ec12c3f800bcc889f34a95d1c1c705dbcf9f2b6ab125"
   },
   "roblox": null,
+  "gift": {
+   "robux": 70,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10440,6 +11915,11 @@
    "sha256": "f1c1c1557913c6a389d3e82be9b1e1a418ac89d7a7f4b8c183eb490f931691e1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10468,6 +11948,11 @@
    "sha256": "f836fc2ab9e9c127fe4284e60a3cac8cbabc1806cbb5450c6d01d725c7b798f7"
   },
   "roblox": null,
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10496,6 +11981,11 @@
    "sha256": "7e68b9bb8b6b18a6ed3519f4a18b2c490d3c192526e9c3c986d4cd7474d40ef8"
   },
   "roblox": null,
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10524,6 +12014,11 @@
    "sha256": "43cbeeb2d619f240814721139f68365ed3174e144f95ab05dcaf26b94239a5ad"
   },
   "roblox": null,
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10552,6 +12047,11 @@
    "sha256": "e8c254911fdad9e36433955b4d5cf94fbc385c8e43c37d4d3491690a6643f7b8"
   },
   "roblox": null,
+  "gift": {
+   "robux": 70,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10588,6 +12088,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 230,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10626,6 +12131,11 @@
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10662,6 +12172,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 340,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10700,6 +12215,11 @@
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -10736,6 +12256,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:32.229Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10774,6 +12299,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -10811,6 +12341,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 780,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -10840,6 +12375,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -10878,6 +12418,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 790,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -10914,6 +12459,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -10952,6 +12502,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -10988,6 +12543,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11026,6 +12586,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 90,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11062,6 +12627,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11100,6 +12670,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11136,6 +12711,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 470,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11174,6 +12754,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11210,6 +12795,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11248,6 +12838,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11284,6 +12879,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11322,6 +12922,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11358,6 +12963,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11396,6 +13006,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 4100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11425,6 +13040,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 1700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -11456,6 +13076,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11485,6 +13110,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -11516,6 +13146,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 2700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11546,6 +13181,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11575,6 +13215,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -11613,6 +13258,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 780,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11649,6 +13299,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -11687,6 +13342,11 @@
    "fetchedAt": "2026-12-13T03:29:33.276Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 90,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -11724,6 +13384,11 @@
    "fetchedAt": "2026-12-13T03:29:34.299Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11754,6 +13419,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 120,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11782,6 +13452,11 @@
    "sha256": "62fba1dab7599ad1b8fae6c395922f432f7366037107b363286fccfe9907511d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11810,6 +13485,11 @@
    "sha256": "02c015bdbb24edf44950398aadf0daae8411f966b2d9140e98148f98b452ace1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11838,6 +13518,11 @@
    "sha256": "d08df76da5eb512ad80dcf958f89cea17870f18d0abab0e45974708d02564d23"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11866,6 +13551,11 @@
    "sha256": "1f8419f51c3d69b928f7ed6867d81dcd7821717288cef0dfb76406d9e38d1a5e"
   },
   "roblox": null,
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11896,6 +13586,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 70,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11924,6 +13619,11 @@
    "sha256": "07b8a906436b4a4697617b98b68190be0afdcbf444e4926535ccce6537bc31f1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11954,6 +13654,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 110,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -11983,6 +13688,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 20,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -12021,6 +13731,11 @@
    "fetchedAt": "2026-12-13T03:29:34.299Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12058,6 +13773,11 @@
    "fetchedAt": "2026-12-13T03:29:34.299Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12088,6 +13808,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12117,6 +13842,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -12155,6 +13885,11 @@
    "fetchedAt": "2026-12-13T03:29:34.299Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12184,6 +13919,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 180,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -12222,6 +13962,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12258,6 +14003,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12296,6 +14046,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 199,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12332,6 +14087,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12370,6 +14130,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12406,6 +14171,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12444,6 +14214,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 375,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12480,6 +14255,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 75,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12518,6 +14298,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12554,6 +14339,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 925,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12592,6 +14382,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 475,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12628,6 +14423,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 99,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -12666,6 +14466,11 @@
    "fetchedAt": "2026-12-13T03:29:35.338Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -12694,6 +14499,11 @@
    "sha256": "2d50040e31745c209466858496025c9e7b1dfb3adadded9da95f68ad09e14dc1"
   },
   "roblox": null,
+  "gift": {
+   "robux": 850,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12722,6 +14532,11 @@
    "sha256": "e0ce8de6bbd324b39051604ace82dccc020f7e269dda810543e6ed6402b79bee"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12750,6 +14565,11 @@
    "sha256": "741e445376a319694dab078966d1eefea87aa61f90bfbe27ea1ade763ed83c3d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 920,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12778,6 +14598,11 @@
    "sha256": "ec0d59473799e713f6d436bb4d1345f22b908fac1e60d23df3c84a7d94d0bdb3"
   },
   "roblox": null,
+  "gift": {
+   "robux": 680,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12806,6 +14631,11 @@
    "sha256": "9f12a5b03bf8d7efbbb0f2931bc00b5577137fd371d176b9097b96e31c3691b7"
   },
   "roblox": null,
+  "gift": {
+   "robux": 60,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12834,6 +14664,11 @@
    "sha256": "bd2af39b2688a9f9a1ad4717c3a01c3dd7388e33d2b1ddc8dfda84c46e78a9bd"
   },
   "roblox": null,
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12864,6 +14699,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12892,6 +14732,11 @@
    "sha256": "f3159c437b4287a465ee74b86a21966afa3e2a57bf1a1d30295b3f513ec6d604"
   },
   "roblox": null,
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12920,6 +14765,11 @@
    "sha256": "3d771a3339e90a081f632118ca29715b7d5308be29cd5034db96778c46c9e09c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 325,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12948,6 +14798,11 @@
    "sha256": "3cd2815a52a555d6a0412baa21e8469907a178b3558ea2f129a33053c939dada"
   },
   "roblox": null,
+  "gift": {
+   "robux": 185,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -12976,6 +14831,11 @@
    "sha256": "f861154c63ea892c42b023d76990bae14111e19384594db8dab1e7ee00979884"
   },
   "roblox": null,
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -13012,6 +14872,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13050,6 +14915,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 230,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13086,6 +14956,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 70,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13124,6 +14999,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13160,6 +15040,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 20,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13198,6 +15083,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13234,6 +15124,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13272,6 +15167,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13300,6 +15200,11 @@
    "sha256": "052a769041271c462b78b0c5f3f24f114f2ae3f2d12e5c46111b1e5a09b01fc6"
   },
   "roblox": null,
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -13336,6 +15241,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13374,6 +15284,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13410,6 +15325,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13448,6 +15368,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -13484,6 +15409,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13522,6 +15452,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13558,6 +15493,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13596,6 +15536,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13632,6 +15577,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 3750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13670,6 +15620,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 570,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13706,6 +15661,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13744,6 +15704,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13773,6 +15738,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 1670,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -13811,6 +15781,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13847,6 +15822,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13885,6 +15865,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13921,6 +15906,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -13959,6 +15949,11 @@
    "fetchedAt": "2026-12-13T03:29:38.169Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 7000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -13995,6 +15990,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14033,6 +16033,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14069,6 +16074,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14107,6 +16117,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14143,6 +16158,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 30,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14181,6 +16201,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14217,6 +16242,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14255,6 +16285,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14291,6 +16326,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 20,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14329,6 +16369,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1950,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14365,6 +16410,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1840,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14403,6 +16453,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14439,6 +16494,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 750,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14477,6 +16537,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14513,6 +16578,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14551,6 +16621,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1990,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14587,6 +16662,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 190,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14625,6 +16705,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14661,6 +16746,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 180,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14699,6 +16789,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14735,6 +16830,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 640,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14773,6 +16873,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14809,6 +16914,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14847,6 +16957,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14883,6 +16998,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14921,6 +17041,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 70,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -14957,6 +17082,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -14995,6 +17125,11 @@
    "fetchedAt": "2026-12-13T03:29:39.576Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15031,6 +17166,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 115,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15069,6 +17209,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 249,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15105,6 +17250,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 449,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15143,6 +17293,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 99,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15179,6 +17334,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 499,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15217,6 +17377,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 349,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15253,6 +17418,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 189,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15291,6 +17461,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 99,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15327,6 +17502,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 120,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15365,6 +17545,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 799,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15401,6 +17586,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1399,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15439,6 +17629,11 @@
    "fetchedAt": "2026-12-13T03:29:40.931Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 99,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15475,6 +17670,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15513,6 +17713,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15549,6 +17754,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -15587,6 +17797,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15624,6 +17839,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 120,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15653,6 +17873,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -15684,6 +17909,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15714,6 +17944,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15742,6 +17977,11 @@
    "sha256": "bcbf3ac0da2f278a14aca5eeed850b0d0f4d374d091642aab5f85b44ecc9c15c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15770,6 +18010,11 @@
    "sha256": "3366e91570e30a564e73873eb618b7dab65d314e2b7c3fd5f3f105dd93351eda"
   },
   "roblox": null,
+  "gift": {
+   "robux": 4000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15798,6 +18043,11 @@
    "sha256": "e019c6f9c38f138484bc932cc14acc27a040c165651ae8abb8800af14fa1dc41"
   },
   "roblox": null,
+  "gift": {
+   "robux": 10000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15826,6 +18076,11 @@
    "sha256": "00de625003ab05f8149c28f7e6dc032b7d16168b70e5f7dc21c40102b03ae4c8"
   },
   "roblox": null,
+  "gift": {
+   "robux": 8000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15854,6 +18109,11 @@
    "sha256": "2d0f3c3a47d3e8895f898ede91a5d5e0125735f7cd6dac81ddf0d8b7eae6561a"
   },
   "roblox": null,
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15882,6 +18142,11 @@
    "sha256": "58f09c68cf3d3c2e998964e42f63e030b29d34dd363caa85eab7ea6f55263010"
   },
   "roblox": null,
+  "gift": {
+   "robux": 3000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15919,6 +18184,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -15947,6 +18217,11 @@
    "sha256": "f97c7e99a39f671381de4581220d789041cd7aab29a8b31ae2e6d64ce9e118ea"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -15983,6 +18258,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16021,6 +18301,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16057,6 +18342,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16095,6 +18385,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16131,6 +18426,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16169,6 +18469,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16205,6 +18510,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16243,6 +18553,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 16000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16279,6 +18594,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 8200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16317,6 +18637,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16353,6 +18678,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16391,6 +18721,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16427,6 +18762,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16465,6 +18805,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16501,6 +18846,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16539,6 +18889,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 4000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16575,6 +18930,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16613,6 +18973,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16649,6 +19014,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 180,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16687,6 +19057,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16723,6 +19098,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16761,6 +19141,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16797,6 +19182,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16835,6 +19225,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16871,6 +19266,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16909,6 +19309,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 4300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -16945,6 +19350,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -16983,6 +19393,11 @@
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17019,6 +19434,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:42.055Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17057,6 +19477,11 @@
    "fetchedAt": "2026-12-13T03:29:43.075Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17085,6 +19510,11 @@
    "sha256": "206068634e4cc65a31ef0427136746c5ece073709a915425f72e21bf4600e8ea"
   },
   "roblox": null,
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17113,6 +19543,11 @@
    "sha256": "0a773d69acf125ab5a5e62a4eea6a95a58848508ec8a8c17b0a26f82afc244db"
   },
   "roblox": null,
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17141,6 +19576,11 @@
    "sha256": "476834dc7b28442fcf092794c7f3680f893e22b337730e126835553f9ef517e6"
   },
   "roblox": null,
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17169,6 +19609,11 @@
    "sha256": "2262f9a040887e558c2e9a639850fc3bbc274c080ad2d7e0df4b801cd524bd56"
   },
   "roblox": null,
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17197,6 +19642,11 @@
    "sha256": "48a4829a73764f0f56d7b06a76b722ff2b0e44194699106d5e53df75b6e12b68"
   },
   "roblox": null,
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17233,6 +19683,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 899,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17271,6 +19726,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17307,6 +19767,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 625,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17345,6 +19810,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 315,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17381,6 +19851,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 125,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17419,6 +19894,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 99,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17455,6 +19935,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 275,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -17493,6 +19978,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17529,6 +20019,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 699,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17567,6 +20062,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 699,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17603,6 +20103,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 699,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17641,6 +20146,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 899,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17677,6 +20187,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 899,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17715,6 +20230,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 899,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17751,6 +20271,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 899,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17789,6 +20314,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 4800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17825,6 +20355,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -17863,6 +20398,11 @@
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 249,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -17899,6 +20439,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:44.117Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 199,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -17937,6 +20482,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1770,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -17973,6 +20523,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18011,6 +20566,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18047,6 +20607,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18085,6 +20650,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18121,6 +20691,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18159,6 +20734,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -18195,6 +20775,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -18233,6 +20818,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 7100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18269,6 +20859,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18307,6 +20902,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -18343,6 +20943,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18381,6 +20986,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 530,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18417,6 +21027,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18455,6 +21070,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 2600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18491,6 +21111,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18529,6 +21154,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18565,6 +21195,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18603,6 +21238,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 530,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18639,6 +21279,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18677,6 +21322,11 @@
    "fetchedAt": "2026-12-13T03:29:45.085Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18707,6 +21357,11 @@
   "roblox": {
    "status": "ambiguous"
   },
+  "gift": {
+   "robux": 499,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -18736,6 +21391,11 @@
   },
   "roblox": {
    "status": "ambiguous"
+  },
+  "gift": {
+   "robux": 249,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -18774,6 +21434,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18810,6 +21475,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18848,6 +21518,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18884,6 +21559,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18922,6 +21602,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -18958,6 +21643,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -18996,6 +21686,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19032,6 +21727,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19070,6 +21770,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19106,6 +21811,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19144,6 +21854,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19180,6 +21895,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19218,6 +21938,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19254,6 +21979,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19292,6 +22022,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19328,6 +22063,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19366,6 +22106,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19402,6 +22147,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19440,6 +22190,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19476,6 +22231,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19514,6 +22274,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 60,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19550,6 +22315,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19588,6 +22358,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19624,6 +22399,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19662,6 +22442,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19698,6 +22483,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19736,6 +22526,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19772,6 +22567,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19810,6 +22610,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 350,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19846,6 +22651,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -19884,6 +22694,11 @@
    "fetchedAt": "2026-12-13T03:29:46.167Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -19912,6 +22727,11 @@
    "sha256": "5da13ad2fca857d0406bab85a015c075a664965613bc2ef12a8dbf2e6de523eb"
   },
   "roblox": null,
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -19940,6 +22760,11 @@
    "sha256": "08ecbc856d9707dbc027ad83298514d7c1f78cab9ac779cd0b0a1c4bbdfb624c"
   },
   "roblox": null,
+  "gift": {
+   "robux": 175,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -19968,6 +22793,11 @@
    "sha256": "0e2a384137d2a066822d4e73ccbf24925282fd2178f1f88ba501402dbde49f5d"
   },
   "roblox": null,
+  "gift": {
+   "robux": 400,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -19996,6 +22826,11 @@
    "sha256": "68d85ba09233b05d46c9a58972e57c2551e6d35c18fbe79734184e59b42e4ee2"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1700,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20024,6 +22859,11 @@
    "sha256": "cc5382d677f3a54d42f810deb912c5c72f399c8297955aec97d9b50568985e9f"
   },
   "roblox": null,
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20052,6 +22892,11 @@
    "sha256": "f6b7fd2b190ea6fa430358ce25deb98e3061e5137a1afffa6a36a1b642a20825"
   },
   "roblox": null,
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20080,6 +22925,11 @@
    "sha256": "a8ebfe395bacfe6cdef63afdaf96fdbeee89240fbe1cbb050b18718028602414"
   },
   "roblox": null,
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20108,6 +22958,11 @@
    "sha256": "268a91e5f1a3843b92773385eae20ddfc25a4a56571080a91d710819a59e9904"
   },
   "roblox": null,
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20145,6 +23000,11 @@
    "fetchedAt": "2026-12-13T03:29:47.086Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20173,6 +23033,11 @@
    "sha256": "3bcea7358f4b0775cce484085eecc00d3cb48b0a892d6b2d407199fb1942eadf"
   },
   "roblox": null,
+  "gift": {
+   "robux": 650,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20209,6 +23074,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:47.086Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -20247,6 +23117,11 @@
    "fetchedAt": "2026-12-13T03:29:47.086Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 800,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20283,6 +23158,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:47.086Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": false,
   "maxQuantity": 1,
@@ -20321,6 +23201,11 @@
    "fetchedAt": "2026-12-13T03:29:47.086Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20357,6 +23242,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 49,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20395,6 +23285,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 599,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20431,6 +23326,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 299,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20469,6 +23369,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 75,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20505,6 +23410,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 1999,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20543,6 +23453,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 799,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20579,6 +23494,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 199,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20617,6 +23537,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 249,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20653,6 +23578,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 2199,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20691,6 +23621,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 449,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20728,6 +23663,11 @@
    "fetchedAt": "2026-12-13T03:29:48.247Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 199,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20756,6 +23696,11 @@
    "sha256": "8ae74ea7376cbd1a4b5c2fe7e386a225f6bbb69f4ca75198daa1deb607ffd0dc"
   },
   "roblox": null,
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20784,6 +23729,11 @@
    "sha256": "869a26b93fad3c37327a2a599321c6aa2115f0f9c6c6f45e4bd9f41d0b3f72db"
   },
   "roblox": null,
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20812,6 +23762,11 @@
    "sha256": "f2a7047c97617611956f41cb90fabd7878e92be1dc7693967cf6d976bdd2680b"
   },
   "roblox": null,
+  "gift": {
+   "robux": 200,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -20848,6 +23803,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 600,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20886,6 +23846,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 270,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20922,6 +23887,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 90,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -20960,6 +23930,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 60,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -20997,6 +23972,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 10,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21025,6 +24005,11 @@
    "sha256": "cfbb8f4fd18f9c7d6ec32fd82b832bec8abfc1143916d8c15ccbb76bb4e082a2"
   },
   "roblox": null,
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -21053,6 +24038,11 @@
    "sha256": "cbaa567105fb44088a788c69db74794f6f8ac159f03e29d4195740d9d1700183"
   },
   "roblox": null,
+  "gift": {
+   "robux": 240,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": false,
   "maxQuantity": 1,
   "reference": {
@@ -21089,6 +24079,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21127,6 +24122,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21163,6 +24163,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21201,6 +24206,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21237,6 +24247,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21275,6 +24290,11 @@
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 100,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21311,6 +24331,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:49.206Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21349,6 +24374,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 80,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21385,6 +24415,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 450,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21423,6 +24458,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21459,6 +24499,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21497,6 +24542,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1000,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21533,6 +24583,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21571,6 +24626,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 50,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21607,6 +24667,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 150,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21645,6 +24710,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 20,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21681,6 +24751,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 230,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21719,6 +24794,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 1500,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21755,6 +24835,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 250,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,
@@ -21793,6 +24878,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 130,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21830,6 +24920,11 @@
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
   },
+  "gift": {
+   "robux": 300,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
+  },
   "repeatable": true,
   "maxQuantity": 10,
   "reference": {
@@ -21866,6 +24961,11 @@
    "matchedBy": "nombre exacto",
    "fetchedAt": "2026-12-13T03:29:51.627Z",
    "status": "candidate"
+  },
+  "gift": {
+   "robux": 550,
+   "source": "peekstore.com (priceRobux de cada ficha)",
+   "fetchedAt": "2026-12-13T04:35:24.393Z"
   },
   "repeatable": true,
   "maxQuantity": 10,

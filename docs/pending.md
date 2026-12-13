@@ -6,7 +6,7 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 
 - **Autorización de Roblox.** Roblox restringe vender Robux e ítems por dinero real fuera de sus programas autorizados. `COMMERCE_ENABLED=false` mantiene todo como demostración: no se cobra, no se entrega. No activarlo sin autorización por escrito y revisión legal.
 - **Audiencia con menores.** Buena parte de quienes juegan Roblox son menores de edad. Antes de cobrar hay que definir con un abogado: edad mínima, consentimiento de padres, textos legales y límites de gasto. El programa de beneficios no usa recompensas aleatorias (ruletas, cajas) y debe seguir así.
-- **Material de la tienda de referencia.** Las imágenes de `public/catalog/` y los nombres comerciales vienen del paquete de referencia de Peek (ver `public/catalog/PROCEDENCIA.md`). Antes de publicar: arte propio o con permiso.
+- **Arte de los juegos.** Las imágenes de `public/catalog/` son el arte de cada juego de Roblox (ver `public/catalog/PROCEDENCIA.md`); pertenece a sus creadores.
 
 ## Integraciones que faltan por conectar
 
@@ -24,8 +24,8 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 
 ## Datos y reglas que Dussets debe definir
 
-- **Tarifa de ítems:** 25 COP por Robux (la misma del paquete de 200 Robux por Grupo). Ajustable en `/admin → Precios`.
-- **Precios de ítems:** salen del precio oficial en Robux publicado por Roblox, cruzado por nombre exacto (493 de 620 productos). La coincidencia está marcada como «candidata» hasta confirmarla en `/admin`. Los 127 restantes quedan «sin precio»; no se inventan.
+- **Tarifa de ítems por regalo:** 25 COP por Robux (1.000 R$ = $25.000). Robux por Gamepass: 27 COP por Robux (1.000 R$ = $27.000). Ajustables en `/admin`.
+- **Precios de ítems:** Robux base = el mayor entre el precio oficial en Roblox (cruzado por nombre exacto) y el costo de entregarlo como regalo (leído de la ficha de la tienda de referencia). Precio = Robux base × 25, redondeado a $50. Así los productos que cuestan más al regalarse no se venden por debajo del costo.
 - **Universos de Roblox de cada juego:** resultado de la búsqueda pública, marcados como candidatos. Revisar especialmente «Bite By Night» (devolvió una experiencia «Practice») y «Slayers 2» («Project Slayers 2»).
 - **Cashback y niveles:** 1 %, niveles Bronce/Plata/Oro: **valores de demostración**. No se copiaron cifras de la referencia.
 - **Cupones y descuentos por volumen:** la estructura existe (campo de descuento, `volumeDiscounts`, modelo `Coupon`), sin reglas cargadas.

@@ -10,6 +10,7 @@ import { CURRENCY_EXPONENT, formatMoney, formatRobux, type CurrencyCode } from "
 type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" | "commercialCategory" | "itemType" | "robloxKind" | "roblox" | "published" | "availability" | "featured" | "priceOverride" | "delivery"> & {
   image: string | null;
   priceCOP: number | null;
+  giftRobux: number | null;
   giftInName: boolean;
   source: string;
   assetUse: string;
@@ -307,7 +308,7 @@ function FragmentRow({ p, act, open, setOpen }: { p: AdminProduct; act: Act; ope
       <tr>
         <td><div className="cell-user">{p.image ? <img src={p.image} alt="" width={36} height={36} style={{ borderRadius: 6 }} /> : <span className="tag">Sin imagen</span>} {p.name}</div></td>
         <td>{p.categoryLabel}<br /><small className="muted">{p.itemType}{p.robloxKind !== "unknown" ? ` · ${p.robloxKind}` : ""}</small></td>
-        <td>{p.roblox?.priceInRobux != null ? `${formatRobux(p.roblox.priceInRobux)} R$` : "—"}<br /><small className="muted">{p.roblox?.status ?? "sin coincidencia"}</small></td>
+        <td>{p.roblox?.priceInRobux != null ? `${formatRobux(p.roblox.priceInRobux)} R$` : "—"}<br /><small className="muted">{p.roblox?.status ?? "sin coincidencia"}</small>{p.giftRobux != null && p.giftRobux !== p.roblox?.priceInRobux && <><br /><small className="muted">Regalo: {formatRobux(p.giftRobux)} R$</small></>}</td>
         <td>{p.priceCOP != null ? formatMoney(p.priceCOP, "COP") : "—"}{p.priceOverride.COP != null && <small className="muted"> (manual)</small>}</td>
         <td><span className={`fbadge ${p.delivery.giftingStatus === "verified" ? "fbadge--delivered" : p.delivery.giftingStatus === "pending" ? "fbadge--queued" : "fbadge--cancelled"}`}>{GIFT_LABEL[p.delivery.giftingStatus]}</span></td>
         <td><input type="checkbox" checked={p.published} onChange={(e) => act({ action: "product", product: { key: p.key, published: e.target.checked } })} aria-label={`Publicado: ${p.name}`} /></td>

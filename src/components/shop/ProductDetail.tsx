@@ -177,6 +177,7 @@ export function ProductDetail({ data, currency, inModal = false }: { data: Produ
             <li><strong>Requisitos:</strong> {p.recipientRequirements ?? "Tener una cuenta de Roblox que haya entrado al juego. Te confirmamos cualquier otro requisito antes de entregar."}</li>
             <li><strong>Duración y efecto:</strong> los define {game.name}; si el nombre indica un tiempo, es el que aplica el juego.</li>
             {p.priceInRobux != null && <li><strong>Precio oficial en Roblox:</strong> {p.priceInRobux.toLocaleString("es-CO")} R$</li>}
+            {p.giftRobux != null && <li><strong>Costo al regalarlo:</strong> {p.giftRobux.toLocaleString("es-CO")} R$. Este juego cobra más por enviarlo como regalo, y el precio lo refleja.</li>}
           </ul>
         </div>
         <div>
