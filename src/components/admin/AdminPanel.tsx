@@ -1,14 +1,32 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import type { Db, Order } from "@/server/store";
-import { STATUS_LABEL, nextStatuses, type OrderStatus } from "@/server/domain/orderState";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Db, Product, Fulfillment, Conversation, WebhookEvent, Game } from "@/server/store";
+import type { PublicOrderV2 } from "@/server/checkout";
+import { OVERALL_LABEL, FULFILLMENT_LABEL, PAYMENT_LABEL, nextFulfillment, type FulfillmentStatus } from "@/server/domain/lifecycle";
 import { CURRENCY_EXPONENT, formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 
+type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" | "commercialCategory" | "itemType" | "robloxKind" | "roblox" | "published" | "availability" | "featured" | "priceOverride" | "delivery"> & {
+  image: string | null;
+  priceCOP: number | null;
+  giftInName: boolean;
+  source: string;
+  assetUse: string;
+};
+type QueueItem = Fulfillment & {
+  code: string;
+  payment: string;
+  line: { name: string; kind: string; quantity: number; recipient: { userId: number; username: string }; robux: { net: number; method: string; gross: number | null; passId: number | null } | null };
+};
 type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentMethods" | "reviews" | "faqs" | "settings" | "audit"> & {
-  orders: Order[];
-  stats: { orders: number; completed: number; awaiting: number; pendingReviews: number };
+  orders: Array<PublicOrderV2 & { email: string | null }>;
+  queue: QueueItem[];
+  webhooks: WebhookEvent[];
+  conversations: Conversation[];
+  games: Array<Game & { products: number }>;
+  products: AdminProduct[];
+  stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
 };
 
 export function AdminLogin() {
@@ -39,12 +57,12 @@ export function AdminLogin() {
   );
 }
 
-const TABS = ["Pedidos", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
+const TABS = ["Cola de entrega", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
+type Act = (body: unknown, ok?: string) => Promise<boolean>;
 
 export function AdminPanel() {
-  const router = useRouter();
   const [data, setData] = useState<AdminData | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Pedidos");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Cola de entrega");
   const [msg, setMsg] = useState("");
 
   const load = useCallback(async () => {
@@ -52,28 +70,34 @@ export function AdminPanel() {
     if (r.ok) setData((await r.json()) as AdminData);
   }, []);
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
-  const act = async (body: unknown, ok = "Guardado") => {
+  const act: Act = async (body, ok = "Guardado") => {
     setMsg("Guardando…");
     const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const j = (await r.json()) as AdminData & { message?: string };
-    if (r.ok) {
-      setData(j);
-      setMsg(ok);
-    } else setMsg(j.message ?? "Error al guardar");
+    const j = (await r.json()) as { data?: AdminData; result?: { status?: string; note?: string }; message?: string };
+    if (r.ok && j.data) {
+      setData(j.data);
+      setMsg(j.result?.note ? `Bloqueado: ${j.result.note}` : ok);
+      return true;
+    }
+    setMsg(j.message ?? "Error al guardar");
+    return false;
   };
 
   if (!data) return <p className="muted">Cargando panel…</p>;
+  const s = data.stats;
 
   return (
     <div>
       <div className="admin-grid">
-        <div className="card stat"><strong>{data.stats.orders}</strong><span>Pedidos</span></div>
-        <div className="card stat"><strong>{data.stats.awaiting}</strong><span>Esperando pago o revisión</span></div>
-        <div className="card stat"><strong>{data.stats.completed}</strong><span>Completados</span></div>
-        <div className="card stat"><strong>{data.stats.pendingReviews}</strong><span>Reseñas por revisar</span></div>
+        <div className="card stat"><strong>{s.queue}</strong><span>En cola de entrega</span></div>
+        <div className="card stat"><strong>{s.requiresAction}</strong><span>Requieren acción</span></div>
+        <div className="card stat"><strong>{s.awaiting}</strong><span>Pagos pendientes</span></div>
+        <div className="card stat"><strong>{s.productsVerified}/{s.productsTotal}</strong><span>Productos con entrega verificada</span></div>
+        <div className="card stat"><strong>{s.waitingHuman}</strong><span>Conversaciones esperando</span></div>
+        <div className="card stat"><strong>{s.pendingReviews}</strong><span>Reseñas por revisar</span></div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
         <div className="admin-tabs" role="tablist" aria-label="Secciones del panel">
@@ -81,31 +105,30 @@ export function AdminPanel() {
             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}</button>
           ))}
         </div>
-        <button
-          type="button"
-          className="btn btn--secondary"
-          onClick={async () => {
-            await fetch("/api/admin/session", { method: "DELETE" });
-            router.refresh();
-          }}
-        >
-          Cerrar sesión
-        </button>
+        <p className="muted" role="status" aria-live="polite">{msg}</p>
       </div>
-      <p className="form__status" role="status">{msg}</p>
-
+      {tab === "Cola de entrega" && <QueueTab data={data} act={act} />}
       {tab === "Pedidos" && <OrdersTab data={data} act={act} />}
-      {tab === "Precios" && <PricesTab data={data} act={act} />}
+      {tab === "Catálogo" && <CatalogTab data={data} act={act} />}
+      {tab === "Juegos" && <GamesTab data={data} act={act} />}
+      {tab === "Soporte" && <SupportTab data={data} act={act} />}
+      {tab === "Precios" && (
+        <>
+          <RatesTab data={data} act={act} />
+          <PricesTab data={data} act={act} />
+        </>
+      )}
       {tab === "Reseñas" && (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Usuario</th><th>Nota</th><th>Comentario</th><th>Estado</th><th>Acción</th></tr></thead>
+            <thead><tr><th>Usuario</th><th>Nota</th><th>Comentario</th><th>Pedido</th><th>Estado</th><th>Acción</th></tr></thead>
             <tbody>
               {data.reviews.map((r) => (
                 <tr key={r.id}>
                   <td>{r.name}{r.demo && <> <span className="tag tag--demo">Demo</span></>}</td>
                   <td>{r.rating}/5</td>
                   <td style={{ maxWidth: 380 }}>{r.comment}</td>
+                  <td>{r.orderCode ?? "—"}</td>
                   <td>{r.status}</td>
                   <td style={{ display: "flex", gap: 6 }}>
                     <button className="mini-btn" onClick={() => act({ action: "review", id: r.id, status: "approved" })}>Aprobar</button>
@@ -120,49 +143,251 @@ export function AdminPanel() {
       {tab === "Ajustes" && <SettingsTab data={data} act={act} />}
       {tab === "Preguntas" && <FaqTab data={data} act={act} />}
       {tab === "Auditoría" && (
-        <div className="table-wrap">
-          <table className="table">
-            <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead>
-            <tbody>
-              {data.audit.map((a) => (
-                <tr key={a.id}><td>{new Date(a.at).toLocaleString("es-CO")}</td><td>{a.actor}</td><td>{a.action}</td><td>{a.detail}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <h3 className="admin-h3">Webhooks recientes</h3>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Recibido</th><th>Evento</th><th>Tipo</th><th>Referencia</th><th>Resultado</th></tr></thead>
+              <tbody>{data.webhooks.map((w) => <tr key={w.id}><td>{new Date(w.receivedAt).toLocaleString("es-CO")}</td><td>{w.id.slice(0, 14)}…</td><td>{w.type}</td><td>{w.providerRef}</td><td>{w.outcome} · {w.detail}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <h3 className="admin-h3">Historial de cambios</h3>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th></tr></thead>
+              <tbody>{data.audit.map((a) => <tr key={a.id}><td>{new Date(a.at).toLocaleString("es-CO")}</td><td>{a.actor}</td><td>{a.action}</td><td>{a.detail}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-type Act = (body: unknown, ok?: string) => Promise<void>;
+const STEP_LABEL: Record<FulfillmentStatus, string> = { waiting_payment: "", queued: "Volver a cola", requires_action: "Requiere acción", in_progress: "Empezar entrega", delivered: "Marcar entregado", failed: "Marcar fallo", cancelled: "Cancelar" };
+const STEP_ACTION: Partial<Record<FulfillmentStatus, string>> = { queued: "requeue", requires_action: "requires_action", in_progress: "start", delivered: "deliver", failed: "fail", cancelled: "cancel" };
+
+function QueueTab({ data, act }: { data: AdminData; act: Act }) {
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  if (!data.queue.length) return <p className="muted card panel">No hay entregas pendientes.</p>;
+  return (
+    <div className="queue">
+      {data.queue.map((q) => (
+        <div key={q.id} className={`card panel queue__item queue__item--${q.status}`}>
+          <div className="queue__top">
+            <strong>{q.code}</strong>
+            <span className={`fbadge fbadge--${q.status}`}>{FULFILLMENT_LABEL[q.status]}</span>
+            <span className="muted">Pago: {PAYMENT_LABEL[q.payment as keyof typeof PAYMENT_LABEL] ?? q.payment} · intentos {q.attempts}</span>
+          </div>
+          <p><strong>{q.line.quantity > 1 ? `${q.line.quantity} × ` : ""}{q.line.name}</strong> → @{q.line.recipient.username} (id {q.line.recipient.userId})</p>
+          <p className="muted">{q.instructions}</p>
+          {q.evidence.length > 0 && <ul className="queue__ev">{q.evidence.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString("es-CO")} · {e.by}: {e.note}</li>)}</ul>}
+          <textarea placeholder="Evidencia o nota (obligatoria al marcar entregado)" value={notes[q.id] ?? ""} onChange={(e) => setNotes({ ...notes, [q.id]: e.target.value })} aria-label={`Nota para ${q.code}`} />
+          <div className="btn-row">
+            {nextFulfillment(q.status).map((to) => STEP_ACTION[to] && (
+              <button key={to} className="mini-btn" onClick={async () => { if (await act({ action: "fulfillment", code: q.code, lineId: q.lineId, step: STEP_ACTION[to], note: notes[q.id] || undefined }, FULFILLMENT_LABEL[to])) setNotes({ ...notes, [q.id]: "" }); }}>
+                {STEP_LABEL[to]}
+              </button>
+            ))}
+          </div>
+          {q.line.robux?.method === "gamepass" && <p className="field__hint">Al empezar, el servidor vuelve a leer el pase en Roblox. Si cambió, pasa solo a «requiere acción».</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function OrdersTab({ data, act }: { data: AdminData; act: Act }) {
-  if (!data.orders.length) return <div className="empty"><h3>Sin pedidos todavía</h3><p>Crea uno desde la tienda para probar el flujo.</p></div>;
+  const [reason, setReason] = useState<Record<string, string>>({});
   return (
     <div className="table-wrap">
       <table className="table">
-        <thead><tr><th>Código</th><th>Usuario Roblox</th><th>Paquete</th><th>Total</th><th>Pago</th><th>Estado</th><th>Pasar a</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Pago</th><th>Líneas</th><th>Total</th><th>Reembolso</th></tr></thead>
         <tbody>
           {data.orders.map((o) => (
             <tr key={o.code}>
-              <td><a className="link" href={`/pedidos/${o.code}`}>{o.code}</a>{o.demo && <> <span className="tag tag--demo">Demo</span></>}</td>
-              <td>{o.robloxUsername}<br /><span className="muted" style={{ fontSize: 13 }}>{o.email ?? "sin correo"}</span></td>
-              <td>{formatRobux(o.amount)} · {o.method === "group" ? "Grupo" : "Gamepass"}</td>
-              <td>{formatMoney(o.totalMinor, o.currency)}</td>
-              <td>{o.paymentMethod}</td>
-              <td>{STATUS_LABEL[o.status]}</td>
-              <td style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {nextStatuses(o.status).map((s: OrderStatus) => (
-                  <button key={s} className="mini-btn" onClick={() => act({ action: "transition", code: o.code, to: s }, `${o.code}: ${STATUS_LABEL[s]}`)}>
-                    {STATUS_LABEL[s]}
-                  </button>
-                ))}
+              <td>{o.code}{o.demo && <> <span className="tag tag--demo">Demo</span></>}<br /><small className="muted">{new Date(o.createdAt).toLocaleString("es-CO")}</small></td>
+              <td>{o.email}</td>
+              <td>{OVERALL_LABEL[o.status]}</td>
+              <td>{PAYMENT_LABEL[o.payment]}</td>
+              <td>{o.lines.map((l) => <div key={l.id}><small>{l.name} → @{l.recipient.username}: {FULFILLMENT_LABEL[l.fulfillment]}</small></div>)}</td>
+              <td>{formatMoney(o.accepted.totalMinor, o.currency)}</td>
+              <td>
+                {o.payment === "paid" ? (
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <input className="mini-input" placeholder="Motivo" value={reason[o.code] ?? ""} onChange={(e) => setReason({ ...reason, [o.code]: e.target.value })} aria-label={`Motivo de reembolso de ${o.code}`} />
+                    <button className="mini-btn" disabled={(reason[o.code] ?? "").trim().length < 5} onClick={() => act({ action: "refund", code: o.code, reason: reason[o.code] }, "Reembolsado")}>Reembolsar</button>
+                  </div>
+                ) : "—"}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+const ITEM_TYPES = ["gamepass", "consumable", "game_currency", "permanent_fruit", "bundle", "tradeable_item", "other", "unclassified"] as const;
+const GIFT_LABEL = { pending: "Pendiente", verified: "Verificado", unavailable: "No disponible", retired: "Retirado" } as const;
+
+function ProductEditor({ p, act, onClose }: { p: AdminProduct; act: Act; onClose: () => void }) {
+  const [d, setD] = useState({ ...p.delivery, evidenceNote: "" });
+  const [itemType, setItemType] = useState(p.itemType);
+  const [override, setOverride] = useState(p.priceOverride.COP != null ? String(p.priceOverride.COP) : "");
+  return (
+    <tr className="peditor">
+      <td colSpan={8}>
+        <div className="peditor__grid">
+          <label className="field"><span>Estado de entrega</span>
+            <select value={d.giftingStatus} onChange={(e) => setD({ ...d, giftingStatus: e.target.value as typeof d.giftingStatus })}>
+              {Object.entries(GIFT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+          <label className="field"><span>Método real de entrega</span>
+            <select value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as typeof d.kind })}>
+              <option value="unset">Sin definir</option><option value="gift_in_game">Regalo dentro del juego</option><option value="trade">Trade</option><option value="manual_in_game">Entrega manual en juego</option>
+            </select>
+          </label>
+          <label className="field"><span>Tipo de producto</span>
+            <select value={itemType} onChange={(e) => setItemType(e.target.value as typeof itemType)}>{ITEM_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+          </label>
+          <label className="field"><span>Precio manual COP (vacío = Robux × tarifa)</span><input inputMode="numeric" value={override} onChange={(e) => setOverride(e.target.value.replace(/\D/g, ""))} /></label>
+          <label className="field"><span>Requisitos del destinatario</span><input value={d.recipientRequirements ?? ""} onChange={(e) => setD({ ...d, recipientRequirements: e.target.value || null })} /></label>
+          <label className="field"><span>Fuente de la verificación</span><input value={d.source ?? ""} onChange={(e) => setD({ ...d, source: e.target.value || null })} placeholder="Enlace o descripción" /></label>
+          <label className="check-row"><input type="checkbox" checked={d.requiresOnline} onChange={(e) => setD({ ...d, requiresOnline: e.target.checked })} /> Requiere estar conectado</label>
+          <label className="field peditor__wide"><span>Evidencia operativa (obligatoria para «Verificado»)</span><textarea value={d.evidenceNote} onChange={(e) => setD({ ...d, evidenceNote: e.target.value })} placeholder="Qué se probó, con qué cuenta y resultado" /></label>
+        </div>
+        {p.delivery.evidence.length > 0 && <ul className="queue__ev">{p.delivery.evidence.map((e, i) => <li key={i}>{new Date(e.at).toLocaleDateString("es-CO")} · {e.by}: {e.note}</li>)}</ul>}
+        <p className="field__hint">Referencia: <a href={p.source} target="_blank" rel="noopener noreferrer" className="link">{p.source}</a>{p.giftInName ? " · el nombre de la referencia incluye GIFT (señal comercial, no prueba técnica)" : ""} · Imagen: {p.assetUse}</p>
+        <div className="btn-row">
+          <button className="btn btn--primary btn--sm" onClick={async () => { if (await act({ action: "product", product: { key: p.key, itemType, priceOverrideCOP: override ? Number(override) : null, delivery: { kind: d.kind, requiresOnline: d.requiresOnline, recipientRequirements: d.recipientRequirements, giftingStatus: d.giftingStatus, source: d.source, evidenceNote: d.evidenceNote || undefined } } })) onClose(); }}>Guardar</button>
+          {p.roblox?.status === "candidate" && <button className="btn btn--secondary btn--sm" onClick={() => act({ action: "product", product: { key: p.key, robloxConfirmed: true } }, "Coincidencia con Roblox confirmada")}>Confirmar coincidencia con Roblox</button>}
+          <button className="btn btn--secondary btn--sm" onClick={onClose}>Cerrar</button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function CatalogTab({ data, act }: { data: AdminData; act: Act }) {
+  const [game, setGame] = useState("blox-fruits");
+  const [status, setStatus] = useState("all");
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
+  const list = useMemo(
+    () => data.products.filter((p) => (game === "all" || p.gameSlug === game) && (status === "all" || p.delivery.giftingStatus === status) && p.name.toLowerCase().includes(q.toLowerCase())),
+    [data.products, game, status, q],
+  );
+  return (
+    <div>
+      <div className="admin-filters">
+        <select value={game} onChange={(e) => setGame(e.target.value)} aria-label="Juego"><option value="all">Todos los juegos</option>{data.games.map((g) => <option key={g.slug} value={g.slug}>{g.name}</option>)}</select>
+        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Verificación"><option value="all">Toda verificación</option>{Object.entries(GIFT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <input className="mini-input" placeholder="Buscar producto" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar producto" />
+        <span className="muted">{list.length} productos</span>
+      </div>
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th>Producto</th><th>Categoría / tipo</th><th>Roblox</th><th>Precio COP</th><th>Entrega</th><th>Publicado</th><th>Selección</th><th></th></tr></thead>
+          <tbody>
+            {list.slice(0, 200).map((p) => (
+              <FragmentRow key={p.key} p={p} act={act} open={open === p.key} setOpen={(o) => setOpen(o ? p.key : null)} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function FragmentRow({ p, act, open, setOpen }: { p: AdminProduct; act: Act; open: boolean; setOpen: (o: boolean) => void }) {
+  return (
+    <>
+      <tr>
+        <td><div className="cell-user">{p.image ? <img src={p.image} alt="" width={36} height={36} style={{ borderRadius: 6 }} /> : <span className="tag">Sin imagen</span>} {p.name}</div></td>
+        <td>{p.categoryLabel}<br /><small className="muted">{p.itemType}{p.robloxKind !== "unknown" ? ` · ${p.robloxKind}` : ""}</small></td>
+        <td>{p.roblox?.priceInRobux != null ? `${formatRobux(p.roblox.priceInRobux)} R$` : "—"}<br /><small className="muted">{p.roblox?.status ?? "sin coincidencia"}</small></td>
+        <td>{p.priceCOP != null ? formatMoney(p.priceCOP, "COP") : "—"}{p.priceOverride.COP != null && <small className="muted"> (manual)</small>}</td>
+        <td><span className={`fbadge ${p.delivery.giftingStatus === "verified" ? "fbadge--delivered" : p.delivery.giftingStatus === "pending" ? "fbadge--queued" : "fbadge--cancelled"}`}>{GIFT_LABEL[p.delivery.giftingStatus]}</span></td>
+        <td><input type="checkbox" checked={p.published} onChange={(e) => act({ action: "product", product: { key: p.key, published: e.target.checked } })} aria-label={`Publicado: ${p.name}`} /></td>
+        <td><input type="checkbox" checked={p.featured} onChange={(e) => act({ action: "product", product: { key: p.key, featured: e.target.checked } })} aria-label={`Selección Dussets: ${p.name}`} /></td>
+        <td><button className="mini-btn" onClick={() => setOpen(!open)}>{open ? "Cerrar" : "Editar"}</button></td>
+      </tr>
+      {open && <ProductEditor p={p} act={act} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function GamesTab({ data, act }: { data: AdminData; act: Act }) {
+  return (
+    <div className="table-wrap">
+      <table className="table">
+        <thead><tr><th>#</th><th>Juego</th><th>Prioridad</th><th>Productos</th><th>Roblox</th><th>Estado</th><th>Revisión</th></tr></thead>
+        <tbody>
+          {data.games.map((g) => (
+            <tr key={g.slug}>
+              <td>{g.order}</td>
+              <td><div className="cell-user">{g.icon && <img src={g.icon} alt="" width={32} height={32} style={{ borderRadius: 6 }} />} {g.name}</div></td>
+              <td>{g.priority}</td>
+              <td>{g.products}</td>
+              <td>{g.roblox ? <>{g.roblox.robloxName} <small className="muted">({g.roblox.universeId}, {g.roblox.status})</small>{g.roblox.status === "candidate" && <> <button className="mini-btn" onClick={() => act({ action: "game", game: { slug: g.slug, robloxConfirmed: true } })}>Confirmar</button></>}</> : "—"}</td>
+              <td>
+                <select value={g.status} onChange={(e) => act({ action: "game", game: { slug: g.slug, status: e.target.value } })} aria-label={`Estado de ${g.name}`}>
+                  <option value="published">Publicado</option><option value="draft">Borrador</option>
+                </select>
+              </td>
+              <td>{g.reviewedAt}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="field__hint">La prioridad A/B/C es editorial para el lanzamiento, no un ranking medido. Las coincidencias con Roblox salen de la búsqueda pública y deben confirmarse.</p>
+    </div>
+  );
+}
+
+function SupportTab({ data, act }: { data: AdminData; act: Act }) {
+  const [text, setText] = useState<Record<string, string>>({});
+  if (!data.conversations.length) return <p className="muted card panel">Nadie ha pedido hablar con una persona.</p>;
+  return (
+    <div className="queue">
+      {data.conversations.map((c) => (
+        <div key={c.id} className="card panel">
+          <p><strong>Conversación {c.id.slice(0, 10)}</strong> <span className="muted">· {c.status} · {new Date(c.updatedAt).toLocaleString("es-CO")}</span></p>
+          <ul className="support-log">{c.messages.map((m) => <li key={m.id} className={`msg msg--${m.role}`}><small className="msg__who">{m.role}</small><p>{m.text}</p></li>)}</ul>
+          <textarea value={text[c.id] ?? ""} onChange={(e) => setText({ ...text, [c.id]: e.target.value })} placeholder="Respuesta del equipo" aria-label="Respuesta" />
+          <button className="mini-btn" disabled={(text[c.id] ?? "").trim().length < 2} onClick={async () => { if (await act({ action: "reply", conversationId: c.id, text: text[c.id] }, "Respuesta enviada")) setText({ ...text, [c.id]: "" }); }}>Responder</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RatesTab({ data, act }: { data: AdminData; act: Act }) {
+  const r = data.settings.itemRates.COP;
+  const [rate, setRate] = useState(String(r?.minorPerRobux ?? ""));
+  const [round, setRound] = useState(String(r?.roundToMinor ?? 1));
+  const rw = data.settings.rewards;
+  const [cb, setCb] = useState(String(rw.cashbackBps));
+  const [xpUnit, setXpUnit] = useState(String(rw.xpPerMajorUnits.unitMinor));
+  const [xp, setXp] = useState(String(rw.xpPerMajorUnits.xp));
+  return (
+    <div className="card panel admin-rates">
+      <h3>Tarifa para ítems de juegos (COP)</h3>
+      <p className="field__hint">Precio del ítem = precio oficial en Robux × esta tarifa, redondeado hacia arriba. Sin tarifa en una moneda, no hay precio en esa moneda.</p>
+      <div className="btn-row">
+        <label className="field"><span>COP por Robux</span><input inputMode="numeric" value={rate} onChange={(e) => setRate(e.target.value.replace(/\D/g, ""))} /></label>
+        <label className="field"><span>Redondeo (COP)</span><input inputMode="numeric" value={round} onChange={(e) => setRound(e.target.value.replace(/\D/g, ""))} /></label>
+        <button className="mini-btn" onClick={() => act({ action: "rate", rate: { currency: "COP", minorPerRobux: Number(rate), roundToMinor: Number(round) } })}>Guardar tarifa</button>
+      </div>
+      <h3>Beneficios {rw.demo && <span className="tag tag--demo">Demo</span>}</h3>
+      <div className="btn-row">
+        <label className="field"><span>Cashback (puntos básicos, 100 = 1 %)</span><input inputMode="numeric" value={cb} onChange={(e) => setCb(e.target.value.replace(/\D/g, ""))} /></label>
+        <label className="field"><span>XP cada (COP)</span><input inputMode="numeric" value={xpUnit} onChange={(e) => setXpUnit(e.target.value.replace(/\D/g, ""))} /></label>
+        <label className="field"><span>XP otorgada</span><input inputMode="numeric" value={xp} onChange={(e) => setXp(e.target.value.replace(/\D/g, ""))} /></label>
+        <button className="mini-btn" onClick={() => act({ action: "rewards", rewards: { cashbackBps: Number(cb), xpUnitMinor: Number(xpUnit), xpPerUnit: Number(xp) } })}>Guardar beneficios</button>
+      </div>
     </div>
   );
 }

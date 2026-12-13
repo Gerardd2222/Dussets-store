@@ -1,0 +1,512 @@
+[
+ {
+  "slug": "blox-fruits",
+  "name": "Blox Fruits",
+  "order": 1,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/blox-fruits/icono.webp",
+  "banner": "/catalog/blox-fruits/icono.webp",
+  "source": "https://www.peekstore.com/catalog/blox-fruits",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 994732206,
+   "robloxName": "Blox Fruits",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "rivals",
+  "name": "RIVALS",
+  "order": 2,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/rivals/icono.webp",
+  "banner": "/catalog/rivals/icono.webp",
+  "source": "https://www.peekstore.com/catalog/rivals",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 6035872082,
+   "robloxName": "[🎄] RIVALS",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "dress-to-impress",
+  "name": "Dress To Impress",
+  "order": 3,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/dress-to-impress/icono.webp",
+  "banner": "/catalog/dress-to-impress/icono.webp",
+  "source": "https://www.peekstore.com/catalog/dress-to-impress",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 5203828273,
+   "robloxName": "[DAY 1 🎁] Dress To Impress",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "the-strongest-battlegrounds",
+  "name": "The Strongest Battlegrounds",
+  "order": 4,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/the-strongest-battlegrounds/icono.webp",
+  "banner": "/catalog/the-strongest-battlegrounds/icono.webp",
+  "source": "https://www.peekstore.com/catalog/the-strongest-battlegrounds",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 3808081382,
+   "robloxName": "The Strongest Battlegrounds",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "jujutsu-shenanigans",
+  "name": "Jujutsu Shenanigans",
+  "order": 5,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/jujutsu-shenanigans/icono.webp",
+  "banner": "/catalog/jujutsu-shenanigans/icono.webp",
+  "source": "https://www.peekstore.com/catalog/jujutsu-shenanigans",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 3508322461,
+   "robloxName": "Jujutsu Shenanigans",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "volleyball-legends",
+  "name": "Volleyball Legends",
+  "order": 6,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/volleyball-legends/icono.webp",
+  "banner": "/catalog/volleyball-legends/icono.webp",
+  "source": "https://www.peekstore.com/catalog/volleyball-legends",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 6931042565,
+   "robloxName": "[UPD] Volleyball Legends",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "fisch",
+  "name": "Fisch",
+  "order": 7,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/fisch/icono.webp",
+  "banner": "/catalog/fisch/icono.webp",
+  "source": "https://www.peekstore.com/catalog/fisch",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 5750914919,
+   "robloxName": "Fisch🎄[FISCHMAS]",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "blade-ball",
+  "name": "Blade Ball",
+  "order": 8,
+  "priority": "A",
+  "status": "published",
+  "icon": "/catalog/blade-ball/icono.webp",
+  "banner": "/catalog/blade-ball/icono.webp",
+  "source": "https://www.peekstore.com/catalog/blade-ball",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 4777817887,
+   "robloxName": "Blade Ball",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "pet-simulator-99",
+  "name": "Pet Simulator 99",
+  "order": 9,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/pet-simulator-99/icono.webp",
+  "banner": "/catalog/pet-simulator-99/icono.webp",
+  "source": "https://www.peekstore.com/catalog/pet-simulator-99",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 3317771874,
+   "robloxName": "🎄 [RNG] Pet Simulator 99! 🎲",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "jailbreak",
+  "name": "Jailbreak",
+  "order": 10,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/jailbreak/icono.webp",
+  "banner": "/catalog/jailbreak/icono.webp",
+  "source": "https://www.peekstore.com/catalog/jailbreak",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 245662005,
+   "robloxName": "Jailbreak ⛓️‍💥",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "evade",
+  "name": "Evade",
+  "order": 11,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/evade/icono.webp",
+  "banner": "/catalog/evade/icono.webp",
+  "source": "https://www.peekstore.com/catalog/evade",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 3647333358,
+   "robloxName": "[🎄SOON] Evade",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "forsaken",
+  "name": "Forsaken",
+  "order": 12,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/forsaken/icono.webp",
+  "banner": "/catalog/forsaken/icono.webp",
+  "source": "https://www.peekstore.com/catalog/forsaken",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 6331902150,
+   "robloxName": "[❄️UPD] Forsaken",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "tower-defense-simulator",
+  "name": "Tower Defense Simulator",
+  "order": 13,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/tower-defense-simulator/icono.webp",
+  "banner": "/catalog/tower-defense-simulator/icono.webp",
+  "source": "https://www.peekstore.com/catalog/tower-defense-simulator",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 1176784616,
+   "robloxName": "Tower Defense Simulator",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "jujutsu-infinite",
+  "name": "Jujutsu Infinite",
+  "order": 14,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/jujutsu-infinite/icono.webp",
+  "banner": "/catalog/jujutsu-infinite/icono.webp",
+  "source": "https://www.peekstore.com/catalog/jujutsu-infinite",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 3808223175,
+   "robloxName": "[🖼️ REALM ONE] Jujutsu Infinite",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "da-hood",
+  "name": "Da Hood",
+  "order": 15,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/da-hood/icono.webp",
+  "banner": "/catalog/da-hood/icono.webp",
+  "source": "https://www.peekstore.com/catalog/da-hood",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 1008451066,
+   "robloxName": "[🎄] Da Hood",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "dandy-s-world",
+  "name": "Dandy's World",
+  "order": 16,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/dandy-s-world/icono.webp",
+  "banner": "/catalog/dandy-s-world/icono.webp",
+  "source": "https://www.peekstore.com/catalog/dandys-world",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 5569032992,
+   "robloxName": "🎁 Dandy's World [Christmas]",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "duels-murderers-vs-sheriffs",
+  "name": "[DUELS] Murderers VS Sheriffs",
+  "order": 17,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/duels-murderers-vs-sheriffs/icono.webp",
+  "banner": "/catalog/duels-murderers-vs-sheriffs/icono.webp",
+  "source": "https://www.peekstore.com/catalog/duels-murderers-vs-sheriffs",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 4348829796,
+   "robloxName": "MVSD | Murderers VS Sheriffs Duels",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "grand-piece-online",
+  "name": "Grand Piece Online",
+  "order": 18,
+  "priority": "B",
+  "status": "published",
+  "icon": "/catalog/grand-piece-online/icono.webp",
+  "banner": "/catalog/grand-piece-online/icono.webp",
+  "source": "https://www.peekstore.com/catalog/gpo",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 648454481,
+   "robloxName": "[🎃HALLOWEEN PT 3] Grand Piece Online",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "1-speed-keyboard-escape",
+  "name": "+1 Speed Keyboard Escape",
+  "order": 19,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/1-speed-keyboard-escape/icono.webp",
+  "banner": "/catalog/1-speed-keyboard-escape/icono.webp",
+  "source": "https://www.peekstore.com/catalog/1-speed-keyboard-escape",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 9584852943,
+   "robloxName": "[X50] +1 Speed Keyboard Escape | Candy & Chocolate",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "a-bizarre-run",
+  "name": "A Bizarre Run",
+  "order": 20,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/a-bizarre-run/icono.webp",
+  "banner": "/catalog/a-bizarre-run/icono.webp",
+  "source": "https://www.peekstore.com/catalog/a-bizarre-run-9867225552",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 9867225552,
+   "robloxName": "[UPD 5‼️] A Bizarre Run",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "anime-expeditions",
+  "name": "Anime Expeditions",
+  "order": 21,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/anime-expeditions/icono.webp",
+  "banner": "/catalog/anime-expeditions/icono.webp",
+  "source": "https://www.peekstore.com/catalog/anime-expeditions",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 7613921865,
+   "robloxName": "[🎃] Anime Expeditions ",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "bite-by-night",
+  "name": "Bite By Night",
+  "order": 22,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/bite-by-night/icono.webp",
+  "banner": "/catalog/bite-by-night/icono.webp",
+  "source": "https://www.peekstore.com/catalog/bite-by-night",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 10077175523,
+   "robloxName": "Bite By Night Practice",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "criminality",
+  "name": "Criminality",
+  "order": 23,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/criminality/icono.webp",
+  "banner": "/catalog/criminality/icono.webp",
+  "source": "https://www.peekstore.com/catalog/criminality",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 1494262959,
+   "robloxName": "Criminality",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "evomon",
+  "name": "Evomon",
+  "order": 24,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/evomon/icono.webp",
+  "banner": "/catalog/evomon/icono.webp",
+  "source": "https://www.peekstore.com/catalog/evomon",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 9826885587,
+   "robloxName": "Evomon[🎄S5 MerryMon]",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "illegal-soccer",
+  "name": "Illegal Soccer",
+  "order": 25,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/illegal-soccer/icono.webp",
+  "banner": "/catalog/illegal-soccer/icono.webp",
+  "source": "https://www.peekstore.com/catalog/illegal-soccer",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 10155360168,
+   "robloxName": "Illegal Soccer",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "ink-game",
+  "name": "Ink Game",
+  "order": 26,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/ink-game/icono.webp",
+  "banner": "/catalog/ink-game/icono.webp",
+  "source": "https://www.peekstore.com/catalog/ink-games",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 7008097940,
+   "robloxName": "[❄️ 1 DAY] Ink Game",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "racket-rivals",
+  "name": "Racket Rivals",
+  "order": 27,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/racket-rivals/icono.webp",
+  "banner": "/catalog/racket-rivals/icono.webp",
+  "source": "https://www.peekstore.com/catalog/racket-rivals",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 7883776681,
+   "robloxName": "[🎪EVENT] Racket Rivals ",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "slayers-2",
+  "name": "Slayers 2",
+  "order": 28,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/slayers-2/icono.webp",
+  "banner": "/catalog/slayers-2/icono.webp",
+  "source": "https://www.peekstore.com/catalog/slayers-2",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 5595353122,
+   "robloxName": "[🎃UPD + 🦃] Project Slayers 2",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "steal-an-egg",
+  "name": "Steal An Egg",
+  "order": 29,
+  "priority": "C",
+  "status": "draft",
+  "icon": "/catalog/steal-an-egg/icono.webp",
+  "banner": "/catalog/steal-an-egg/icono.webp",
+  "source": "https://www.peekstore.com/catalog/steal-an-egg",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 10563114921,
+   "robloxName": "Steal An Egg",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ },
+ {
+  "slug": "violence-district",
+  "name": "Violence District",
+  "order": 30,
+  "priority": "C",
+  "status": "published",
+  "icon": "/catalog/violence-district/icono.webp",
+  "banner": "/catalog/violence-district/icono.webp",
+  "source": "https://www.peekstore.com/catalog/violence-district",
+  "reviewedAt": "2026-12-12",
+  "roblox": {
+   "universeId": 6739698191,
+   "robloxName": "🔪 Violence District",
+   "status": "candidate",
+   "method": "omni-search, primer resultado con el nombre incluido"
+  }
+ }
+]

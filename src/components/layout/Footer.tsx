@@ -19,7 +19,9 @@ export function Footer({ supportHours }: { supportHours: string }) {
             <div>
               <h3>Tienda</h3>
               <ul>
-                <li><Link href="/#paquetes">Paquetes de Robux</Link></li>
+                <li><Link href="/robux">Comprar Robux</Link></li>
+                <li><Link href="/juegos">Juegos</Link></li>
+                <li><Link href="/juegos/blox-fruits">Blox Fruits</Link></li>
                 <li><Link href="/#metodos">Grupo y Gamepass</Link></li>
                 <li><Link href="/#pagos">Métodos de pago</Link></li>
               </ul>
@@ -27,8 +29,9 @@ export function Footer({ supportHours }: { supportHours: string }) {
             <div>
               <h3>Tu cuenta</h3>
               <ul>
-                <li><Link href="/pedidos">Mis pedidos</Link></li>
-                <li><Link href="/#preguntas">Preguntas frecuentes</Link></li>
+                <li><Link href="/cuenta/pedidos">Mis pedidos</Link></li>
+                <li><Link href="/cuenta/billetera">Billetera</Link></li>
+                <li><Link href="/ayuda">Centro de ayuda</Link></li>
                 <li><Link href="/#actividad">Actividad</Link></li>
               </ul>
             </div>

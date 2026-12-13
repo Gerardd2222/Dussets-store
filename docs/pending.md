@@ -1,39 +1,51 @@
 # Pendientes
 
+Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Robux con verificación de pase, pedidos con pagos de prueba, cuentas, billetera y asistente.
+
 ## Bloqueante antes de vender
 
-- **Autorización de Roblox.** Roblox restringe vender Robux por dinero real fuera de sus programas autorizados. Pagos reales, compras automáticas de Gamepass y Group Payouts siguen desactivados (`COMMERCE_ENABLED=false`) hasta tener esa autorización por escrito y revisión legal.
+- **Autorización de Roblox.** Roblox restringe vender Robux e ítems por dinero real fuera de sus programas autorizados. `COMMERCE_ENABLED=false` mantiene todo como demostración: no se cobra, no se entrega. No activarlo sin autorización por escrito y revisión legal.
+- **Audiencia con menores.** Buena parte de quienes juegan Roblox son menores de edad. Antes de cobrar hay que definir con un abogado: edad mínima, consentimiento de padres, textos legales y límites de gasto. El programa de beneficios no usa recompensas aleatorias (ruletas, cajas) y debe seguir así.
+- **Material de la tienda de referencia.** Las imágenes de `public/catalog/` y los nombres comerciales vienen del paquete de referencia de Peek (ver `public/catalog/PROCEDENCIA.md`). Antes de publicar: arte propio o con permiso.
 
-## Integraciones que requieren aprobación o credenciales
+## Integraciones que faltan por conectar
 
-| Integración | Estado | Qué falta |
+| Integración | Estado actual | Qué falta |
 |---|---|---|
-| Nequi | Simulado | Contrato comercial / API de pagos, logo oficial |
-| Bancolombia | Simulado | Botón o QR comercial, logo oficial |
-| Binance Pay (USDT) | Simulado | Cuenta de comercio, claves API, webhook firmado |
-| PayPal (USD) | Simulado | Cuenta Business, `PAYPAL_CLIENT_ID/SECRET`, `PAYPAL_WEBHOOK_ID` |
-| PostgreSQL | Esquema listo | `DATABASE_URL`, instalar Prisma, migrar `store.ts` |
-| Inicio de sesión de clientes (Google, correo, Discord) | No hecho | Elegir proveedor (Auth.js), credenciales OAuth |
-| Correos de aviso | No hecho | Proveedor de email transaccional |
-| Analítica | Cola local | Elegir herramienta sin cookies (Plausible, Umami) |
-| Redis | No hace falta aún | Solo con varias instancias (rate limit compartido) |
+| Pasarela de pagos | **Adaptador de prueba** (`src/server/payments/testProvider.ts`) con webhooks firmados | Elegir proveedor; implementar `PaymentProvider` en un adaptador nuevo; credenciales; webhook real |
+| Métodos por país (Nequi, Bancolombia, Binance, PayPal…) | Listados, sin integración | Lo define el proveedor elegido; mostrar un logo no equivale a integrar |
+| Roblox (lectura) | **Real**: usuarios, avatares, experiencias, pases, precios | Nada para leer. Para producción: límites de uso de Roblox y caché compartida |
+| Roblox (comprar pases / pagar desde grupo) | Manual, por la cola de entregas | Cuenta compradora de Dussets y procedimiento operativo; no hay API autorizada para automatizarlo |
+| Entrega de ítems de juegos | Cola manual con evidencia | Procedimiento verificado por juego y producto (hoy **0 de 620** verificados) |
+| Correo (códigos de acceso, avisos) | Código visible en pantalla en modo demo | Proveedor de email; `EMAIL_PROVIDER` |
+| IA del asistente | Respuestas por reglas sobre las guías | `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` en el servidor |
+| PostgreSQL | Esquema en `prisma/schema.prisma` | `DATABASE_URL`, instalar Prisma, reimplementar `readDb/mutateDb` con transacciones |
+| Redis | No hace falta con una instancia | Rate limit y caché compartidos al escalar |
 
-## Datos que Dussets debe confirmar
+## Datos y reglas que Dussets debe definir
 
-- «300.000+ Robux entregados» se tomó de la referencia visual. Si no está verificado, déjalo vacío en `/admin` → Ajustes y desaparece.
-- Plazos «14 a 15 días» (Grupo) y «pendientes 5 días» (Gamepass) vienen de la referencia visual.
-- Gamepass: se asumió que el cliente recibe la cantidad completa y que Dussets asume el 30 % de Roblox (por eso el Gamepass cuesta 1.429 Robux para entregar 1.000). Confirmar.
-- Para Binance y PayPal en Colombia, el valor en USDT/USD se confirma antes de pagar; falta definir cómo se calcula.
-- Precios de México, Perú, Argentina, Brasil y Global: sin publicar.
+- **Tarifa de ítems:** 25 COP por Robux (la misma del paquete de 200 Robux por Grupo). Ajustable en `/admin → Precios`.
+- **Precios de ítems:** salen del precio oficial en Robux publicado por Roblox, cruzado por nombre exacto (493 de 620 productos). La coincidencia está marcada como «candidata» hasta confirmarla en `/admin`. Los 127 restantes quedan «sin precio»; no se inventan.
+- **Universos de Roblox de cada juego:** resultado de la búsqueda pública, marcados como candidatos. Revisar especialmente «Bite By Night» (devolvió una experiencia «Practice») y «Slayers 2» («Project Slayers 2»).
+- **Cashback y niveles:** 1 %, niveles Bronce/Plata/Oro: **valores de demostración**. No se copiaron cifras de la referencia.
+- **Cupones y descuentos por volumen:** la estructura existe (campo de descuento, `volumeDiscounts`, modelo `Coupon`), sin reglas cargadas.
+- **Cargos por método de pago:** en 0 hasta que el proveedor los defina.
+- **Grupo de Roblox de Dussets:** falta el enlace del grupo para mostrarlo en el pedido.
+- **Plazos** «14 a 15 días» (Grupo): de la referencia visual original de Dussets.
+- Precios de Robux en monedas distintas de COP: sin publicar.
 - Textos legales (`/terminos`, `/privacidad`): borradores para revisión de un abogado.
+
+## Límites conocidos de la verificación del pase
+
+- **Managed Pricing** (precio regional) no se puede leer con las APIs públicas de Roblox. La interfaz lo muestra como «no pudimos verificarlo» y se controla al comprar el pase: si la cuenta compradora ve otro precio, no compra y el pedido pasa a «requiere acción».
+- Para que un pase se pueda comprar fuera de su experiencia, Roblox pide marcarlo como «Listed» en Monetization → Shop. Tampoco es legible por API; está en las guías.
+- El enlace «Editar» lleva a `create.roblox.com/dashboard/creations` (la ruta que documenta Roblox) con los pasos exactos. No se usó un enlace directo a la página de ventas del pase porque no se pudo comprobar sin sesión.
+- Desde el 30 de mayo de 2026 Roblox desactivó las ventas de pases entre experiencias; el flujo no depende de ellas.
 
 ## Pendiente técnico
 
-- Pruebas de integración de la API y Playwright (hoy solo hay pruebas de dominio con `node --test`; la API se probó a mano).
-- No se midieron Core Web Vitals reales (LCP, INP, CLS).
-- Las comprobaciones de la skill marcan secciones que no miden exactamente 1 o 2 pantallas en móvil y la marquesina saliendo por el borde (intencional).
 - CSP con `'unsafe-inline'` en scripts: migrar a nonces antes de producción.
-- El almacén JSON lee el archivo en cada petición; sirve para la demo, no para producción.
-- No se hizo la investigación en vivo de los sitios de referencia (ver `docs/design-research.md`).
-- Cantidad personalizada de Robux: no implementada.
-- Programa de fidelización: no implementado; si se hace, sin ruletas ni recompensas aleatorias (audiencia con menores).
+- El almacén JSON lee el archivo en cada petición: sirve para la demo, no para producción.
+- Rate limit en memoria por proceso.
+- No se midieron Core Web Vitals reales.
+- La ficha en modal se probó en Chromium; falta una pasada en Safari iOS.

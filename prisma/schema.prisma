@@ -1,6 +1,14 @@
 // Esquema objetivo para producción (PostgreSQL). La demo usa src/server/store.ts (archivo JSON)
-// con la misma forma de datos; migrar es reemplazar readDb/mutateDb por consultas Prisma.
-// No está instalado todavía: `npm i -D prisma && npm i @prisma/client`, luego `npx prisma migrate dev`.
+// con la misma forma de datos; migrar es reemplazar readDb/mutateDb por consultas Prisma dentro de
+// transacciones. No está instalado todavía: `npm i -D prisma && npm i @prisma/client`,
+// luego `npx prisma migrate dev --name init`.
+//
+// Reglas que el esquema refuerza con restricciones únicas:
+//  - una entrega por línea de pedido (Fulfillment.uniqueKey)
+//  - un webhook se procesa una vez (WebhookEvent.id es el id del proveedor)
+//  - un beneficio se otorga una vez (LedgerEntry.uniqueKey)
+//  - un pedido por clave de idempotencia (Order.idempotencyKey)
+//  - un producto por juego/slug (Product.key)
 
 generator client {
   provider = "prisma-client-js"
@@ -11,177 +19,420 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum OrderStatus {
-  CREATED
-  AWAITING_PAYMENT
-  PAYMENT_REVIEW
-  PAID
-  PROCESSING
-  COMPLETED
-  CANCELLED
-  REFUNDED
-  FAILED
-}
-
 enum Role {
   CUSTOMER
   SUPPORT
   ADMIN
 }
 
+enum GameStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum GiftingStatus {
+  PENDING
+  VERIFIED
+  UNAVAILABLE
+  RETIRED
+}
+
+enum DeliveryKind {
+  UNSET
+  GIFT_IN_GAME
+  TRADE
+  MANUAL_IN_GAME
+}
+
+enum ItemType {
+  GAMEPASS
+  CONSUMABLE
+  GAME_CURRENCY
+  PERMANENT_FRUIT
+  BUNDLE
+  TRADEABLE_ITEM
+  OTHER
+  UNCLASSIFIED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  REFUND_PENDING
+  REFUNDED
+}
+
+enum AttemptStatus {
+  CREATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum FulfillmentStatus {
+  WAITING_PAYMENT
+  QUEUED
+  REQUIRES_ACTION
+  IN_PROGRESS
+  DELIVERED
+  FAILED
+  CANCELLED
+}
+
+enum LedgerKind {
+  CASHBACK
+  XP
+  BALANCE_SPEND
+  REFUND_CREDIT
+  ADJUSTMENT
+  REVERSAL
+}
+
+enum LedgerStatus {
+  PENDING
+  AVAILABLE
+  VOID
+}
+
 model User {
+  id                   String          @id @default(cuid())
+  email                String          @unique
+  role                 Role            @default(CUSTOMER)
+  prefCurrency         String          @default("COP")
+  prefLanguage         String          @default("es")
+  notificationsSeenAt  DateTime?
+  createdAt            DateTime        @default(now())
+  orders               Order[]
+  quotes               Quote[]
+  verifications        PassVerification[]
+  ledger               LedgerEntry[]
+  conversations        Conversation[]
+  recipients           RobloxRecipient[]
+}
+
+model LoginCode {
   id        String   @id @default(cuid())
-  email     String?  @unique
-  role      Role     @default(CUSTOMER)
-  createdAt DateTime @default(now())
-  orders    Order[]
+  email     String
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  @@index([email])
 }
 
-model Country {
-  code       String          @id // CO, MX, PE, AR, BR, GL
-  name       String
-  currencies Currency[]
-  prices     RegionalPrice[]
+/// Cuenta de Roblox que recibe; se guarda por id estable, no por nombre.
+model RobloxRecipient {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  robloxId    BigInt
+  username    String
+  displayName String
+  lastSeenAt  DateTime @default(now())
+  @@unique([userId, robloxId])
 }
 
-model Currency {
-  code      String    @id // COP, MXN, PEN, ARS, BRL, USD, USDT
-  exponent  Int
-  countries Country[]
-}
-
-model DeliveryMethod {
-  id      String          @id // group, gamepass
-  name    String
-  timing  String
-  enabled Boolean         @default(true)
-  prices  RegionalPrice[]
+model Game {
+  slug              String     @id
+  name              String
+  order             Int
+  /// Prioridad editorial propuesta (A/B/C); no es un ranking medido.
+  priority          String
+  status            GameStatus @default(DRAFT)
+  icon              String?
+  banner            String?
+  source            String
+  reviewedAt        DateTime
+  robloxUniverseId  BigInt?
+  robloxConfirmed   Boolean    @default(false)
+  products          Product[]
 }
 
 model Product {
-  id     String          @id @default(cuid())
-  amount Int             @unique // Robux
-  prices RegionalPrice[]
+  key                  String        @id // "<slug-juego>/<slug-producto>"
+  gameSlug             String
+  game                 Game          @relation(fields: [gameSlug], references: [slug])
+  slug                 String
+  name                 String
+  description          String?
+  commercialCategory   String        // etiqueta de la tienda de referencia
+  category             String        // categoría de Dussets
+  itemType             ItemType      @default(UNCLASSIFIED)
+  robloxKind           String        @default("unknown") // gamepass | developer-product | unknown
+  robloxId             BigInt?
+  robloxPriceInRobux   Int?
+  robloxMatchStatus    String?       // candidate | confirmed | ambiguous
+  cardImage            String?
+  detailImage          String?
+  imageOriginal        String?
+  imageSha256          String?
+  repeatable           Boolean       @default(false)
+  maxQuantity          Int           @default(1)
+  published            Boolean       @default(false)
+  available            Boolean       @default(true)
+  featured             Boolean       @default(false)
+  priceOverrides       Json          @default("{}")
+  deliveryKind         DeliveryKind  @default(UNSET)
+  requiresOnline       Boolean       @default(true)
+  recipientRequirements String?
+  giftingStatus        GiftingStatus @default(PENDING)
+  giftingSource        String?
+  giftingCheckedAt     DateTime?
+  referenceSource      String
+  referenceFeatured    Boolean       @default(false)
+  giftInNameSignal     Boolean       @default(false)
+  related              String[]
+  reviewedAt           DateTime
+  evidence             ProductEvidence[]
+  @@unique([gameSlug, slug])
 }
 
-model RegionalPrice {
-  id          String         @id @default(cuid())
-  product     Product        @relation(fields: [productId], references: [id])
-  productId   String
-  method      DeliveryMethod @relation(fields: [methodId], references: [id])
-  methodId    String
-  country     Country        @relation(fields: [countryCode], references: [code])
-  countryCode String
-  currency    String
-  priceMinor  BigInt // unidades mínimas enteras
-  available   Boolean        @default(false)
-  updatedAt   DateTime       @updatedAt
-
-  @@unique([productId, methodId, currency])
+model ProductEvidence {
+  id         String   @id @default(cuid())
+  productKey String
+  product    Product  @relation(fields: [productKey], references: [key])
+  by         String
+  note       String
+  at         DateTime @default(now())
 }
 
-model PaymentMethod {
-  id         String   @id // nequi, bancolombia, binance, paypal
-  name       String
-  countries  String[]
-  currencies String[]
-  live       Boolean  @default(false)
-  enabled    Boolean  @default(true)
+model PassVerification {
+  id                String   @id
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  recipientRobloxId BigInt
+  passId            BigInt
+  passName          String
+  universeId        BigInt?
+  net               Int
+  requiredGross     Int
+  observedGross     Int?
+  policyId          String
+  valid             Boolean
+  problems          String[]
+  verifiedAt        DateTime
+  expiresAt         DateTime
+  consumedByOrderId String?  @unique
+}
+
+model Quote {
+  id               String      @id
+  userId           String
+  user             User        @relation(fields: [userId], references: [id])
+  currency         String
+  country          String
+  subtotalMinor    BigInt
+  discountMinor    BigInt
+  methods          Json        // opciones con cargo y total por método
+  createdAt        DateTime    @default(now())
+  expiresAt        DateTime
+  lines            QuoteLine[]
+}
+
+model QuoteLine {
+  id             String  @id
+  quoteId        String
+  quote          Quote   @relation(fields: [quoteId], references: [id])
+  kind           String  // item | robux
+  productKey     String?
+  name           String
+  quantity       Int
+  unitPriceMinor BigInt
+  totalMinor     BigInt
+  recipientId    BigInt
+  robux          Json?   // net, method, gross, policyId, passId, verificationId
 }
 
 model Order {
-  id             String               @id @default(cuid())
-  code           String               @unique
-  user           User?                @relation(fields: [userId], references: [id])
-  userId         String?
-  status         OrderStatus          @default(CREATED)
-  demo           Boolean              @default(true)
-  countryCode    String
-  currency       String
-  robloxUsername String
-  email          String?
-  idempotencyKey String               @unique
-  timingSnapshot String
-  totalMinor     BigInt
-  feesMinor      BigInt               @default(0)
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  items          OrderItem[]
-  payments       Payment[]
-  history        OrderStatusHistory[]
-  review         Review?
-
-  @@index([status, updatedAt])
+  id               String          @id
+  code             String          @unique
+  userId           String
+  user             User            @relation(fields: [userId], references: [id])
+  quoteId          String
+  demo             Boolean
+  country          String
+  currency         String
+  /// Copia inmutable de lo que el cliente aceptó (líneas, totales, método).
+  accepted         Json
+  payment          PaymentStatus   @default(PENDING)
+  paymentExpiresAt DateTime
+  idempotencyKey   String          @unique
+  reviewed         Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  lines            OrderLine[]
+  attempts         PaymentAttempt[]
+  history          OrderEvent[]
 }
 
-model OrderItem {
-  id         String @id @default(cuid())
-  order      Order  @relation(fields: [orderId], references: [id])
-  orderId    String
-  amount     Int
-  methodId   String
-  priceMinor BigInt // copia del precio al crear el pedido
-}
-
-model Payment {
-  id          String   @id @default(cuid())
-  order       Order    @relation(fields: [orderId], references: [id])
+model OrderLine {
+  id          String            @id
   orderId     String
-  provider    String
-  providerRef String?  @unique // id del proveedor, para idempotencia de webhooks
-  amountMinor BigInt
-  currency    String
-  status      String
-  createdAt   DateTime @default(now())
+  order       Order             @relation(fields: [orderId], references: [id])
+  kind        String
+  productKey  String?
+  name        String
+  quantity    Int
+  unitPriceMinor BigInt
+  totalMinor  BigInt
+  recipientId BigInt
+  recipientUsername String
+  robux       Json?
+  fulfillment FulfillmentStatus @default(WAITING_PAYMENT)
 }
 
-model OrderStatusHistory {
-  id      String      @id @default(cuid())
-  order   Order       @relation(fields: [orderId], references: [id])
+model OrderEvent {
+  id      String   @id @default(cuid())
   orderId String
-  status  OrderStatus
+  order   Order    @relation(fields: [orderId], references: [id])
+  area    String   // order | payment | fulfillment | refund | reward
+  status  String
   actor   String
   note    String?
-  at      DateTime    @default(now())
+  lineId  String?
+  at      DateTime @default(now())
+}
+
+model PaymentAttempt {
+  id             String        @id
+  orderId        String
+  order          Order         @relation(fields: [orderId], references: [id])
+  provider       String
+  providerRef    String        @unique
+  method         String
+  amountMinor    BigInt
+  currency       String
+  status         AttemptStatus @default(CREATED)
+  idempotencyKey String        @unique
+  expiresAt      DateTime
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  refunds        Refund[]
+}
+
+model Refund {
+  id          String   @id
+  attemptId   String
+  attempt     PaymentAttempt @relation(fields: [attemptId], references: [id])
+  amountMinor BigInt
+  status      String   // pending | succeeded | failed
+  reason      String
+  at          DateTime @default(now())
+}
+
+model WebhookEvent {
+  id          String   @id // id del evento en el proveedor: deduplica
+  provider    String
+  type        String
+  providerRef String
+  outcome     String   // applied | ignored_stale | rejected
+  detail      String
+  receivedAt  DateTime @default(now())
+}
+
+model Fulfillment {
+  id           String            @id
+  uniqueKey    String            @unique // "<orderId>:<lineId>"
+  orderId      String
+  lineId       String
+  status       FulfillmentStatus
+  instructions String
+  attempts     Int               @default(0)
+  evidence     Json              @default("[]")
+  updatedAt    DateTime          @updatedAt
+}
+
+model LedgerEntry {
+  id        String       @id
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  unit      String       // moneda ISO, USDT o XP: nunca se suman unidades distintas
+  kind      LedgerKind
+  amount    BigInt       // con signo
+  status    LedgerStatus
+  orderId   String?
+  reversalOf String?     @unique
+  uniqueKey String       @unique
+  note      String?
+  createdAt DateTime     @default(now())
+  @@index([userId, unit])
+}
+
+model Coupon {
+  code       String   @id
+  /// Reglas en puntos básicos o importe fijo; pendiente de definir por Dussets.
+  rule       Json
+  validFrom  DateTime
+  validTo    DateTime?
+  maxUses    Int?
+  used       Int      @default(0)
+  active     Boolean  @default(false)
+}
+
+model RewardRule {
+  id             String   @id @default(cuid())
+  cashbackBps    Int
+  xpUnitMinor    Int
+  xpPerUnit      Int
+  levels         Json
+  activeFrom     DateTime @default(now())
+}
+
+model Conversation {
+  id        String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  mode      String    // assistant | human
+  status    String    // open | waiting_human | closed
+  orderCode String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id             String       @id
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  role           String       // user | assistant | agent | system
+  source         String?      // ai | rules | human
+  text           String
+  links          Json?
+  at             DateTime     @default(now())
+}
+
+model HelpArticle {
+  slug      String   @id
+  version   String
+  title     String
+  summary   String
+  topic     String
+  steps     String[]
+  body      String[]
+  sources   String[]
+  updatedAt DateTime @updatedAt
 }
 
 model Review {
-  id        String   @id @default(cuid())
-  order     Order?   @relation(fields: [orderId], references: [id])
-  orderId   String?  @unique
+  id        String   @id
+  orderCode String?  @unique
+  gameSlug  String?
   name      String
   rating    Int
   comment   String
-  status    String   @default("pending")
-  verified  Boolean  @default(false)
-  demo      Boolean  @default(false)
+  status    String   // pending | approved | rejected
+  verified  Boolean
+  demo      Boolean
   createdAt DateTime @default(now())
 }
 
 model AuditLog {
   id     String   @id @default(cuid())
-  at     DateTime @default(now())
   actor  String
   action String
   detail String
-}
-
-model SupportTicket {
-  id        String   @id @default(cuid())
-  orderCode String?
-  message   String
-  status    String   @default("open")
-  createdAt DateTime @default(now())
-}
-
-model SiteSetting {
-  key   String @id
-  value Json
-}
-
-model Faq {
-  id       String @id
-  question String
-  answer   String
-  position Int
+  at     DateTime @default(now())
 }

@@ -1,16 +1,15 @@
-import { NextResponse } from "next/server";
-import { getOrderByCode } from "@/server/services";
-import { rateLimit, tooMany } from "@/server/security";
+import { api } from "@/server/security";
+import { requireUser } from "@/server/auth";
+import { getOrderForUser } from "@/server/checkout";
+import { DomainError } from "@/server/errors";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, ctx: { params: Promise<{ code: string }> }) {
-  if (!(await rateLimit("order-lookup", 60, 60_000))) return tooMany();
-  const { code } = await ctx.params;
-  if (!/^DS-[A-Z0-9]{6}$/i.test(code)) {
-    return NextResponse.json({ error: "not_found", message: "Ese código no tiene el formato DS-XXXXXX" }, { status: 404 });
-  }
-  const order = await getOrderByCode(code);
-  if (!order) return NextResponse.json({ error: "not_found", message: "No encontramos un pedido con ese código" }, { status: 404 });
-  return NextResponse.json({ order });
+export async function GET(_req: Request, ctx: RouteContext<"/api/orders/[code]">) {
+  return api({}, async () => {
+    const u = await requireUser();
+    const o = await getOrderForUser(u.id, (await ctx.params).code);
+    if (!o) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+    return { order: o };
+  });
 }

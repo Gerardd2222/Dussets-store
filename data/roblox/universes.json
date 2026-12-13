@@ -1,0 +1,336 @@
+{
+  "resolvedAt": "2026-12-13T03:29:08.909Z",
+  "method": "omni-search, primer resultado con el nombre incluido",
+  "games": [
+    {
+      "game": "Blox Fruits",
+      "query": "Blox Fruits",
+      "match": {
+        "universeId": 994732206,
+        "rootPlaceId": 2753915549,
+        "robloxName": "Blox Fruits",
+        "playerCount": 421919
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "RIVALS",
+      "query": "RIVALS",
+      "match": {
+        "universeId": 6035872082,
+        "rootPlaceId": 17625359962,
+        "robloxName": "[🎄] RIVALS",
+        "playerCount": 195631
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Dress To Impress",
+      "query": "Dress To Impress",
+      "match": {
+        "universeId": 5203828273,
+        "rootPlaceId": 15101393044,
+        "robloxName": "[DAY 1 🎁] Dress To Impress",
+        "playerCount": 83030
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "The Strongest Battlegrounds",
+      "query": "The Strongest Battlegrounds",
+      "match": {
+        "universeId": 3808081382,
+        "rootPlaceId": 10449761463,
+        "robloxName": "The Strongest Battlegrounds",
+        "playerCount": 75693
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Jujutsu Shenanigans",
+      "query": "Jujutsu Shenanigans",
+      "match": {
+        "universeId": 3508322461,
+        "rootPlaceId": 9391468976,
+        "robloxName": "Jujutsu Shenanigans",
+        "playerCount": 153461
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Volleyball Legends",
+      "query": "Volleyball Legends",
+      "match": {
+        "universeId": 6931042565,
+        "rootPlaceId": 73956553001240,
+        "robloxName": "[UPD] Volleyball Legends",
+        "playerCount": 81438
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Fisch",
+      "query": "Fisch",
+      "match": {
+        "universeId": 5750914919,
+        "rootPlaceId": 16732694052,
+        "robloxName": "Fisch🎄[FISCHMAS]",
+        "playerCount": 214171
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Blade Ball",
+      "query": "Blade Ball",
+      "match": {
+        "universeId": 4777817887,
+        "rootPlaceId": 13772394625,
+        "robloxName": "Blade Ball",
+        "playerCount": 16906
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Pet Simulator 99",
+      "query": "Pet Simulator 99",
+      "match": {
+        "universeId": 3317771874,
+        "rootPlaceId": 8737899170,
+        "robloxName": "🎄 [RNG] Pet Simulator 99! 🎲",
+        "playerCount": 88670
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Jailbreak",
+      "query": "Jailbreak",
+      "match": {
+        "universeId": 245662005,
+        "rootPlaceId": 606849621,
+        "robloxName": "Jailbreak ⛓️‍💥",
+        "playerCount": 5550
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Evade",
+      "query": "Evade",
+      "match": {
+        "universeId": 3647333358,
+        "rootPlaceId": 9872472334,
+        "robloxName": "[🎄SOON] Evade",
+        "playerCount": 53321
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Forsaken",
+      "query": "Forsaken",
+      "match": {
+        "universeId": 6331902150,
+        "rootPlaceId": 18687417158,
+        "robloxName": "[❄️UPD] Forsaken",
+        "playerCount": 86957
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Tower Defense Simulator",
+      "query": "Tower Defense Simulator",
+      "match": {
+        "universeId": 1176784616,
+        "rootPlaceId": 3260590327,
+        "robloxName": "Tower Defense Simulator",
+        "playerCount": 14292
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Jujutsu Infinite",
+      "query": "Jujutsu Infinite",
+      "match": {
+        "universeId": 3808223175,
+        "rootPlaceId": 10450270085,
+        "robloxName": "[🖼️ REALM ONE] Jujutsu Infinite",
+        "playerCount": 1319
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Da Hood",
+      "query": "Da Hood",
+      "match": {
+        "universeId": 1008451066,
+        "rootPlaceId": 2788229376,
+        "robloxName": "[🎄] Da Hood",
+        "playerCount": 3532
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Dandy's World",
+      "query": "Dandy's World",
+      "match": {
+        "universeId": 5569032992,
+        "rootPlaceId": 16116270224,
+        "robloxName": "🎁 Dandy's World [Christmas]",
+        "playerCount": 233062
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "[DUELS] Murderers VS Sheriffs",
+      "query": "Murderers VS Sheriffs",
+      "match": {
+        "universeId": 4348829796,
+        "rootPlaceId": 12355337193,
+        "robloxName": "MVSD | Murderers VS Sheriffs Duels",
+        "playerCount": 13416
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Grand Piece Online",
+      "query": "Grand Piece Online",
+      "match": {
+        "universeId": 648454481,
+        "rootPlaceId": 1730877806,
+        "robloxName": "[🎃HALLOWEEN PT 3] Grand Piece Online",
+        "playerCount": 4150
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "+1 Speed Keyboard Escape",
+      "query": "+1 Speed Keyboard Escape",
+      "match": {
+        "universeId": 9584852943,
+        "rootPlaceId": 95082159892680,
+        "robloxName": "[X50] +1 Speed Keyboard Escape | Candy & Chocolate",
+        "playerCount": 16586
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "A Bizarre Run",
+      "query": "A Bizarre Run",
+      "match": {
+        "universeId": 9867225552,
+        "rootPlaceId": 108055619068945,
+        "robloxName": "[UPD 5‼️] A Bizarre Run",
+        "playerCount": 5018
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Anime Expeditions",
+      "query": "Anime Expeditions",
+      "match": {
+        "universeId": 7613921865,
+        "rootPlaceId": 84515722934860,
+        "robloxName": "[🎃] Anime Expeditions ",
+        "playerCount": 588
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Bite By Night",
+      "query": "Bite By Night",
+      "match": {
+        "universeId": 10077175523,
+        "rootPlaceId": 135680755539006,
+        "robloxName": "Bite By Night Practice",
+        "playerCount": 2
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Criminality",
+      "query": "Criminality",
+      "match": {
+        "universeId": 1494262959,
+        "rootPlaceId": 4588604953,
+        "robloxName": "Criminality",
+        "playerCount": 2246
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Evomon",
+      "query": "Evomon",
+      "match": {
+        "universeId": 9826885587,
+        "rootPlaceId": 134381727982611,
+        "robloxName": "Evomon[🎄S5 MerryMon]",
+        "playerCount": 2965
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Illegal Soccer",
+      "query": "Illegal Soccer",
+      "match": {
+        "universeId": 10155360168,
+        "rootPlaceId": 126987974021910,
+        "robloxName": "Illegal Soccer",
+        "playerCount": 32552
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Ink Game",
+      "query": "Ink Game",
+      "match": {
+        "universeId": 7008097940,
+        "rootPlaceId": 99567941238278,
+        "robloxName": "[❄️ 1 DAY] Ink Game",
+        "playerCount": 13767
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Racket Rivals",
+      "query": "Racket Rivals",
+      "match": {
+        "universeId": 7883776681,
+        "rootPlaceId": 90906407195271,
+        "robloxName": "[🎪EVENT] Racket Rivals ",
+        "playerCount": 5969
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Slayers 2",
+      "query": "Slayers 2",
+      "match": {
+        "universeId": 5595353122,
+        "rootPlaceId": 16205713724,
+        "robloxName": "[🎃UPD + 🦃] Project Slayers 2",
+        "playerCount": 5642
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Steal An Egg",
+      "query": "Steal An Egg",
+      "match": {
+        "universeId": 10563114921,
+        "rootPlaceId": 107778070777162,
+        "robloxName": "Steal An Egg",
+        "playerCount": 1016157
+      },
+      "status": "candidate"
+    },
+    {
+      "game": "Violence District",
+      "query": "Violence District",
+      "match": {
+        "universeId": 6739698191,
+        "rootPlaceId": 93978595733734,
+        "robloxName": "🔪 Violence District",
+        "playerCount": 46981
+      },
+      "status": "candidate"
+    }
+  ]
+}

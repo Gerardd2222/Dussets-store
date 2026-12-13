@@ -234,7 +234,7 @@ export function Catalog() {
             onClick={() =>
               start(() => {
                 track("checkout_started", { amount: amount!, method });
-                router.push(`/checkout?amount=${amount}&method=${method}`);
+                router.push(`/robux?net=${amount}&method=${method}`);
               })
             }
           >

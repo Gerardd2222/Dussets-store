@@ -8,15 +8,20 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { RecentTransactions } from "@/components/sections/RecentTransactions";
 import { ActivityTicker } from "@/components/sections/ActivityTicker";
 import { getActivity, getApprovedReviews, getCatalog } from "@/server/services";
+import { listGames } from "@/server/catalog";
+import { requestCurrency } from "@/server/prefs";
+import { GamesShowcase } from "@/components/sections/GamesShowcase";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [catalog, reviews, activity] = await Promise.all([getCatalog(), getApprovedReviews(), getActivity(8)]);
+  const currency = await requestCurrency();
+  const [catalog, reviews, activity, games] = await Promise.all([getCatalog(), getApprovedReviews(), getActivity(8), listGames(currency)]);
   return (
     <>
       <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} />
       <ActivityTicker initial={activity} />
+      <GamesShowcase games={games} currency={currency} />
       <DeliveryMethods />
       <Catalog />
       <PaymentMethods />

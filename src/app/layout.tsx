@@ -3,11 +3,16 @@ import { Sora, Figtree } from "next/font/google";
 import Script from "next/script";
 import "@/styles/globals.css";
 import "@/styles/motion.css";
+import "@/styles/shop.css";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { MOTION_HEAD_SCRIPT } from "@/lib/motion/headScript";
 import { getCatalog } from "@/server/services";
 import { StoreProvider } from "@/features/store/StoreProvider";
-import { Navbar } from "@/components/layout/Navbar";
+import { Header } from "@/components/layout/Header";
+import { CartDrawer } from "@/components/shop/CartDrawer";
+import { Toasts } from "@/components/ui/Toasts";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 
@@ -38,7 +43,7 @@ export const viewport: Viewport = {
 
 export const dynamic = "force-dynamic";
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const catalog = await getCatalog();
   return (
     <html lang="es-CO" className={`${sora.variable} ${figtree.variable}`} suppressHydrationWarning>
@@ -47,8 +52,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="motion-mode" strategy="beforeInteractive">{MOTION_HEAD_SCRIPT}</Script>
         <MotionProvider>
           <StoreProvider catalog={catalog}>
-            <Navbar />
+            <Suspense><Header /></Suspense>
             <main id="contenido">{children}</main>
+            {modal}
+            <CartDrawer />
+            <Toasts />
+            <AssistantWidget />
             {!catalog.commerceEnabled && <DemoBanner />}
             <Footer supportHours={catalog.settings.supportHours} />
           </StoreProvider>

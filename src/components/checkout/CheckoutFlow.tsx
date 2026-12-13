@@ -1,0 +1,253 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, ArrowRight, Check, Coins, Loader2, Lock, RefreshCw, Search } from "lucide-react";
+import { apiFetch, useStore, type CartLine } from "@/features/store/StoreProvider";
+import { LoginForm } from "@/components/account/LoginForm";
+import { Money } from "@/components/ui/Money";
+import { formatRobux } from "@/server/domain/money";
+import type { Quote } from "@/server/store";
+
+type Recipient = { userId: number; username: string; displayName: string; avatarUrl: string | null; mode: "live" | "mock" };
+
+function toQuoteLine(l: CartLine) {
+  return l.kind === "item"
+    ? { kind: "item" as const, productKey: l.productKey, quantity: l.quantity }
+    : { kind: "robux" as const, net: l.net, method: l.method, recipientUsername: l.recipient.username, passId: l.passId, verificationId: l.verificationId };
+}
+
+export function CheckoutFlow() {
+  const router = useRouter();
+  const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready } = useStore();
+  const hasItems = cart.some((l) => l.kind === "item");
+  const [itemRecipientName, setItemRecipientName] = useState("");
+  const [itemRecipient, setItemRecipient] = useState<Recipient | null>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteErr, setQuoteErr] = useState<{ message: string; lineKey?: string; verification?: boolean } | null>(null);
+  const [loadingQuote, setLoadingQuote] = useState(false);
+  const [method, setMethod] = useState<string | null>(null);
+  const [useBalance, setUseBalance] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [placing, setPlacing] = useState(false);
+  const [placeErr, setPlaceErr] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  // Una clave por cotización: reintentar el botón no crea otro pedido.
+  const idem = useRef<string>("");
+
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const lines = useMemo(() => cart.map(toQuoteLine), [cart]);
+  const canQuote = !!user && cart.length > 0 && (!hasItems || !!itemRecipient);
+
+  const requestQuote = useCallback(async () => {
+    if (!canQuote) return;
+    setLoadingQuote(true);
+    setQuoteErr(null);
+    try {
+      const d = await apiFetch<{ quote: Quote }>("/api/checkout/quote", { currency, country, itemRecipient: itemRecipient?.username ?? null, lines });
+      setQuote(d.quote);
+      idem.current = crypto.randomUUID();
+      const firstAvailable = d.quote.methods.find((m) => m.available);
+      setMethod((m) => (m && d.quote.methods.some((x) => x.method === m && x.available) ? m : (firstAvailable?.method ?? null)));
+    } catch (e) {
+      const data = (e as Error & { data?: { error?: string; productKey?: string } }).data;
+      setQuote(null);
+      setQuoteErr({ message: (e as Error).message, lineKey: data?.productKey, verification: data?.error?.startsWith("verification") });
+    } finally {
+      setLoadingQuote(false);
+    }
+  }, [canQuote, currency, country, itemRecipient, lines]);
+
+  useEffect(() => {
+    void requestQuote();
+  }, [requestQuote]);
+
+  const expired = quote ? Date.parse(quote.expiresAt) <= now : false;
+  const fee = quote?.methods.find((m) => m.method === method);
+  const base = quote ? quote.subtotalMinor - quote.discountMinor : 0;
+  const balanceUse = quote && useBalance ? Math.min(quote.balanceAvailableMinor, base + (fee?.feeMinor ?? 0)) : 0;
+  const total = quote && fee ? base + fee.feeMinor - balanceUse : null;
+
+  const place = async () => {
+    if (!quote || !method) return;
+    setPlacing(true);
+    setPlaceErr(null);
+    try {
+      const d = await apiFetch<{ code: string; redirectUrl: string }>("/api/checkout/order", { quoteId: quote.id, paymentMethod: method, useBalance, acceptTerms: terms, idempotencyKey: idem.current });
+      clearCart();
+      router.push(d.redirectUrl);
+    } catch (e) {
+      setPlaceErr((e as Error).message);
+      const code = (e as Error & { data?: { error?: string } }).data?.error;
+      if (code === "quote_expired" || code === "pass_changed") void requestQuote();
+    } finally {
+      setPlacing(false);
+    }
+  };
+
+  if (!ready || !sessionLoaded) return <p className="muted"><Loader2 size={16} className="spin" aria-hidden="true" /> Cargando…</p>;
+
+  if (cart.length === 0) {
+    return (
+      <div className="empty-state">
+        <strong>Tu carrito está vacío</strong>
+        <p className="muted">Elige productos de un juego o compra Robux.</p>
+        <div className="btn-row"><Link href="/juegos" className="btn btn--secondary">Ver juegos</Link><Link href="/robux" className="btn btn--primary">Comprar Robux</Link></div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="checkout-login card">
+        <h2>Entra para continuar</h2>
+        <p className="muted">Tu carrito se conserva. Necesitamos una cuenta para guardar tu pedido y mostrarte su estado.</p>
+        <LoginForm compact onDone={() => {}} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="co">
+      <div className="co__main">
+        {hasItems && (
+          <section className="card co__sec">
+            <h2>¿Qué cuenta de Roblox recibe los ítems?</h2>
+            {itemRecipient ? (
+              <div className="rcp rcp--chosen">
+                {itemRecipient.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={itemRecipient.avatarUrl} alt="" width={48} height={48} className="avatar-img" referrerPolicy="no-referrer" />
+                ) : <span className="avatar-img avatar-img--ph" aria-hidden="true">{itemRecipient.username.slice(0, 2).toUpperCase()}</span>}
+                <div><strong>{itemRecipient.displayName}</strong><span className="muted">@{itemRecipient.username}</span></div>
+                <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setItemRecipient(null); setQuote(null); }}>Cambiar</button>
+              </div>
+            ) : (
+              <form
+                className="rcp__search"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setQuoteErr(null);
+                  try {
+                    const d = await apiFetch<{ recipient: Recipient }>("/api/robux/recipient", { username: itemRecipientName.trim() });
+                    setItemRecipient(d.recipient);
+                  } catch (err) {
+                    setQuoteErr({ message: (err as Error).message });
+                  }
+                }}
+              >
+                <label className="field">
+                  <span>Usuario de Roblox</span>
+                  <input value={itemRecipientName} onChange={(e) => setItemRecipientName(e.target.value)} required minLength={3} maxLength={20} placeholder="usuario (sin @)" />
+                </label>
+                <button className="btn btn--secondary"><Search size={16} aria-hidden="true" /> Buscar</button>
+              </form>
+            )}
+            <p className="muted co__hint">Te mostramos el avatar para que confirmes la cuenta. Nunca pedimos la contraseña.</p>
+          </section>
+        )}
+
+        <section className="card co__sec">
+          <div className="co__sec-head">
+            <h2>Tu pedido</h2>
+            {quote && !expired && <span className="muted">Precios válidos {Math.max(0, Math.ceil((Date.parse(quote.expiresAt) - now) / 60000))} min</span>}
+          </div>
+          {loadingQuote && <p className="muted"><Loader2 size={16} className="spin" aria-hidden="true" /> Calculando el total en el servidor…</p>}
+          {quoteErr && (
+            <div className="notice notice--bad" role="alert">
+              <AlertTriangle size={16} aria-hidden="true" /> {quoteErr.message}
+              {quoteErr.verification && <> <Link href="/robux" className="link">Volver a verificar el pase</Link></>}
+              {quoteErr.lineKey && (
+                <button type="button" className="link-btn" onClick={() => { const l = cart.find((x) => x.kind === "item" && x.productKey === quoteErr.lineKey); if (l) removeLine(l.id); }}>
+                  Quitarlo del carrito
+                </button>
+              )}
+            </div>
+          )}
+          <ul className="co__lines">
+            {(quote?.lines ?? []).map((l) => (
+              <li key={l.id}>
+                <span className="co__art">{l.image ? <Image src={l.image} alt="" width={52} height={52} /> : <Coins size={20} aria-hidden="true" />}</span>
+                <span className="co__what">
+                  <strong>{l.quantity > 1 ? `${l.quantity} × ` : ""}{l.name}</strong>
+                  <small className="muted">
+                    Para @{l.recipient.username}
+                    {l.robux?.method === "gamepass" && l.robux.passId ? ` · pase ${l.robux.passId} a ${formatRobux(l.robux.gross ?? 0)} R$ (verificado)` : ""}
+                  </small>
+                </span>
+                <strong><Money minor={l.totalMinor} currency={quote!.currency} /></strong>
+              </li>
+            ))}
+          </ul>
+          {!quote && !loadingQuote && !quoteErr && hasItems && !itemRecipient && <p className="muted">Indica la cuenta que recibe los ítems para calcular el total.</p>}
+        </section>
+
+        {quote && (
+          <section className="card co__sec">
+            <h2>Método de pago</h2>
+            <div className="paymethods" role="radiogroup" aria-label="Método de pago">
+              {quote.methods.map((m) => (
+                <label key={m.method} className={`paym ${m.available ? "" : "is-off"} ${method === m.method ? "is-on" : ""}`}>
+                  <input type="radio" name="pm" disabled={!m.available} checked={method === m.method} onChange={() => setMethod(m.method)} />
+                  <span className="paym__name">
+                    <strong>{m.name}</strong>
+                    <small className="muted">{m.available ? (m.feeMinor ? <>Cargo <Money minor={m.feeMinor} currency={quote.currency} /></> : "Sin cargo adicional") : m.reason}</small>
+                  </span>
+                  {m.available && <span className="paym__total"><Money minor={m.totalMinor} currency={quote.currency} /></span>}
+                </label>
+              ))}
+            </div>
+            <p className="muted co__hint">Modo de prueba: no se cobra dinero real. La pasarela definitiva se conectará en la siguiente fase.</p>
+          </section>
+        )}
+      </div>
+
+      <aside className="co__side">
+        <div className="card co__sum">
+          <h2>Resumen</h2>
+          {quote ? (
+            <>
+              <dl>
+                <div><dt>Subtotal</dt><dd><Money minor={quote.subtotalMinor} currency={quote.currency} /></dd></div>
+                <div><dt>Descuento</dt><dd>{quote.discountMinor ? <>−<Money minor={quote.discountMinor} currency={quote.currency} /></> : "—"}</dd></div>
+                <div><dt>Cargo del método</dt><dd>{fee ? <Money minor={fee.feeMinor} currency={quote.currency} /> : "—"}</dd></div>
+                {quote.balanceAvailableMinor > 0 && (
+                  <div className="co__balance">
+                    <dt>
+                      <label><input type="checkbox" checked={useBalance} onChange={(e) => setUseBalance(e.target.checked)} /> Usar saldo (<Money minor={quote.balanceAvailableMinor} currency={quote.currency} />)</label>
+                    </dt>
+                    <dd>{balanceUse ? <>−<Money minor={balanceUse} currency={quote.currency} /></> : "—"}</dd>
+                  </div>
+                )}
+                <div className="co__total"><dt>Total ({quote.currency})</dt><dd>{total != null ? <Money minor={total} currency={quote.currency} /> : "—"}</dd></div>
+              </dl>
+              <p className="muted co__hint">Destinatarios: {[...new Set(quote.lines.map((l) => "@" + l.recipient.username))].join(", ")}</p>
+              <label className="check-row">
+                <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                <span>Acepto los <Link href="/terminos" className="link" target="_blank">términos</Link> y entiendo que pagado no significa entregado: cada producto tiene su propio estado de entrega.</span>
+              </label>
+              {expired ? (
+                <button type="button" className="btn btn--secondary btn--block" onClick={requestQuote}><RefreshCw size={16} aria-hidden="true" /> Actualizar precios</button>
+              ) : (
+                <button type="button" className="btn btn--primary btn--block" disabled={!terms || !method || placing || total == null} onClick={place}>
+                  {placing ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />} Pagar {total != null ? <Money minor={total} currency={quote.currency} /> : ""}
+                </button>
+              )}
+              {placeErr && <p className="field__error" role="alert">{placeErr}</p>}
+              <p className="muted co__hint"><Check size={13} aria-hidden="true" /> Guardamos una copia de lo que aceptas. El total lo calcula el servidor.</p>
+            </>
+          ) : (
+            <p className="muted">El total aparece cuando el servidor termina de calcularlo.</p>
+          )}
+        </div>
+        <Link href="/juegos" className="link co__more">Seguir comprando <ArrowRight size={14} aria-hidden="true" /></Link>
+      </aside>
+    </div>
+  );
+}

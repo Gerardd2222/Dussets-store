@@ -13,7 +13,8 @@ export type AnalyticsEvent =
   | "faq_opened"
   | "reviews_viewed"
   | "order_status_viewed"
-  | "repeat_visit";
+  | "repeat_visit"
+  | "add_to_cart";
 
 type Props = Record<string, string | number | boolean>;
 

@@ -1,0 +1,103 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { grossPassPrice, expectedNet, quoteRobux, robuxForBudget, PASS_POLICY_2026, type RobuxPricing } from "../src/server/domain/robux.ts";
+import { evaluatePass, parsePassId, type PassFacts } from "../src/server/domain/passRules.ts";
+import { itemPriceMinor } from "../src/server/domain/itemPricing.ts";
+
+const PRICING: RobuxPricing = { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [] };
+
+test("20.000 netos requieren un pase de 28.572 con la política 70/30", () => {
+  assert.equal(grossPassPrice(20_000), 28_572);
+  assert.equal(expectedNet(28_572), 20_000);
+});
+
+test("el precio bruto siempre entrega al menos el neto y es el mínimo posible", () => {
+  for (let net = 1; net <= 50_000; net += net < 300 ? 1 : 97) {
+    const gross = grossPassPrice(net);
+    assert.ok(expectedNet(gross) >= net, `net ${net}`);
+    if (gross > 1) assert.ok(expectedNet(gross - 1) < net, `mínimo para ${net}`);
+  }
+  assert.equal(grossPassPrice(1), 2);
+  assert.equal(grossPassPrice(7), 10);
+  assert.equal(grossPassPrice(200), 286);
+});
+
+test("cantidades no enteras o no positivas se rechazan", () => {
+  assert.throws(() => grossPassPrice(0));
+  assert.throws(() => grossPassPrice(10.5));
+  assert.throws(() => quoteRobux(199, "group", PRICING));
+  assert.throws(() => quoteRobux(100_001, "group", PRICING));
+});
+
+test("la cotización separa neto, bruto del pase y dinero", () => {
+  const q = quoteRobux(20_000, "gamepass", PRICING);
+  assert.equal(q.net, 20_000);
+  assert.equal(q.gross, 28_572);
+  assert.equal(q.totalMinor, 540_000);
+  assert.equal(q.policyId, PASS_POLICY_2026.id);
+  const g = quoteRobux(1_000, "group", PRICING);
+  assert.equal(g.gross, null);
+  assert.equal(g.totalMinor, 25_000);
+});
+
+test("el presupuesto nunca produce un total mayor que lo escrito", () => {
+  for (const budget of [5_400, 5_426, 9_999, 27_000, 540_000, 1_234_567]) {
+    for (const method of ["group", "gamepass"] as const) {
+      const q = robuxForBudget(budget, method, PRICING);
+      assert.ok(q, `budget ${budget}`);
+      assert.ok(q.totalMinor <= budget);
+      // y es el máximo: un Robux más ya se pasa (o se llega al máximo)
+      if (q.net < PRICING.max) assert.ok(quoteRobux(q.net + 1, method, PRICING).totalMinor > budget);
+    }
+  }
+  assert.equal(robuxForBudget(4_999, "group", PRICING), null);
+  assert.equal(robuxForBudget(5_000, "gamepass", PRICING), null); // 200 × 27 = 5.400
+});
+
+test("el presupuesto inverso respeta los descuentos por volumen aunque el total baje en un tramo", () => {
+  const p: RobuxPricing = { ...PRICING, volumeDiscounts: [{ fromRobux: 10_000, bps: 500 }] };
+  // 10.000 con 5 % cuesta 237.500, menos que 9.999 sin descuento (249.975)
+  const q = robuxForBudget(240_000, "group", p);
+  assert.ok(q && q.net >= 10_000 && q.totalMinor <= 240_000);
+});
+
+const PASS: PassFacts = {
+  passId: 1, name: "Pase", productType: "Game Pass", isForSale: true, priceInRobux: 28_572,
+  creatorType: "User", creatorTargetId: 42, creatorName: "cliente", universeId: 7, experienceName: "Mi lugar", iconImageUrl: null,
+};
+
+test("un pase que vale 9 queda bloqueado frente a 28.572, cuantas veces se verifique", () => {
+  for (let i = 0; i < 5; i++) {
+    const r = evaluatePass({ ...PASS, priceInRobux: 9 }, 42, 28_572);
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.problems, ["price_too_low"]);
+  }
+});
+
+test("solo el pase correcto pasa; ajeno, de grupo, fuera de venta o de otro tipo no", () => {
+  assert.equal(evaluatePass(PASS, 42, 28_572).ok, true);
+  assert.deepEqual(evaluatePass(PASS, 43, 28_572).problems, ["not_owner"]);
+  assert.deepEqual(evaluatePass({ ...PASS, creatorType: "Group" }, 42, 28_572).problems, ["group_owned"]);
+  assert.deepEqual(evaluatePass({ ...PASS, isForSale: false }, 42, 28_572).problems, ["not_for_sale"]);
+  assert.deepEqual(evaluatePass({ ...PASS, productType: "Asset" }, 42, 28_572).problems, ["not_a_pass"]);
+  assert.deepEqual(evaluatePass({ ...PASS, priceInRobux: null }, 42, 28_572).problems, ["price_unknown"]);
+  assert.deepEqual(evaluatePass({ ...PASS, priceInRobux: 30_000 }, 42, 28_572).problems, ["price_too_high"]);
+  assert.equal(evaluatePass(PASS, 42, 28_572).managedPricing, "unverified");
+});
+
+test("el id del pase se extrae de un enlace o un número, y nada más", () => {
+  assert.equal(parsePassId("https://www.roblox.com/game-pass/123456/Mi-pase"), 123456);
+  assert.equal(parsePassId("roblox.com/es/game-pass/99"), 99);
+  assert.equal(parsePassId(" 777 "), 777);
+  assert.equal(parsePassId("https://evil.example/game-pass/1"), null);
+  assert.equal(parsePassId("abc"), null);
+});
+
+test("el precio de un ítem sale de los Robux oficiales y la tarifa de Dussets; sin tarifa no hay precio", () => {
+  const rates = { COP: { minorPerRobux: 25, roundToMinor: 50 } };
+  assert.equal(itemPriceMinor({ priceInRobux: 400 }, "COP", rates), 10_000);
+  assert.equal(itemPriceMinor({ priceInRobux: 25 }, "COP", rates), 650); // 625 redondeado a 650
+  assert.equal(itemPriceMinor({ priceInRobux: 400 }, "MXN", rates), null);
+  assert.equal(itemPriceMinor({ priceInRobux: null }, "COP", rates), null);
+  assert.equal(itemPriceMinor({ priceInRobux: 400, overrideMinor: 9_900 }, "COP", rates), 9_900);
+});

@@ -41,7 +41,7 @@ export function FaqSection({ faqs, supportHours }: { faqs: FaqItem[]; supportHou
               {open === null ? supportHours : open ? "Atendiendo ahora" : "Fuera de horario"} · {supportHours}, hora de Colombia
             </p>
             <div>
-              <Link href="/pedidos" className="btn btn--secondary">Buscar mi pedido</Link>
+              <Link href="/cuenta/pedidos" className="btn btn--secondary">Ver mis pedidos</Link>
             </div>
           </div></StaggerContainer>
         </div>

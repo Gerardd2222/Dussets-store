@@ -33,3 +33,9 @@ Los logos son marcas de sus dueños.
 - **Logos oficiales de Nequi y Bancolombia** de sus kits de prensa (no hay versión con licencia libre). Hoy se muestran con su inicial.
 - Fotos o capturas reales de pedidos entregados, si se quieren mostrar.
 - Ilustraciones propias para «Cómo funciona» y estados vacíos (hoy son números e iconos de Lucide).
+
+## Catálogo de juegos (referencia privada)
+
+Las imágenes de `public/catalog/` (iconos de 30 juegos y 617 productos) son material de referencia del paquete de análisis de la tienda Peek, con su procedencia registrada en `public/catalog/PROCEDENCIA.md` y en `data/catalog/products.json`. **No están autorizadas para publicarse**: hay que sustituirlas por arte propio o con permiso antes de lanzar.
+
+Los precios oficiales en Robux se leyeron de las APIs públicas de Roblox el 2026-12-13 (`scripts/fetch-roblox-prices.mjs`).

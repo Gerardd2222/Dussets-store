@@ -3,14 +3,18 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
-import { DomainError } from "./services.ts";
+import { DomainError } from "./errors.ts";
 
 // ---------- Límite de peticiones en memoria (por IP y acción) ----------
 // Suficiente para la demo en un solo proceso. Con varias instancias se mueve a Redis.
 
 const buckets = new Map<string, { count: number; reset: number }>();
 
-export async function rateLimit(action: string, max: number, windowMs: number): Promise<boolean> {
+// Solo para entornos de prueba: RATE_LIMIT_SCALE multiplica los límites. En producción se ignora.
+const SCALE = process.env.NODE_ENV === "production" ? 1 : Math.max(1, Number(process.env.RATE_LIMIT_SCALE) || 1);
+
+export async function rateLimit(action: string, maxBase: number, windowMs: number): Promise<boolean> {
+  const max = maxBase * SCALE;
   const h = await headers();
   const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "local").trim();
   const key = `${action}:${ip}`;
@@ -108,7 +112,7 @@ export function errorResponse(err: unknown): NextResponse {
     return NextResponse.json({ error: "validation", fields }, { status: 422 });
   }
   if (err instanceof DomainError) {
-    return NextResponse.json({ error: err.code, message: err.message }, { status: err.status });
+    return NextResponse.json({ error: err.code, message: err.message, ...(err.extra ?? {}) }, { status: err.status });
   }
   console.error(err);
   return NextResponse.json({ error: "server", message: "Algo falló de nuestro lado. Intenta de nuevo." }, { status: 500 });
@@ -117,3 +121,23 @@ export function errorResponse(err: unknown): NextResponse {
 export const forbidden = () => NextResponse.json({ error: "forbidden" }, { status: 403 });
 export const tooMany = () =>
   NextResponse.json({ error: "rate_limited", message: "Demasiados intentos. Espera un minuto." }, { status: 429 });
+
+// ---------- Envoltorio de rutas ----------
+
+type Guard = { write?: boolean; limit?: [action: string, max: number, windowMs: number] };
+
+/**
+ * Aplica las comprobaciones comunes (mismo origen en escrituras, límite de peticiones) y convierte
+ * errores en respuestas uniformes. Sin caché: los datos de la tienda cambian con cada pedido.
+ */
+export async function api(guard: Guard, fn: () => Promise<unknown>): Promise<NextResponse> {
+  if (guard.write && !(await sameOrigin())) return forbidden();
+  if (guard.limit && !(await rateLimit(...guard.limit))) return tooMany();
+  try {
+    const data = await fn();
+    if (data instanceof NextResponse) return data;
+    return NextResponse.json(data ?? { ok: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}

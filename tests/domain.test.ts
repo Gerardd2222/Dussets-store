@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatMoney, multiplyMinor } from "../src/server/domain/money.ts";
-import { canTransition, nextStatuses, isFinal, ORDER_STATUSES } from "../src/server/domain/orderState.ts";
 import { seedPrices, gamepassListPrice, PACKAGE_AMOUNTS } from "../src/server/domain/catalogSeed.ts";
 
 test("los precios de Colombia son exactamente los entregados por Dussets", () => {
@@ -40,17 +39,6 @@ test("multiplyMinor rechaza valores no enteros y desbordes", () => {
   assert.equal(multiplyMinor(125, 4), 500);
   assert.throws(() => multiplyMinor(1.5, 2));
   assert.throws(() => multiplyMinor(Number.MAX_SAFE_INTEGER, 2));
-});
-
-test("máquina de estados: transiciones válidas e inválidas", () => {
-  assert.ok(canTransition("AWAITING_PAYMENT", "PAYMENT_REVIEW"));
-  assert.ok(canTransition("PAYMENT_REVIEW", "PAID"));
-  assert.ok(canTransition("PROCESSING", "COMPLETED"));
-  assert.ok(!canTransition("AWAITING_PAYMENT", "COMPLETED"), "no se puede completar sin pago");
-  assert.ok(!canTransition("COMPLETED", "PROCESSING"));
-  assert.ok(!canTransition("CANCELLED", "PAID"));
-  assert.ok(isFinal("CANCELLED") && isFinal("REFUNDED"));
-  for (const s of ORDER_STATUSES) for (const n of nextStatuses(s)) assert.ok(ORDER_STATUSES.includes(n));
 });
 
 test("precio del Gamepass incluye la comisión del 30 % de Roblox", () => {

@@ -1,0 +1,664 @@
+import "server-only";
+import { z } from "zod";
+import {
+  audit,
+  mutateDb,
+  newId,
+  newOrderCode,
+  readDb,
+  type Db,
+  type FeeOption,
+  type Fulfillment,
+  type Order,
+  type OrderEvent,
+  type PaymentAttempt,
+  type Quote,
+  type QuoteLine,
+  type RobloxRecipient,
+} from "./store.ts";
+import { DomainError, commerceEnabled } from "./errors.ts";
+import { toPublicProduct } from "./catalog.ts";
+import { assertVerificationUsable, lookupRecipient, recheckPass } from "./robux.ts";
+import { paymentProvider } from "./payments/testProvider.ts";
+import type { ProviderEvent } from "./payments/provider.ts";
+import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
+import { quoteRobux } from "./domain/robux.ts";
+import { PROBLEM_TEXT } from "./domain/passRules.ts";
+import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
+import {
+  canAttempt,
+  canFulfill,
+  canPay,
+  isStaleAttemptEvent,
+  overallStatus,
+  type AttemptStatus,
+  type FulfillmentStatus,
+} from "./domain/lifecycle.ts";
+import type { CountryCode, PaymentMethodId } from "./domain/catalogSeed.ts";
+
+const now = () => new Date().toISOString();
+
+function event(o: Order, e: Omit<OrderEvent, "at">) {
+  o.history.push({ at: now(), ...e });
+  o.updatedAt = now();
+}
+
+// ---------- Cotización ----------
+
+const lineSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("item"), productKey: z.string().min(3).max(200), quantity: z.number().int().min(1).max(99) }),
+  z.object({
+    kind: z.literal("robux"),
+    net: z.number().int().positive(),
+    method: z.enum(["group", "gamepass"]),
+    recipientUsername: z.string().trim().min(3).max(20),
+    passId: z.number().int().positive().nullable().optional(),
+    verificationId: z.string().max(80).nullable().optional(),
+  }),
+]);
+
+export const quoteSchema = z.object({
+  currency: z.string().refine(isCurrencyCode, "Moneda no válida"),
+  country: z.enum(["CO", "MX", "PE", "AR", "BR", "GL"]),
+  /** Destinatario de Roblox para los ítems de juego (los Robux llevan el suyo en cada línea). */
+  itemRecipient: z.string().trim().min(3).max(20).nullable().optional(),
+  lines: z.array(lineSchema).min(1).max(30),
+});
+
+export type QuoteInput = z.infer<typeof quoteSchema>;
+
+async function feeOptions(db: Db, country: CountryCode, currency: CurrencyCode, base: number): Promise<FeeOption[]> {
+  const provider = paymentProvider();
+  const methods = await provider.listMethods({ country, currency, amountMinor: base });
+  const out: FeeOption[] = [];
+  for (const m of methods) {
+    if (!m.available) {
+      out.push({ method: m.method, name: m.name, available: false, reason: m.reason, feeMinor: 0, totalMinor: base });
+      continue;
+    }
+    const { feeMinor } = await provider.quoteFees(m.method, base, currency);
+    out.push({ method: m.method, name: m.name, available: true, feeMinor, totalMinor: base + feeMinor });
+  }
+  void db;
+  return out;
+}
+
+/** Calcula todo en el servidor. El navegador solo manda qué quiere; nunca precios ni totales. */
+export async function createQuote(userId: string, input: QuoteInput): Promise<Quote> {
+  const currency = input.currency as CurrencyCode;
+  const db = await readDb();
+  const lines: QuoteLine[] = [];
+  const hasItems = input.lines.some((l) => l.kind === "item");
+  let itemRecipient: RobloxRecipient | null = null;
+  if (hasItems) {
+    if (!input.itemRecipient) throw new DomainError("itemRecipient", "Escribe el usuario de Roblox que recibirá los ítems.", 422);
+    const r = await lookupRecipient(input.itemRecipient);
+    itemRecipient = { userId: r.userId, username: r.username, displayName: r.displayName, avatarUrl: r.avatarUrl };
+  }
+  for (const l of input.lines) {
+    if (l.kind === "item") {
+      const p = db.products.find((x) => x.key === l.productKey && x.published);
+      if (!p) throw new DomainError("product", "Un producto del carrito ya no está disponible.", 409, { productKey: l.productKey });
+      const pub = toPublicProduct(p, currency, db, new Map());
+      if (pub.state !== "available" || pub.priceMinor == null) {
+        throw new DomainError("product", `${p.name} no tiene precio o no está disponible en ${currency}.`, 409, { productKey: l.productKey });
+      }
+      // Fuera de la demo solo se vende con un método de entrega confirmado.
+      if (commerceEnabled() && !pub.deliveryVerified) throw new DomainError("product", `${p.name} todavía no tiene entrega verificada.`, 409);
+      if (l.quantity > p.maxQuantity) throw new DomainError("quantity", `${p.name}: máximo ${p.maxQuantity} por pedido.`, 422);
+      lines.push({
+        id: newId("ql_"),
+        kind: "item",
+        productKey: p.key,
+        gameSlug: p.gameSlug,
+        name: p.name,
+        image: pub.image,
+        quantity: l.quantity,
+        unitPriceMinor: pub.priceMinor,
+        totalMinor: pub.priceMinor * l.quantity,
+        recipient: itemRecipient!,
+      });
+    } else {
+      const pricing = db.settings.robuxPricing[currency];
+      if (!pricing) throw new DomainError("currency", `Aún no hay precio de Robux en ${currency}.`, 409);
+      let q;
+      try {
+        q = quoteRobux(l.net, l.method, pricing);
+      } catch (e) {
+        throw new DomainError("amount", (e as Error).message, 422);
+      }
+      const r = await lookupRecipient(l.recipientUsername);
+      let passId: number | null = null;
+      let verificationId: string | null = null;
+      if (l.method === "gamepass") {
+        const v = assertVerificationUsable(
+          db.verifications.find((x) => x.id === l.verificationId),
+          { userId, recipientUserId: r.userId, passId: l.passId ?? -1, net: l.net, method: l.method },
+        );
+        passId = v.passId;
+        verificationId = v.id;
+      }
+      lines.push({
+        id: newId("ql_"),
+        kind: "robux",
+        name: `${l.net.toLocaleString("es-CO")} Robux por ${l.method === "group" ? "Grupo" : "Gamepass"}`,
+        image: null,
+        quantity: 1,
+        unitPriceMinor: q.totalMinor,
+        totalMinor: q.totalMinor,
+        recipient: { userId: r.userId, username: r.username, displayName: r.displayName, avatarUrl: r.avatarUrl },
+        robux: { net: q.net, method: l.method, gross: q.gross, policyId: q.policyId, passId, verificationId },
+      });
+    }
+  }
+  const subtotal = lines.reduce((s, l) => s + l.totalMinor, 0);
+  const discount = 0; // Cupones: sin reglas definidas todavía; el campo existe para la siguiente fase.
+  const quote: Quote = {
+    id: newId("q_"),
+    userId,
+    createdAt: now(),
+    expiresAt: new Date(Date.now() + db.settings.quoteTtlMinutes * 60_000).toISOString(),
+    currency,
+    country: input.country,
+    lines,
+    subtotalMinor: subtotal,
+    discountMinor: discount,
+    balanceAvailableMinor: availableIn(db.ledger, userId, currency),
+    methods: await feeOptions(db, input.country, currency, subtotal - discount),
+  };
+  await mutateDb((d) => {
+    d.quotes.unshift(quote);
+    d.quotes = d.quotes.filter((x) => Date.parse(x.expiresAt) > Date.now() - 86_400_000).slice(0, 5000);
+  });
+  return quote;
+}
+
+// ---------- Pedido ----------
+
+export const placeOrderSchema = z.object({
+  quoteId: z.string().min(3).max(80),
+  paymentMethod: z.enum(["nequi", "bancolombia", "binance", "paypal"]),
+  useBalance: z.boolean(),
+  acceptTerms: z.literal(true, { message: "Acepta las condiciones para continuar" }),
+  idempotencyKey: z.string().uuid(),
+});
+
+/** Vuelve a leer en Roblox cada pase de las líneas Gamepass. Si algo cambió, no se cobra. */
+async function recheckGamepassLines(lines: QuoteLine[]): Promise<void> {
+  for (const l of lines) {
+    if (l.kind !== "robux" || l.robux?.method !== "gamepass" || !l.robux.passId) continue;
+    const r = await recheckPass(l.recipient.userId, l.robux.passId, l.robux.net);
+    if (!r.ok) {
+      throw new DomainError("pass_changed", `El pase cambió desde la verificación: ${r.problems.map((p) => PROBLEM_TEXT[p]).join(" ")} Vuelve a verificarlo.`, 409, { lineId: l.id });
+    }
+  }
+}
+
+export async function placeOrder(userId: string, input: z.infer<typeof placeOrderSchema>, origin: string) {
+  // Idempotencia: la misma clave devuelve el mismo pedido sin cobrar otra vez.
+  const db0 = await readDb();
+  const existing = db0.orders.find((o) => o.idempotencyKey === input.idempotencyKey);
+  if (existing) {
+    if (existing.userId !== userId) throw new DomainError("forbidden", "No autorizado.", 403);
+    return resumePayment(userId, existing.code, origin);
+  }
+  const quote = db0.quotes.find((q) => q.id === input.quoteId);
+  if (!quote || quote.userId !== userId) throw new DomainError("quote", "La cotización no existe.", 404);
+  if (Date.parse(quote.expiresAt) < Date.now()) throw new DomainError("quote_expired", "La cotización venció. Revisamos los precios de nuevo.", 409);
+  const fee = quote.methods.find((m) => m.method === input.paymentMethod);
+  if (!fee || !fee.available) throw new DomainError("paymentMethod", fee?.reason ?? "Ese método no está disponible.", 409);
+
+  await recheckGamepassLines(quote.lines);
+
+  const result = await mutateDb((db) => {
+    if (db.orders.some((o) => o.idempotencyKey === input.idempotencyKey)) return { retry: true as const };
+    // Las verificaciones se consumen aquí, dentro de la misma escritura: dos pedidos no pueden usar la misma.
+    for (const l of quote.lines) {
+      if (l.robux?.verificationId) {
+        assertVerificationUsable(db.verifications.find((v) => v.id === l.robux!.verificationId), {
+          userId,
+          recipientUserId: l.recipient.userId,
+          passId: l.robux.passId!,
+          net: l.robux.net,
+          method: l.robux.method,
+        });
+      }
+    }
+    const base = quote.subtotalMinor - quote.discountMinor;
+    const available = availableIn(db.ledger, userId, quote.currency);
+    const balanceApplied = input.useBalance ? Math.min(available, base + fee.feeMinor) : 0;
+    const total = base + fee.feeMinor - balanceApplied;
+    let code = newOrderCode();
+    while (db.orders.some((o) => o.code === code)) code = newOrderCode();
+    const t = now();
+    const order: Order = {
+      id: newId("o_"),
+      code,
+      userId,
+      createdAt: t,
+      updatedAt: t,
+      demo: !commerceEnabled(),
+      country: quote.country,
+      currency: quote.currency,
+      quoteId: quote.id,
+      accepted: {
+        at: t,
+        lines: structuredClone(quote.lines),
+        subtotalMinor: quote.subtotalMinor,
+        discountMinor: quote.discountMinor,
+        feeMinor: fee.feeMinor,
+        balanceAppliedMinor: balanceApplied,
+        totalMinor: total,
+        paymentMethod: fee.method,
+        paymentMethodName: fee.name,
+      },
+      lines: quote.lines.map((l) => ({ ...structuredClone(l), fulfillment: "waiting_payment" as FulfillmentStatus })),
+      payment: "pending",
+      paymentExpiresAt: new Date(Date.now() + db.settings.paymentTtlMinutes * 60_000).toISOString(),
+      idempotencyKey: input.idempotencyKey,
+      history: [{ at: t, area: "order", status: "created", actor: "customer" }],
+      reviewed: false,
+    };
+    for (const l of quote.lines) {
+      const v = l.robux?.verificationId ? db.verifications.find((x) => x.id === l.robux!.verificationId) : null;
+      if (v) v.consumedByOrderId = order.id;
+    }
+    if (balanceApplied > 0) {
+      db.ledger.push({ id: newId("le_"), userId, unit: quote.currency, kind: "balance_spend", amount: -balanceApplied, status: "pending", orderId: order.id, uniqueKey: `spend:${order.id}`, createdAt: t, note: `Saldo aplicado a ${code}` });
+    }
+    db.orders.unshift(order);
+    audit(db, userId, "order.create", `${code} ${quote.currency} ${total}`);
+    if (total === 0) {
+      markPaid(db, order, "system", "Pagado por completo con saldo");
+      return { retry: false as const, order, paidWithBalance: true };
+    }
+    return { retry: false as const, order, paidWithBalance: false };
+  });
+  if (result.retry) return placeOrder(userId, input, origin);
+  if (result.paidWithBalance) return { code: result.order.code, redirectUrl: `/cuenta/pedidos/${result.order.code}` };
+  return startAttempt(result.order.id, origin);
+}
+
+async function startAttempt(orderId: string, origin: string) {
+  const db = await readDb();
+  const order = db.orders.find((o) => o.id === orderId)!;
+  const provider = paymentProvider();
+  const attemptId = newId("pa_");
+  const expiresAt = new Date(Math.min(Date.parse(order.paymentExpiresAt), Date.now() + db.settings.paymentTtlMinutes * 60_000)).toISOString();
+  const { providerRef, redirectUrl } = await provider.createPayment({
+    attemptId,
+    orderCode: order.code,
+    amountMinor: order.accepted.totalMinor,
+    currency: order.currency,
+    method: order.accepted.paymentMethod,
+    expiresAt,
+    returnUrl: `${origin}/cuenta/pedidos/${order.code}`,
+  });
+  await mutateDb((d) => {
+    const attempt: PaymentAttempt = {
+      id: attemptId,
+      orderId,
+      provider: provider.id,
+      providerRef,
+      method: order.accepted.paymentMethod,
+      amountMinor: order.accepted.totalMinor,
+      currency: order.currency,
+      status: "pending",
+      createdAt: now(),
+      updatedAt: now(),
+      expiresAt,
+      idempotencyKey: `${orderId}:${d.attempts.filter((a) => a.orderId === orderId).length + 1}`,
+      refunds: [],
+    };
+    d.attempts.unshift(attempt);
+    const o = d.orders.find((x) => x.id === orderId)!;
+    event(o, { area: "payment", status: "attempt_created", actor: "system", note: `${provider.id}:${providerRef}` });
+  });
+  return { code: order.code, redirectUrl };
+}
+
+/** Retomar un pago pendiente, vencido o fallido del MISMO pedido. No crea otro pedido ni otro cobro activo. */
+export async function resumePayment(userId: string, code: string, origin: string) {
+  await sweepExpired();
+  const db = await readDb();
+  const o = db.orders.find((x) => x.code === code);
+  if (!o || o.userId !== userId) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+  if (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded") return { code, redirectUrl: `/cuenta/pedidos/${code}` };
+  const active = db.attempts.find((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
+  if (active) {
+    const provider = paymentProvider();
+    return { code, redirectUrl: provider.id === "test" ? `/pago/prueba/${active.providerRef}` : `/cuenta/pedidos/${code}` };
+  }
+  if (Date.now() - Date.parse(o.createdAt) > 24 * 3_600_000) throw new DomainError("too_old", "Este pedido ya no se puede pagar. Haz uno nuevo para cotizar de nuevo.", 409);
+  await recheckGamepassLines(o.lines);
+  await mutateDb((d) => {
+    const x = d.orders.find((y) => y.id === o.id)!;
+    if (x.payment !== "pending") {
+      if (!canPay(x.payment, "pending")) throw new DomainError("payment", "Este pedido no admite otro intento.", 409);
+      x.payment = "pending";
+      x.lines.forEach((l) => (l.fulfillment = "waiting_payment"));
+      event(x, { area: "payment", status: "pending", actor: "customer", note: "Nuevo intento de pago" });
+    }
+    x.paymentExpiresAt = new Date(Date.now() + d.settings.paymentTtlMinutes * 60_000).toISOString();
+  });
+  return startAttempt(o.id, origin);
+}
+
+// ---------- Resultado del pago (webhook firmado o consulta al proveedor) ----------
+
+function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
+  if (!canPay(o.payment, "paid")) return;
+  o.payment = "paid";
+  event(o, { area: "payment", status: "paid", actor, note });
+  for (const l of o.lines) {
+    if (l.fulfillment !== "waiting_payment") continue;
+    l.fulfillment = "queued";
+    const key = `${o.id}:${l.id}`;
+    if (!db.fulfillments.some((f) => f.uniqueKey === key)) {
+      const f: Fulfillment = {
+        id: newId("f_"),
+        uniqueKey: key,
+        orderId: o.id,
+        lineId: l.id,
+        status: "queued",
+        instructions:
+          l.kind === "robux"
+            ? l.robux?.method === "gamepass"
+              ? `Volver a verificar y comprar el pase ${l.robux.passId} de ${l.recipient.username} a ${l.robux.gross} R$ exactos. Si la cuenta compradora ve otro precio (Managed Pricing), no comprar: pasar a "requiere acción".`
+              : `Pagar ${l.robux?.net} Robux desde el grupo a ${l.recipient.username} (id ${l.recipient.userId}) cuando cumpla el tiempo de Roblox.`
+            : `Entregar ${l.quantity} × ${l.name} a ${l.recipient.username} (id ${l.recipient.userId}) dentro del juego. Método de entrega por confirmar por producto.`,
+        attempts: 0,
+        evidence: [],
+        updatedAt: now(),
+      };
+      db.fulfillments.push(f);
+    }
+    event(o, { area: "fulfillment", status: "queued", actor: "system", lineId: l.id });
+  }
+  // Saldo usado: confirmado. Beneficios: quedan pendientes hasta la entrega completa.
+  for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "available";
+  const paid = o.accepted.totalMinor;
+  const xpNow = balances(db.ledger, o.userId).find((b) => b.unit === "XP")?.available ?? 0;
+  const cb = cashbackFor(paid, xpNow, db.settings.rewards);
+  const xp = xpFor(paid, db.settings.rewards);
+  if (cb > 0 && !db.ledger.some((e) => e.uniqueKey === `cashback:${o.id}`)) {
+    db.ledger.push({ id: newId("le_"), userId: o.userId, unit: o.currency, kind: "cashback", amount: cb, status: "pending", orderId: o.id, uniqueKey: `cashback:${o.id}`, createdAt: now(), note: `Cashback de ${o.code}` });
+  }
+  if (xp > 0 && !db.ledger.some((e) => e.uniqueKey === `xp:${o.id}`)) {
+    db.ledger.push({ id: newId("le_"), userId: o.userId, unit: "XP", kind: "xp", amount: xp, status: "pending", orderId: o.id, uniqueKey: `xp:${o.id}`, createdAt: now(), note: `XP de ${o.code}` });
+  }
+  audit(db, actor, "order.paid", o.code);
+}
+
+function markUnpaid(db: Db, o: Order, to: "failed" | "expired", actor: OrderEvent["actor"]) {
+  if (!canPay(o.payment, to)) return;
+  o.payment = to;
+  event(o, { area: "payment", status: to, actor });
+  // Saldo reservado: se libera.
+  for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "void";
+}
+
+export async function processProviderEvent(ev: ProviderEvent): Promise<{ outcome: "applied" | "ignored_stale" | "rejected" | "duplicate"; detail: string }> {
+  return mutateDb((db) => {
+    if (db.webhooks.some((w) => w.id === ev.id)) return { outcome: "duplicate" as const, detail: "Evento ya procesado" };
+    const record = (outcome: "applied" | "ignored_stale" | "rejected", detail: string) => {
+      db.webhooks.unshift({ id: ev.id, provider: paymentProvider().id, receivedAt: now(), type: ev.type, providerRef: ev.providerRef, outcome, detail });
+      if (db.webhooks.length > 5000) db.webhooks.length = 5000;
+      return { outcome, detail };
+    };
+    const attempt = db.attempts.find((a) => a.providerRef === ev.providerRef);
+    if (!attempt) return record("rejected", "Referencia desconocida");
+    const order = db.orders.find((o) => o.id === attempt.orderId)!;
+    if (ev.type.startsWith("refund.")) {
+      const r = attempt.refunds.find((x) => x.id === ev.refundId);
+      if (!r) return record("rejected", "Reembolso desconocido");
+      if (r.status !== "pending") return record("ignored_stale", "Reembolso ya resuelto");
+      r.status = ev.type === "refund.succeeded" ? "succeeded" : "failed";
+      if (r.status === "succeeded") finishRefund(db, order, "provider");
+      else if (canPay(order.payment, "paid")) {
+        order.payment = "paid";
+        event(order, { area: "refund", status: "failed", actor: "provider" });
+      }
+      return record("applied", ev.type);
+    }
+    // El importe y la moneda deben coincidir con el intento; si no, no se acepta como pagado.
+    if (ev.amountMinor !== attempt.amountMinor || ev.currency !== attempt.currency) {
+      event(order, { area: "payment", status: "amount_mismatch", actor: "provider", note: `${ev.amountMinor} ${ev.currency}` });
+      audit(db, "provider", "payment.mismatch", `${order.code} esperado ${attempt.amountMinor} ${attempt.currency}, recibido ${ev.amountMinor} ${ev.currency}`);
+      return record("rejected", "Importe o moneda no coinciden");
+    }
+    const to: AttemptStatus = ev.type === "payment.succeeded" ? "succeeded" : ev.type === "payment.failed" ? "failed" : "expired";
+    if (isStaleAttemptEvent(attempt.status, to) || !canAttempt(attempt.status, to)) return record("ignored_stale", `Intento en ${attempt.status}`);
+    attempt.status = to;
+    attempt.updatedAt = now();
+    if (to === "succeeded") {
+      // Un pago que llega después de otro intento ya pagado no paga dos veces: queda para reembolso manual.
+      if (order.payment === "paid") {
+        audit(db, "provider", "payment.double", `${order.code}: segundo intento pagado ${attempt.id}; requiere reembolso`);
+        event(order, { area: "payment", status: "duplicate_payment", actor: "provider", note: "Segundo pago recibido: se reembolsa" });
+      } else markPaid(db, order, "provider");
+    } else {
+      // Solo marca el pedido si no hay otro intento activo.
+      const others = db.attempts.some((a) => a.orderId === order.id && a.id !== attempt.id && (a.status === "pending" || a.status === "succeeded"));
+      if (!others) markUnpaid(db, order, to === "failed" ? "failed" : "expired", "provider");
+    }
+    return record("applied", ev.type);
+  });
+}
+
+/** Vence intentos y pedidos sin pago pasado su plazo (se llama al leer). */
+export async function sweepExpired(): Promise<void> {
+  const db = await readDb();
+  const t = Date.now();
+  const due = db.attempts.some((a) => (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) < t);
+  const dueOrders = db.orders.some((o) => o.payment === "pending" && Date.parse(o.paymentExpiresAt) < t);
+  if (!due && !dueOrders) return;
+  await mutateDb((d) => {
+    for (const a of d.attempts) {
+      if ((a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) < t) {
+        a.status = "expired";
+        a.updatedAt = now();
+      }
+    }
+    for (const o of d.orders) {
+      if (o.payment !== "pending" || Date.parse(o.paymentExpiresAt) > t) continue;
+      const active = d.attempts.some((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created"));
+      if (!active) markUnpaid(d, o, "expired", "system");
+    }
+  });
+}
+
+// ---------- Entrega ----------
+
+export const fulfillmentActionSchema = z.object({
+  action: z.enum(["start", "deliver", "requires_action", "requeue", "fail", "cancel"]),
+  note: z.string().trim().max(500).optional(),
+});
+
+function setLine(db: Db, o: Order, lineId: string, to: FulfillmentStatus, actor: OrderEvent["actor"], note?: string) {
+  const l = o.lines.find((x) => x.id === lineId);
+  if (!l) throw new DomainError("not_found", "Línea no encontrada.", 404);
+  if (!canFulfill(l.fulfillment, to)) throw new DomainError("transition", `No se puede pasar de ${l.fulfillment} a ${to}.`, 409);
+  l.fulfillment = to;
+  const f = db.fulfillments.find((x) => x.uniqueKey === `${o.id}:${lineId}`);
+  if (f) {
+    f.status = to;
+    f.updatedAt = now();
+    if (to === "in_progress") f.attempts += 1;
+    if (note) f.evidence.push({ at: now(), by: actor, note });
+  }
+  event(o, { area: "fulfillment", status: to, actor, note, lineId });
+  if (o.lines.filter((x) => x.fulfillment !== "cancelled").every((x) => x.fulfillment === "delivered")) settleRewards(db, o);
+}
+
+/** Beneficios: pasan a disponibles una sola vez, cuando todo el pedido está entregado. */
+function settleRewards(db: Db, o: Order) {
+  for (const e of db.ledger) {
+    if (e.orderId === o.id && (e.kind === "cashback" || e.kind === "xp") && e.status === "pending") {
+      e.status = "available";
+      event(o, { area: "reward", status: `${e.kind}_available`, actor: "system", note: `${e.amount} ${e.unit}` });
+    }
+  }
+}
+
+export async function fulfillmentAction(actor: string, code: string, lineId: string, input: z.infer<typeof fulfillmentActionSchema>) {
+  const db0 = await readDb();
+  const o0 = db0.orders.find((o) => o.code === code);
+  if (!o0) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+  const line = o0.lines.find((l) => l.id === lineId);
+  if (!line) throw new DomainError("not_found", "Línea no encontrada.", 404);
+  if (o0.payment !== "paid") throw new DomainError("payment", "Solo se entrega un pedido pagado.", 409);
+  // Antes de ejecutar una entrega por Gamepass se vuelve a leer el pase en Roblox.
+  let recheckNote: string | undefined;
+  if (input.action === "start" && line.robux?.method === "gamepass" && line.robux.passId) {
+    const r = await recheckPass(line.recipient.userId, line.robux.passId, line.robux.net);
+    if (!r.ok) recheckNote = `Pase cambió: ${r.problems.map((p) => PROBLEM_TEXT[p]).join(" ")} (precio actual ${r.observed ?? "?"})`;
+  }
+  return mutateDb((db) => {
+    const o = db.orders.find((x) => x.code === code)!;
+    if (recheckNote) {
+      setLine(db, o, lineId, "requires_action", "system", recheckNote);
+      audit(db, actor, "fulfillment.blocked", `${code}/${lineId}: ${recheckNote}`);
+      return { status: "requires_action" as const, note: recheckNote };
+    }
+    const map: Record<typeof input.action, FulfillmentStatus> = {
+      start: "in_progress",
+      deliver: "delivered",
+      requires_action: "requires_action",
+      requeue: "queued",
+      fail: "failed",
+      cancel: "cancelled",
+    };
+    if (input.action === "deliver" && !input.note) throw new DomainError("evidence", "Describe la evidencia de la entrega.", 422);
+    setLine(db, o, lineId, map[input.action], "admin", input.note);
+    audit(db, actor, "fulfillment." + input.action, `${code}/${lineId}${input.note ? `: ${input.note}` : ""}`);
+    return { status: map[input.action] };
+  });
+}
+
+/** El cliente corrige un pase después de pagar (requiere acción): nueva verificación, mismo pedido, sin cobrar otra vez. */
+export const fixPassSchema = z.object({ lineId: z.string().min(3).max(80), verificationId: z.string().min(3).max(80) });
+
+export async function customerFixPass(userId: string, code: string, input: z.infer<typeof fixPassSchema>) {
+  return mutateDb((db) => {
+    const o = db.orders.find((x) => x.code === code);
+    if (!o || o.userId !== userId) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+    const l = o.lines.find((x) => x.id === input.lineId);
+    if (!l?.robux || l.robux.method !== "gamepass" || l.fulfillment !== "requires_action") throw new DomainError("line", "Esta línea no necesita un pase nuevo.", 409);
+    const v = assertVerificationUsable(db.verifications.find((x) => x.id === input.verificationId), {
+      userId,
+      recipientUserId: l.recipient.userId,
+      passId: db.verifications.find((x) => x.id === input.verificationId)?.passId ?? -1,
+      net: l.robux.net,
+      method: "gamepass",
+    });
+    v.consumedByOrderId = o.id;
+    l.robux.passId = v.passId;
+    l.robux.verificationId = v.id;
+    setLine(db, o, l.id, "queued", "customer", `Pase nuevo verificado: ${v.passId}`);
+    audit(db, userId, "fulfillment.fix_pass", `${code}/${l.id} -> ${v.passId}`);
+    return { ok: true };
+  });
+}
+
+// ---------- Reembolso ----------
+
+export const refundSchema = z.object({ reason: z.string().trim().min(5).max(300) });
+
+function finishRefund(db: Db, o: Order, actor: OrderEvent["actor"]) {
+  if (!canPay(o.payment, "refunded")) return;
+  o.payment = "refunded";
+  for (const l of o.lines) if (l.fulfillment !== "delivered" && canFulfill(l.fulfillment, "cancelled")) l.fulfillment = "cancelled";
+  event(o, { area: "refund", status: "refunded", actor });
+  // Reverso auditable de beneficios y del saldo usado.
+  for (const e of db.ledger.filter((x) => x.orderId === o.id && x.status !== "void" && !x.reversalOf && x.kind !== "reversal")) {
+    const key = `reversal:${e.id}`;
+    if (db.ledger.some((x) => x.uniqueKey === key)) continue;
+    if (e.status === "pending") {
+      e.status = "void";
+      continue;
+    }
+    db.ledger.push({
+      id: newId("le_"),
+      userId: e.userId,
+      unit: e.unit,
+      kind: e.kind === "balance_spend" ? "refund_credit" : "reversal",
+      amount: -e.amount,
+      status: "available",
+      orderId: o.id,
+      reversalOf: e.id,
+      uniqueKey: key,
+      createdAt: now(),
+      note: e.kind === "balance_spend" ? `Devolución del saldo usado en ${o.code}` : `Reverso de ${e.kind} por reembolso de ${o.code}`,
+    });
+  }
+  audit(db, actor, "order.refunded", o.code);
+}
+
+export async function refundOrder(actor: string, code: string, reason: string) {
+  const db = await readDb();
+  const o = db.orders.find((x) => x.code === code);
+  if (!o) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+  if (o.payment !== "paid") throw new DomainError("payment", "Solo se reembolsa un pedido pagado.", 409);
+  const attempt = db.attempts.find((a) => a.orderId === o.id && a.status === "succeeded");
+  await mutateDb((d) => {
+    const x = d.orders.find((y) => y.id === o.id)!;
+    if (!canPay(x.payment, "refund_pending")) throw new DomainError("payment", "Ya hay un reembolso en curso.", 409);
+    x.payment = "refund_pending";
+    event(x, { area: "refund", status: "requested", actor: "admin", note: reason });
+    audit(d, actor, "refund.request", `${code}: ${reason}`);
+  });
+  if (!attempt) {
+    // Pagado solo con saldo: se devuelve el saldo, sin proveedor.
+    await mutateDb((d) => finishRefund(d, d.orders.find((y) => y.id === o.id)!, "admin"));
+    return { status: "refunded" };
+  }
+  const r = await paymentProvider().refund(attempt.providerRef, attempt.amountMinor, reason);
+  await mutateDb((d) => {
+    const a = d.attempts.find((y) => y.id === attempt.id)!;
+    a.refunds.push({ id: r.refundId, amountMinor: attempt.amountMinor, status: "pending", at: now(), reason });
+  });
+  // El adaptador de prueba confirma al instante; uno real lo confirma por webhook.
+  if (r.status !== "pending") {
+    await processProviderEvent({ id: `ev_refund_${r.refundId}`, type: r.status === "succeeded" ? "refund.succeeded" : "refund.failed", providerRef: attempt.providerRef, amountMinor: attempt.amountMinor, currency: attempt.currency, refundId: r.refundId, createdAt: now() });
+  }
+  return { status: r.status === "succeeded" ? "refunded" : r.status };
+}
+
+// ---------- Lectura ----------
+
+export function publicOrder(o: Order, db: Db) {
+  const attempts = db.attempts.filter((a) => a.orderId === o.id).map((a) => ({ id: a.id, status: a.status, createdAt: a.createdAt, expiresAt: a.expiresAt, amountMinor: a.amountMinor, method: a.method }));
+  return {
+    code: o.code,
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
+    demo: o.demo,
+    currency: o.currency,
+    accepted: o.accepted,
+    lines: o.lines,
+    payment: o.payment,
+    paymentExpiresAt: o.paymentExpiresAt,
+    status: overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
+    history: o.history,
+    attempts,
+    rewards: db.ledger.filter((e) => e.orderId === o.id).map((e) => ({ kind: e.kind, unit: e.unit, amount: e.amount, status: e.status, note: e.note })),
+    reviewed: o.reviewed,
+  };
+}
+export type PublicOrderV2 = ReturnType<typeof publicOrder>;
+
+export async function getOrderForUser(userId: string, code: string) {
+  await sweepExpired();
+  const db = await readDb();
+  const o = db.orders.find((x) => x.code === code.toUpperCase());
+  // Cada cliente ve solo sus pedidos: otro código responde igual que uno inexistente.
+  if (!o || o.userId !== userId) return null;
+  return publicOrder(o, db);
+}
+
+export async function listOrdersForUser(userId: string) {
+  await sweepExpired();
+  const db = await readDb();
+  return db.orders.filter((o) => o.userId === userId).map((o) => publicOrder(o, db));
+}

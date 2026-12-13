@@ -2,17 +2,25 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
   faqSchema,
+  gameUpdateSchema,
   getAdminData,
   moderateReview,
   priceSchema,
+  productUpdateSchema,
+  ratesSchema,
   reviewModerationSchema,
+  rewardsSchema,
   settingsSchema,
   updateFaqs,
+  updateGame,
+  updateItemRate,
+  updateProduct,
+  updateRewards,
   updateSettings,
   upsertPrice,
 } from "@/server/admin";
-import { transitionOrder } from "@/server/services";
-import { isOrderStatus } from "@/server/domain/orderState";
+import { fulfillmentAction, fulfillmentActionSchema, refundOrder, refundSchema } from "@/server/checkout";
+import { agentReply } from "@/server/assistant";
 import { errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +31,13 @@ export async function GET() {
 }
 
 const actionSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("transition"), code: z.string(), to: z.string().refine(isOrderStatus), note: z.string().max(200).optional() }),
+  z.object({ action: z.literal("fulfillment"), code: z.string(), lineId: z.string(), step: fulfillmentActionSchema.shape.action, note: fulfillmentActionSchema.shape.note }),
+  z.object({ action: z.literal("refund"), code: z.string(), ...refundSchema.shape }),
+  z.object({ action: z.literal("product"), product: productUpdateSchema }),
+  z.object({ action: z.literal("game"), game: gameUpdateSchema }),
+  z.object({ action: z.literal("rate"), rate: ratesSchema }),
+  z.object({ action: z.literal("rewards"), rewards: rewardsSchema }),
+  z.object({ action: z.literal("reply"), conversationId: z.string(), text: z.string().trim().min(2).max(1000) }),
   z.object({ action: z.literal("price"), price: priceSchema }),
   z.object({ action: z.literal("review"), id: z.string(), ...reviewModerationSchema.shape }),
   z.object({ action: z.literal("settings"), settings: settingsSchema }),
@@ -34,9 +48,28 @@ export async function POST(req: Request) {
   if (!(await sameOrigin()) || !(await isAdmin())) return forbidden();
   try {
     const a = actionSchema.parse(await req.json());
+    let result: unknown = null;
     switch (a.action) {
-      case "transition":
-        await transitionOrder(a.code, a.to as never, "admin", a.note);
+      case "fulfillment":
+        result = await fulfillmentAction("admin", a.code, a.lineId, { action: a.step, note: a.note });
+        break;
+      case "refund":
+        result = await refundOrder("admin", a.code, a.reason);
+        break;
+      case "product":
+        result = await updateProduct(a.product, "admin");
+        break;
+      case "game":
+        await updateGame(a.game, "admin");
+        break;
+      case "rate":
+        await updateItemRate(a.rate, "admin");
+        break;
+      case "rewards":
+        await updateRewards(a.rewards, "admin");
+        break;
+      case "reply":
+        await agentReply("admin", a.conversationId, a.text);
         break;
       case "price":
         await upsertPrice(a.price, "admin");
@@ -51,7 +84,7 @@ export async function POST(req: Request) {
         await updateFaqs({ faqs: a.faqs }, "admin");
         break;
     }
-    return NextResponse.json(await getAdminData());
+    return NextResponse.json({ result, data: await getAdminData() });
   } catch (err) {
     return errorResponse(err);
   }

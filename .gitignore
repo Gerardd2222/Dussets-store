@@ -10,3 +10,8 @@ next-env.d.ts
 .taste-skill/chrome-*
 shots/
 .taste-skill/
+
+# Material de referencia privado (se genera con npm run import:catalog)
+/public/catalog/**/*.webp
+# Capturas de revisión
+/capturas/

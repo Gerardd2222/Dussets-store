@@ -1,13 +1,25 @@
 import "server-only";
 import { z } from "zod";
-import { audit, mutateDb, readDb } from "./store.ts";
+import { audit, mutateDb, readDb, type GiftingStatus, type Product } from "./store.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
-import { DomainError } from "./services.ts";
+import { DomainError } from "./errors.ts";
+import { publicOrder, sweepExpired } from "./checkout.ts";
+import { itemPriceMinor } from "./domain/itemPricing.ts";
 
 export async function getAdminData() {
+  await sweepExpired();
   const db = await readDb();
+  const orders = db.orders.slice(0, 200).map((o) => ({ ...publicOrder(o, db), email: db.users.find((u) => u.id === o.userId)?.email ?? null }));
+  const queue = db.fulfillments
+    .filter((f) => f.status !== "delivered" && f.status !== "cancelled")
+    .map((f) => {
+      const o = db.orders.find((x) => x.id === f.orderId)!;
+      const l = o.lines.find((x) => x.id === f.lineId)!;
+      return { ...f, code: o.code, line: { name: l.name, kind: l.kind, recipient: l.recipient, robux: l.robux ?? null, quantity: l.quantity }, payment: o.payment };
+    });
   return {
-    orders: db.orders.slice(0, 200),
+    orders,
+    queue,
     prices: db.prices,
     countries: db.countries,
     deliveryMethods: db.deliveryMethods,
@@ -15,15 +27,155 @@ export async function getAdminData() {
     reviews: db.reviews,
     faqs: db.faqs,
     settings: db.settings,
-    audit: db.audit.slice(0, 50),
+    audit: db.audit.slice(0, 80),
+    webhooks: db.webhooks.slice(0, 30),
+    conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
+    games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),
+    products: db.products.map((p) => ({
+      key: p.key,
+      gameSlug: p.gameSlug,
+      name: p.name,
+      image: p.images?.card ?? null,
+      categoryLabel: p.categoryLabel,
+      commercialCategory: p.commercialCategory,
+      itemType: p.itemType,
+      robloxKind: p.robloxKind,
+      roblox: p.roblox,
+      published: p.published,
+      availability: p.availability,
+      featured: p.featured,
+      priceOverride: p.priceOverride,
+      priceCOP: itemPriceMinor({ priceInRobux: p.roblox?.priceInRobux ?? null, overrideMinor: p.priceOverride.COP ?? null }, "COP", db.settings.itemRates),
+      delivery: p.delivery,
+      giftInName: p.reference.giftInName,
+      source: p.reference.source,
+      assetUse: p.reference.assetUse,
+    })),
     stats: {
       orders: db.orders.length,
-      completed: db.orders.filter((o) => o.status === "COMPLETED").length,
-      awaiting: db.orders.filter((o) => o.status === "AWAITING_PAYMENT" || o.status === "PAYMENT_REVIEW").length,
+      awaiting: db.orders.filter((o) => o.payment === "pending").length,
+      queue: queue.length,
+      requiresAction: queue.filter((q) => q.status === "requires_action").length,
       pendingReviews: db.reviews.filter((r) => r.status === "pending").length,
+      productsVerified: db.products.filter((p) => p.delivery.giftingStatus === "verified").length,
+      productsTotal: db.products.length,
+      waitingHuman: db.conversations.filter((c) => c.status === "waiting_human").length,
     },
   };
 }
+
+// ---------- Catálogo ----------
+
+export const productUpdateSchema = z.object({
+  key: z.string().min(3).max(200),
+  published: z.boolean().optional(),
+  availability: z.enum(["available", "unavailable"]).optional(),
+  featured: z.boolean().optional(),
+  itemType: z.enum(["gamepass", "consumable", "game_currency", "permanent_fruit", "bundle", "tradeable_item", "other", "unclassified"]).optional(),
+  description: z.string().trim().max(1200).nullable().optional(),
+  priceOverrideCOP: z.number().int().positive().max(100_000_000).nullable().optional(),
+  robloxConfirmed: z.boolean().optional(),
+  related: z.array(z.string().max(200)).max(12).optional(),
+  delivery: z
+    .object({
+      kind: z.enum(["unset", "gift_in_game", "trade", "manual_in_game"]),
+      requiresOnline: z.boolean(),
+      recipientRequirements: z.string().trim().max(400).nullable(),
+      giftingStatus: z.enum(["pending", "verified", "unavailable", "retired"]),
+      source: z.string().trim().max(400).nullable(),
+      evidenceNote: z.string().trim().max(500).optional(),
+    })
+    .optional(),
+});
+
+export async function updateProduct(input: z.infer<typeof productUpdateSchema>, actor: string) {
+  return mutateDb((db) => {
+    const p = db.products.find((x) => x.key === input.key);
+    if (!p) throw new DomainError("not_found", "Producto no encontrado", 404);
+    const changes: string[] = [];
+    const set = <K extends keyof Product>(k: K, v: Product[K] | undefined) => {
+      if (v === undefined || JSON.stringify(p[k]) === JSON.stringify(v)) return;
+      changes.push(`${String(k)}: ${JSON.stringify(p[k])} -> ${JSON.stringify(v)}`);
+      p[k] = v;
+    };
+    set("published", input.published);
+    set("availability", input.availability);
+    set("featured", input.featured);
+    set("itemType", input.itemType);
+    set("description", input.description);
+    set("related", input.related);
+    if (input.priceOverrideCOP !== undefined) {
+      const next = { ...p.priceOverride };
+      if (input.priceOverrideCOP === null) delete next.COP;
+      else next.COP = input.priceOverrideCOP;
+      set("priceOverride", next);
+    }
+    if (input.robloxConfirmed && p.roblox && p.roblox.status === "candidate") {
+      p.roblox.status = "confirmed";
+      changes.push("roblox: candidate -> confirmed");
+    }
+    if (input.delivery) {
+      const d = input.delivery;
+      // Un producto solo queda "verificado" con un método de entrega concreto y evidencia escrita.
+      if (d.giftingStatus === "verified" && (d.kind === "unset" || !(d.evidenceNote || p.delivery.evidence.length))) {
+        throw new DomainError("evidence", "Para marcar verificado, elige el método de entrega y describe la evidencia.", 422);
+      }
+      const prev = JSON.stringify(p.delivery);
+      p.delivery.kind = d.kind;
+      p.delivery.requiresOnline = d.requiresOnline;
+      p.delivery.recipientRequirements = d.recipientRequirements;
+      p.delivery.giftingStatus = d.giftingStatus as GiftingStatus;
+      p.delivery.source = d.source;
+      p.delivery.checkedAt = new Date().toISOString();
+      if (d.evidenceNote) p.delivery.evidence.push({ at: new Date().toISOString(), by: actor, note: d.evidenceNote });
+      if (prev !== JSON.stringify(p.delivery)) changes.push(`delivery -> ${d.giftingStatus}/${d.kind}`);
+    }
+    if (changes.length) audit(db, actor, "product.update", `${p.key}: ${changes.join("; ")}`);
+    return { changes };
+  });
+}
+
+export const gameUpdateSchema = z.object({ slug: z.string().min(2).max(80), status: z.enum(["draft", "published"]).optional(), robloxConfirmed: z.boolean().optional() });
+
+export async function updateGame(input: z.infer<typeof gameUpdateSchema>, actor: string) {
+  return mutateDb((db) => {
+    const g = db.games.find((x) => x.slug === input.slug);
+    if (!g) throw new DomainError("not_found", "Juego no encontrado", 404);
+    if (input.status && input.status !== g.status) {
+      if (input.status === "published" && !db.products.some((p) => p.gameSlug === g.slug && p.published)) {
+        throw new DomainError("empty", "Un juego sin productos comprobados queda en borrador.", 409);
+      }
+      audit(db, actor, "game.status", `${g.slug}: ${g.status} -> ${input.status}`);
+      g.status = input.status;
+    }
+    if (input.robloxConfirmed && g.roblox?.status === "candidate") {
+      g.roblox.status = "confirmed";
+      audit(db, actor, "game.roblox_confirm", `${g.slug} -> ${g.roblox.universeId}`);
+    }
+  });
+}
+
+export const ratesSchema = z.object({ currency: z.string().refine(isCurrencyCode), minorPerRobux: z.number().int().positive().max(100_000), roundToMinor: z.number().int().positive().max(100_000) });
+
+export async function updateItemRate(input: z.infer<typeof ratesSchema>, actor: string) {
+  return mutateDb((db) => {
+    const cur = input.currency as CurrencyCode;
+    audit(db, actor, "rates.update", `${cur}: ${JSON.stringify(db.settings.itemRates[cur] ?? null)} -> ${input.minorPerRobux}/${input.roundToMinor}`);
+    db.settings.itemRates[cur] = { minorPerRobux: input.minorPerRobux, roundToMinor: input.roundToMinor };
+  });
+}
+
+export const rewardsSchema = z.object({ cashbackBps: z.number().int().min(0).max(2_000), xpUnitMinor: z.number().int().positive(), xpPerUnit: z.number().int().min(0).max(1_000) });
+
+export async function updateRewards(input: z.infer<typeof rewardsSchema>, actor: string) {
+  return mutateDb((db) => {
+    audit(db, actor, "rewards.update", `${JSON.stringify(db.settings.rewards)} -> ${JSON.stringify(input)}`);
+    db.settings.rewards.cashbackBps = input.cashbackBps;
+    db.settings.rewards.xpPerMajorUnits = { unitMinor: input.xpUnitMinor, xp: input.xpPerUnit };
+  });
+}
+
+// ---------- Ajustes existentes ----------
 
 export const priceSchema = z.object({
   amount: z.number().int().positive().max(1_000_000),

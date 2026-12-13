@@ -9,12 +9,16 @@
     "start": "next start -p 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/"
+    "test": "node --test tests/*.test.ts",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "import:catalog": "node scripts/import-catalog.mjs",
+    "roblox:prices": "NODE_USE_ENV_PROXY=1 node scripts/fetch-roblox-prices.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "lucide-react": "^1.88.0",

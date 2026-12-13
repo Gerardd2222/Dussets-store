@@ -1,5 +1,5 @@
 import "server-only";
-import { promises as fs } from "node:fs";
+import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   COUNTRIES,
@@ -9,47 +9,292 @@ import {
   type Country,
   type CountryCode,
   type DeliveryMethod,
-  type DeliveryMethodId,
   type PaymentMethod,
   type PaymentMethodId,
   type RegionalPrice,
 } from "./domain/catalogSeed.ts";
 import type { CurrencyCode } from "./domain/money.ts";
-import type { OrderStatus } from "./domain/orderState.ts";
+import type { AttemptStatus, FulfillmentStatus, PaymentStatus } from "./domain/lifecycle.ts";
+import type { LedgerEntry, RewardRules } from "./domain/ledger.ts";
+import type { ItemRates } from "./domain/itemPricing.ts";
+import type { RobuxPricing, RobuxMethod } from "./domain/robux.ts";
 
 // Almacén de la demo: un archivo JSON con escritura atómica y una cola para no pisar escrituras.
-// La interfaz (readDb / mutateDb) es la frontera que se cambia por PostgreSQL + Prisma en producción.
+// La interfaz (readDb / mutateDb) es la frontera que se cambia por PostgreSQL + Prisma en producción
+// (ver prisma/schema.prisma). Cada mutateDb es una "transacción": o se guarda todo, o nada.
 
-export interface StatusEvent {
-  status: OrderStatus;
+// ---------- Catálogo de juegos ----------
+
+export type GameStatus = "draft" | "published";
+
+export interface Game {
+  slug: string;
+  name: string;
+  order: number;
+  /** Prioridad editorial propuesta para el lanzamiento; no es un ranking de ventas ni de jugadores. */
+  priority: string;
+  status: GameStatus;
+  icon: string | null;
+  banner: string | null;
+  source: string;
+  reviewedAt: string;
+  roblox: { universeId: number; robloxName: string; status: "candidate" | "confirmed"; method: string } | null;
+}
+
+export type GiftingStatus = "pending" | "verified" | "unavailable" | "retired";
+export type DeliveryKind = "unset" | "gift_in_game" | "trade" | "manual_in_game";
+export type ItemType =
+  | "gamepass"
+  | "consumable"
+  | "game_currency"
+  | "permanent_fruit"
+  | "bundle"
+  | "tradeable_item"
+  | "other"
+  | "unclassified";
+
+export interface Product {
+  key: string;
+  gameSlug: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  /** Categoría comercial (etiqueta de la tienda de referencia) y la categoría de Dussets que la agrupa. */
+  commercialCategory: string;
+  category: string;
+  categoryLabel: string;
+  /** Tipo técnico de Roblox (según la API oficial, si hubo coincidencia) y tipo de producto para la venta. */
+  robloxKind: "gamepass" | "developer-product" | "unknown";
+  itemType: ItemType;
+  images: { card: string; detail: string; original: string; sha256: string } | null;
+  roblox: {
+    universeId?: number;
+    kind?: "gamepass" | "developer-product";
+    id?: number;
+    priceInRobux?: number | null;
+    isForSale?: boolean;
+    matchedBy?: string;
+    fetchedAt?: string;
+    status: "candidate" | "confirmed" | "ambiguous";
+  } | null;
+  repeatable: boolean;
+  maxQuantity: number;
+  reference: {
+    source: string;
+    imageSource: string | null;
+    featured: boolean;
+    giftInName: boolean;
+    assetUse: string;
+    provisionalClass: string;
+  };
+  reviewedAt: string;
+  // ----- Campos que administra Dussets (la importación no los toca) -----
+  published: boolean;
+  availability: "available" | "unavailable";
+  featured: boolean;
+  priceOverride: Partial<Record<CurrencyCode, number>>;
+  delivery: {
+    kind: DeliveryKind;
+    requiresOnline: boolean;
+    recipientRequirements: string | null;
+    giftingStatus: GiftingStatus;
+    evidence: Array<{ at: string; by: string; note: string }>;
+    source: string | null;
+    checkedAt: string | null;
+  };
+  related: string[];
+}
+
+// ---------- Cuentas ----------
+
+export interface User {
+  id: string;
+  email: string;
+  createdAt: string;
+  role: "customer" | "support" | "admin";
+  prefs: { currency: CurrencyCode; language: "es" };
+  notificationsSeenAt: string | null;
+}
+
+export interface LoginCode {
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+}
+
+// ---------- Robux: verificación del pase ----------
+
+export interface RobloxRecipient {
+  userId: number;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface PassVerification {
+  id: string;
+  userId: string;
+  recipientUserId: number;
+  passId: number;
+  passName: string;
+  universeId: number | null;
+  experienceName: string | null;
+  iconUrl: string | null;
+  net: number;
+  requiredGross: number;
+  observedGross: number | null;
+  policyId: string;
+  status: "valid" | "invalid";
+  problems: string[];
+  verifiedAt: string;
+  expiresAt: string;
+  /** Una verificación consumida por un pedido ya no se reutiliza en otro. */
+  consumedByOrderId: string | null;
+}
+
+// ---------- Cotizaciones y pedidos ----------
+
+export interface QuoteLine {
+  id: string;
+  kind: "item" | "robux";
+  productKey?: string;
+  gameSlug?: string;
+  name: string;
+  image: string | null;
+  quantity: number;
+  unitPriceMinor: number;
+  totalMinor: number;
+  recipient: RobloxRecipient;
+  robux?: {
+    net: number;
+    method: RobuxMethod;
+    gross: number | null;
+    policyId: string | null;
+    passId: number | null;
+    verificationId: string | null;
+  };
+}
+
+export interface FeeOption {
+  method: PaymentMethodId;
+  name: string;
+  available: boolean;
+  reason?: string;
+  feeMinor: number;
+  totalMinor: number;
+}
+
+export interface Quote {
+  id: string;
+  userId: string;
+  createdAt: string;
+  expiresAt: string;
+  currency: CurrencyCode;
+  country: CountryCode;
+  lines: QuoteLine[];
+  subtotalMinor: number;
+  discountMinor: number;
+  balanceAvailableMinor: number;
+  methods: FeeOption[];
+}
+
+export interface OrderEvent {
   at: string;
+  area: "order" | "payment" | "fulfillment" | "refund" | "reward";
+  status: string;
+  actor: "system" | "customer" | "admin" | "provider";
   note?: string;
-  actor: "system" | "customer" | "admin";
+  lineId?: string;
+}
+
+export interface OrderLine extends QuoteLine {
+  fulfillment: FulfillmentStatus;
 }
 
 export interface Order {
   id: string;
   code: string;
+  userId: string;
   createdAt: string;
   updatedAt: string;
-  status: OrderStatus;
   demo: boolean;
   country: CountryCode;
   currency: CurrencyCode;
-  method: DeliveryMethodId;
-  amount: number;
-  /** Copia del precio y de las condiciones en el momento del pedido. */
-  priceMinor: number;
-  feesMinor: number;
-  totalMinor: number;
-  timingSnapshot: string;
-  paymentMethod: PaymentMethodId;
-  robloxUsername: string;
-  email?: string;
+  quoteId: string;
+  /** Copia inmutable de lo que el cliente aceptó. */
+  accepted: {
+    at: string;
+    lines: QuoteLine[];
+    subtotalMinor: number;
+    discountMinor: number;
+    feeMinor: number;
+    balanceAppliedMinor: number;
+    totalMinor: number;
+    paymentMethod: PaymentMethodId;
+    paymentMethodName: string;
+  };
+  lines: OrderLine[];
+  payment: PaymentStatus;
+  paymentExpiresAt: string;
   idempotencyKey: string;
-  history: StatusEvent[];
+  history: OrderEvent[];
   reviewed: boolean;
 }
+
+export interface PaymentAttempt {
+  id: string;
+  orderId: string;
+  provider: string;
+  providerRef: string;
+  method: PaymentMethodId;
+  amountMinor: number;
+  currency: CurrencyCode;
+  status: AttemptStatus;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+  idempotencyKey: string;
+  refunds: Array<{ id: string; amountMinor: number; status: "pending" | "succeeded" | "failed"; at: string; reason: string }>;
+}
+
+export interface WebhookEvent {
+  id: string;
+  provider: string;
+  receivedAt: string;
+  type: string;
+  providerRef: string;
+  outcome: "applied" | "ignored_stale" | "rejected";
+  detail: string;
+}
+
+export interface Fulfillment {
+  id: string;
+  /** Una sola entrega por línea de pedido: evita entregar dos veces por un reintento. */
+  uniqueKey: string;
+  orderId: string;
+  lineId: string;
+  status: FulfillmentStatus;
+  instructions: string;
+  attempts: number;
+  evidence: Array<{ at: string; by: string; note: string }>;
+  updatedAt: string;
+}
+
+// ---------- Soporte ----------
+
+export interface Conversation {
+  id: string;
+  userId: string;
+  createdAt: string;
+  updatedAt: string;
+  mode: "assistant" | "human";
+  status: "open" | "waiting_human" | "closed";
+  orderCode: string | null;
+  messages: Array<{ id: string; role: "user" | "assistant" | "agent" | "system"; text: string; at: string; links?: Array<{ href: string; label: string }>; source?: "ai" | "rules" | "human" }>;
+}
+
+// ---------- Existentes ----------
 
 export interface Review {
   id: string;
@@ -62,6 +307,7 @@ export interface Review {
   demo: boolean;
   orderCode?: string;
   country?: CountryCode;
+  gameSlug?: string;
 }
 
 export interface AuditLog {
@@ -82,47 +328,57 @@ export interface Settings {
   supportHours: string;
   supportTimezone: string;
   deliveredRobuxClaim: string | null;
+  /** Tarifa de Dussets por Robux para ítems de juego, por moneda. */
+  itemRates: ItemRates;
+  /** Precio de Robux sueltos por moneda (calculadora). */
+  robuxPricing: Partial<Record<CurrencyCode, RobuxPricing>>;
+  /** Cargo de cada método de pago en puntos básicos + fijo. Cero hasta que Dussets lo defina. */
+  paymentFees: Partial<Record<PaymentMethodId, { bps: number; fixedMinor: number }>>;
+  rewards: RewardRules;
+  quoteTtlMinutes: number;
+  paymentTtlMinutes: number;
+  verificationTtlMinutes: number;
 }
 
 export interface Db {
-  version: 1;
+  version: 2;
   countries: Country[];
   deliveryMethods: DeliveryMethod[];
   paymentMethods: PaymentMethod[];
   prices: RegionalPrice[];
+  games: Game[];
+  products: Product[];
+  users: User[];
+  loginCodes: LoginCode[];
+  verifications: PassVerification[];
+  quotes: Quote[];
   orders: Order[];
+  attempts: PaymentAttempt[];
+  webhooks: WebhookEvent[];
+  fulfillments: Fulfillment[];
+  ledger: LedgerEntry[];
+  conversations: Conversation[];
   reviews: Review[];
   faqs: FaqItem[];
   audit: AuditLog[];
   settings: Settings;
 }
 
-const DEMO_REVIEWS: Array<Pick<Review, "name" | "rating" | "comment" | "country">> = [
-  { name: "Ma***R", rating: 5, comment: "Elegí Grupo, pagué por Nequi y en el panel vi cada cambio de estado.", country: "CO" },
-  { name: "Va***M", rating: 5, comment: "Me explicaron lo del pendiente de 5 días del Gamepass antes de pagar.", country: "CO" },
-  { name: "Sa***X", rating: 4, comment: "Tardó lo que decía la página. Me hubiera gustado un aviso por correo.", country: "CO" },
-  { name: "La***z", rating: 5, comment: "Por fin una página que muestra el precio en pesos antes de pedir nada.", country: "CO" },
-  { name: "Ju***7", rating: 5, comment: "Repetí el mismo paquete desde mi historial en dos clics.", country: "CO" },
-  { name: "An***a", rating: 5, comment: "Pregunté por el chat a las 9 de la noche y me respondieron.", country: "CO" },
-  { name: "Da***o", rating: 4, comment: "El Gamepass es más caro, pero entendí por qué con la tabla.", country: "CO" },
-  { name: "Ke***n", rating: 5, comment: "Nunca me pidieron la contraseña. Solo el usuario de Roblox.", country: "CO" },
-];
-
 const DEFAULT_FAQS: FaqItem[] = [
   {
     id: "metodos",
     q: "¿Cómo funcionan los métodos de entrega?",
-    a: "Por Grupo, te unes a nuestro grupo de Roblox y, cuando cumples el tiempo que Roblox exige, recibes los Robux desde el grupo. Por Gamepass, creas un Gamepass con el precio que te indicamos y nosotros lo compramos; Roblox cobra su comisión y deja los Robux como pendientes.",
+    a: "Por Grupo, te unes a nuestro grupo de Roblox y, cuando cumples el tiempo que Roblox exige, recibes los Robux desde el grupo. Por Gamepass, creas un pase con el precio exacto que te indicamos; lo verificamos antes de que pagues y, después del pago, lo compramos. Roblox se queda con su 30 % y deja los Robux como pendientes.",
   },
   {
     id: "plazo",
     q: "¿Cuánto tarda un pedido?",
-    a: "Por Grupo, la entrega estimada es de 14 a 15 días. Por Gamepass, Roblox muestra los Robux como pendientes durante 5 días antes de que puedas usarlos. Cada paso queda registrado en tu panel de pedidos.",
+    a: "Por Grupo, la entrega estimada es de 14 a 15 días. Por Gamepass, Roblox muestra los Robux como pendientes durante unos días antes de que puedas usarlos. Los ítems de juegos se entregan dentro del juego y cada pedido muestra su estado real.",
   },
   {
     id: "pagos",
     q: "¿Qué métodos de pago aceptan?",
-    a: "En Colombia: Nequi, Bancolombia, Binance (USDT) y PayPal (USD). En los demás países aparecen solo los métodos disponibles para ese país. En esta versión de demostración ningún pago es real.",
+    a: "Los métodos y su cargo aparecen en el resumen antes de pagar, según tu país y moneda. En esta versión de demostración ningún pago es real.",
   },
   {
     id: "contrasena",
@@ -130,36 +386,154 @@ const DEFAULT_FAQS: FaqItem[] = [
     a: "No. Nunca pedimos tu contraseña, tu código de verificación ni las cookies de tu sesión. Solo tu nombre de usuario de Roblox. Si alguien te pide la contraseña en nuestro nombre, no se la des.",
   },
   {
-    id: "pais",
-    q: "¿Puedo comprar desde otro país?",
-    a: "Puedes elegir México, Perú, Argentina, Brasil o Global en el selector. Los precios de cada país aparecen cuando Dussets los publica; mientras tanto el país muestra que aún no tiene precios.",
-  },
-  {
     id: "estado",
     q: "¿Cómo consulto el estado de mi pedido?",
-    a: "Al crear el pedido recibes un código como DS-4K9P2Q. Escríbelo en Mis pedidos para ver en qué paso va. Los pedidos hechos desde este navegador aparecen solos en tu historial.",
+    a: "Entra a tu cuenta y abre Pedidos. Cada pedido muestra por separado el pago y la entrega, con fecha y siguiente paso.",
   },
   {
     id: "problema",
     q: "¿Qué ocurre si tengo un problema con mi pedido?",
-    a: "Escríbenos con tu código de pedido. Atendemos todos los días de 3:30 p. m. a 10:30 p. m., hora de Colombia. Revisamos el caso y el pedido queda marcado con su estado real, incluido el reembolso si corresponde.",
+    a: "Escríbenos desde el asistente con tu código de pedido. Revisamos el caso con el historial real. Abrir una conversación no significa que el reembolso ya esté aprobado.",
   },
   {
     id: "riesgos",
     q: "¿Qué riesgos debo conocer?",
-    a: "Roblox tiene sus propias reglas sobre los Robux y puede cambiarlas. Lee los Términos de uso de Roblox antes de comprar. Dussets Store es una tienda independiente y no está afiliada ni respaldada por Roblox Corporation.",
+    a: "Roblox tiene sus propias reglas sobre los Robux y los ítems y puede cambiarlas. Lee los Términos de uso de Roblox antes de comprar. Dussets Store es una tienda independiente y no está afiliada ni respaldada por Roblox Corporation.",
   },
 ];
 
+const DEMO_REVIEWS: Array<Pick<Review, "name" | "rating" | "comment" | "country">> = [
+  { name: "Ma***R", rating: 5, comment: "Elegí Grupo, pagué por Nequi y en el panel vi cada cambio de estado.", country: "CO" },
+  { name: "Va***M", rating: 5, comment: "Me explicaron lo del pendiente del Gamepass antes de pagar.", country: "CO" },
+  { name: "Sa***X", rating: 4, comment: "Tardó lo que decía la página. Me hubiera gustado un aviso por correo.", country: "CO" },
+  { name: "La***z", rating: 5, comment: "Por fin una página que muestra el precio en pesos antes de pedir nada.", country: "CO" },
+  { name: "Ke***n", rating: 5, comment: "Nunca me pidieron la contraseña. Solo el usuario de Roblox.", country: "CO" },
+];
+
+export const DEFAULT_SETTINGS: Settings = {
+  supportHours: "Todos los días de 3:30 p. m. a 10:30 p. m.",
+  supportTimezone: "America/Bogota",
+  deliveredRobuxClaim: null,
+  // 25 COP por Robux: la misma tarifa del paquete de 200 Robux por Grupo ($5.000).
+  itemRates: { COP: { minorPerRobux: 25, roundToMinor: 50 } },
+  robuxPricing: {
+    // Precios por Robux iguales a la tabla publicada por Dussets (Grupo $25, Gamepass $27 por Robux).
+    COP: { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [] },
+  },
+  paymentFees: { nequi: { bps: 0, fixedMinor: 0 }, bancolombia: { bps: 0, fixedMinor: 0 }, binance: { bps: 0, fixedMinor: 0 }, paypal: { bps: 0, fixedMinor: 0 } },
+  rewards: {
+    cashbackBps: 100,
+    xpPerMajorUnits: { unitMinor: 1_000, xp: 1 },
+    levels: [
+      { name: "Bronce", minXp: 0, cashbackBonusBps: 0 },
+      { name: "Plata", minXp: 500, cashbackBonusBps: 25 },
+      { name: "Oro", minXp: 2_000, cashbackBonusBps: 50 },
+    ],
+    demo: true,
+  },
+  quoteTtlMinutes: 15,
+  paymentTtlMinutes: 30,
+  verificationTtlMinutes: 20,
+};
+
+// ---------- Semilla del catálogo (data/catalog, generada por scripts/import-catalog.mjs) ----------
+
+type SeedProduct = Omit<Product, "description" | "itemType" | "published" | "availability" | "featured" | "priceOverride" | "delivery" | "related">;
+
+function loadCatalogSeed(): { games: Game[]; products: SeedProduct[] } {
+  const dir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data/catalog");
+  try {
+    return {
+      games: JSON.parse(readFileSync(path.join(dir, "games.json"), "utf8")) as Game[],
+      products: JSON.parse(readFileSync(path.join(dir, "products.json"), "utf8")) as SeedProduct[],
+    };
+  } catch {
+    return { games: [], products: [] };
+  }
+}
+
+/** Tipo de producto inicial. Conservador: solo se clasifica cuando la evidencia lo permite. */
+function initialItemType(p: SeedProduct): ItemType {
+  if (p.robloxKind === "gamepass") return "gamepass";
+  if (p.commercialCategory === "Permanent Fruits") return "permanent_fruit";
+  if (/boost|potion|spin|key|crate|box/i.test(p.name) && p.robloxKind === "developer-product") return "consumable";
+  if (/money|coins|gems|cash|tokens|fragments/i.test(p.name) && p.robloxKind === "developer-product") return "game_currency";
+  if (/bundle/i.test(p.name)) return "bundle";
+  return "unclassified";
+}
+
+/**
+ * Inserta o actualiza el catálogo importado sin tocar lo que administra Dussets.
+ * Clave estable: Product.key / Game.slug. Repetirlo no crea duplicados.
+ */
+export function syncCatalog(db: Db): { added: number; updated: number } {
+  const seed = loadCatalogSeed();
+  let added = 0;
+  let updated = 0;
+  for (const g of seed.games) {
+    const cur = db.games.find((x) => x.slug === g.slug);
+    if (!cur) {
+      db.games.push(g);
+      added++;
+    } else {
+      // La publicación y la confirmación del universo son de Dussets.
+      Object.assign(cur, { ...g, status: cur.status, roblox: cur.roblox?.status === "confirmed" ? cur.roblox : g.roblox });
+      updated++;
+    }
+  }
+  for (const s of seed.products) {
+    const cur = db.products.find((x) => x.key === s.key);
+    if (!cur) {
+      db.products.push({
+        ...s,
+        description: null,
+        itemType: initialItemType(s),
+        published: true,
+        availability: "available",
+        featured: false,
+        priceOverride: {},
+        delivery: {
+          kind: "unset",
+          requiresOnline: true,
+          recipientRequirements: null,
+          giftingStatus: "pending",
+          evidence: [],
+          source: null,
+          checkedAt: null,
+        },
+        related: [],
+      });
+      added++;
+    } else {
+      const keepRoblox = cur.roblox?.status === "confirmed" ? cur.roblox : s.roblox;
+      Object.assign(cur, { ...s, roblox: keepRoblox, robloxKind: keepRoblox?.kind ?? s.robloxKind });
+      updated++;
+    }
+  }
+  db.games.sort((a, b) => a.order - b.order);
+  return { added, updated };
+}
+
 function seed(): Db {
   const now = Date.now();
-  return {
-    version: 1,
+  const db: Db = {
+    version: 2,
     countries: COUNTRIES,
     deliveryMethods: DELIVERY_METHODS,
     paymentMethods: PAYMENT_METHODS,
     prices: seedPrices(),
+    games: [],
+    products: [],
+    users: [],
+    loginCodes: [],
+    verifications: [],
+    quotes: [],
     orders: [],
+    attempts: [],
+    webhooks: [],
+    fulfillments: [],
+    ledger: [],
+    conversations: [],
     reviews: DEMO_REVIEWS.map((r, i) => ({
       ...r,
       id: `demo-${i + 1}`,
@@ -170,25 +544,45 @@ function seed(): Db {
     })),
     faqs: DEFAULT_FAQS,
     audit: [],
-    settings: {
-      supportHours: "Todos los días de 3:30 p. m. a 10:30 p. m.",
-      supportTimezone: "America/Bogota",
-      // Cifra tomada de la referencia visual de Dussets. Cámbiala a null en /admin si no está confirmada.
-      deliveredRobuxClaim: "300.000",
-    },
+    settings: DEFAULT_SETTINGS,
   };
+  syncCatalog(db);
+  editorialDefaults(db);
+  return db;
+}
+
+/** Selección editorial inicial de Blox Fruits (cambiable en /admin). No son "más vendidos". */
+function editorialDefaults(db: Db): void {
+  const picks = ["blox-fruits/1-fruit-storage", "blox-fruits/2x-mastery", "blox-fruits/2x-money", "blox-fruits/fast-boats", "blox-fruits/dark-blade", "blox-fruits/exp-boost-1-hour"];
+  for (const p of db.products) if (picks.includes(p.key)) p.featured = true;
+}
+
+/** Migración v1 -> v2: conserva ajustes, precios, reseñas y FAQ; los pedidos v1 de demostración no se migran. */
+function migrate(raw: Record<string, unknown>): Db {
+  if (raw.version === 2) return raw as unknown as Db;
+  const fresh = seed();
+  const old = raw as { prices?: RegionalPrice[]; reviews?: Review[]; faqs?: FaqItem[]; settings?: Partial<Settings>; audit?: AuditLog[] };
+  if (old.prices?.length) fresh.prices = old.prices;
+  if (old.reviews?.length) fresh.reviews = old.reviews;
+  if (old.settings) fresh.settings = { ...DEFAULT_SETTINGS, ...old.settings, deliveredRobuxClaim: old.settings.deliveredRobuxClaim ?? null };
+  fresh.audit = [{ id: crypto.randomUUID(), at: new Date().toISOString(), actor: "system", action: "db.migrate", detail: "v1 -> v2 (pedidos de demostración v1 no migrados)" }, ...(old.audit ?? [])];
+  return fresh;
 }
 
 const DATA_FILE = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DATA_FILE ?? ".data/db.json");
 
-// Sin caché en memoria: Next puede cargar este módulo varias veces (página, API), y el archivo
-// es la única fuente de verdad. Para la demo, leer un JSON pequeño en cada petición es suficiente.
 let seeding: Promise<Db> | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
 async function load(): Promise<Db> {
   try {
-    return JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Db;
+    const raw = JSON.parse(await fs.readFile(DATA_FILE, "utf8")) as Record<string, unknown>;
+    if (raw.version !== 2) {
+      const db = migrate(raw);
+      await persist(db);
+      return db;
+    }
+    return raw as unknown as Db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     seeding ??= (async () => {
@@ -205,17 +599,16 @@ async function load(): Promise<Db> {
 async function persist(db: Db): Promise<void> {
   await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
   const tmp = `${DATA_FILE}.${process.pid}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
+  await fs.writeFile(tmp, JSON.stringify(db), "utf8");
   await fs.rename(tmp, DATA_FILE);
 }
 
-/** Lectura: devuelve una copia para que nadie mute el estado fuera de mutateDb. */
 export async function readDb(): Promise<Db> {
   await queue;
   return load();
 }
 
-/** Escritura serializada: la función recibe un borrador y lo que devuelve se entrega al llamador. */
+/** Escritura serializada: la función recibe un borrador; si lanza un error no se guarda nada. */
 export function mutateDb<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   const run = queue.then(async () => {
     const draft = await load();
@@ -241,5 +634,5 @@ export function newOrderCode(): string {
 
 export function audit(db: Db, actor: string, action: string, detail: string): void {
   db.audit.unshift({ id: newId(), at: new Date().toISOString(), actor, action, detail });
-  if (db.audit.length > 500) db.audit.length = 500;
+  if (db.audit.length > 2000) db.audit.length = 2000;
 }

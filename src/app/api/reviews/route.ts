@@ -1,20 +1,17 @@
-import { NextResponse } from "next/server";
+import { api } from "@/server/security";
+import { requireUser } from "@/server/auth";
 import { getApprovedReviews, reviewSchema, submitReview } from "@/server/services";
-import { errorResponse, forbidden, rateLimit, sameOrigin, tooMany } from "@/server/security";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json({ items: await getApprovedReviews() });
+  return api({}, async () => ({ items: await getApprovedReviews() }));
 }
 
 export async function POST(req: Request) {
-  if (!(await sameOrigin())) return forbidden();
-  if (!(await rateLimit("review", 5, 60_000))) return tooMany();
-  try {
-    await submitReview(reviewSchema.parse(await req.json()));
-    return NextResponse.json({ ok: true }, { status: 201 });
-  } catch (err) {
-    return errorResponse(err);
-  }
+  return api({ write: true, limit: ["review", 5, 60_000] }, async () => {
+    const u = await requireUser();
+    await submitReview(u.id, reviewSchema.parse(await req.json()));
+    return { ok: true };
+  });
 }

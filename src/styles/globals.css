@@ -345,7 +345,7 @@ a.card:hover, .card--interactive:hover { transform: translateY(-2px); border-col
   .segmented button small { display: none; }
 }
 /* Una sección por pantalla en escritorio: cada desplazamiento revela una parte nueva. */
-@media (min-width: 1024px) { main > section:not(.hero) { min-height: 100svh; } }
+@media (min-width: 1024px) { main > section:not(.hero):not(.ticker):not(.showcase) { min-height: 100svh; } }
 .hero h1 { font-size: var(--t-h1); line-height: .98; letter-spacing: -0.045em; }
 /* text masking: cada línea sube desde detrás de su máscara */
 .hero h1 .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }

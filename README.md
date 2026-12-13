@@ -1,12 +1,12 @@
-# Dussets Store — prototipo en modo demostración
+# Dussets Store — tienda en modo demostración
 
-Tienda de Robux por Grupo o Gamepass con precios por país, checkout de demostración, seguimiento de pedidos y panel de administración.
+Tienda de Robux (por Grupo o Gamepass) e ítems de juegos de Roblox: catálogo de 30 juegos y 620 productos, ficha de producto, carrito, verificación del pase en Roblox antes de pagar, pedidos con pago y entrega separados, cuenta con billetera y beneficios, asistente de soporte y panel de administración.
 
-> **Las ventas reales están desactivadas** (`COMMERCE_ENABLED=false`). Ningún pago se cobra y ningún Robux se entrega. Roblox restringe el intercambio de Robux por dinero fuera de sus programas autorizados: no actives el comercio real sin confirmar esa autorización por escrito. Ver `docs/pending.md`.
+> **Las ventas reales están desactivadas** (`COMMERCE_ENABLED=false`). Ningún pago se cobra y nada se entrega. Roblox restringe vender Robux e ítems por dinero fuera de sus programas autorizados, y su público incluye menores: no actives el comercio real sin autorización por escrito y revisión legal. Ver `docs/pending.md`.
 
 ## Requisitos
 
-- Node.js 22 o superior (probado con 26.14)
+- Node.js 22 o superior
 - npm
 
 ## Instalación
@@ -24,9 +24,22 @@ Edita `.env.local` y pon valores largos y aleatorios en `ADMIN_TOKEN` (16+ carac
 npm run dev
 ```
 
-- Tienda: http://localhost:3000
-- Seguimiento: http://localhost:3000/pedidos
-- Panel: http://localhost:3000/admin (pide `ADMIN_TOKEN`)
+| Página | Qué es |
+|---|---|
+| http://localhost:3000 | Portada con «Elige tu juego» (Blox Fruits primero) |
+| /juegos, /juegos/blox-fruits | Juegos, catálogo con filtros, búsqueda y orden en la URL |
+| /juegos/blox-fruits/dragon | Ficha con URL propia (también se abre como modal desde el catálogo) |
+| /robux | Calculadora y compra por Gamepass o Grupo con verificación del pase |
+| /checkout | Cotización del servidor, métodos con cargo y total, pago de prueba |
+| /cuenta | Resumen, pedidos, billetera, beneficios y ajustes |
+| /ayuda | Centro de ayuda; el asistente está en el botón flotante |
+| /admin | Cola de entrega, pedidos, catálogo y verificación, juegos, soporte, precios (pide `ADMIN_TOKEN`) |
+
+**Entrar:** se pide un código al correo. Sin proveedor de correo, la demo muestra el código en pantalla.
+
+**Probar la verificación del pase sin cuenta de Roblox:** arranca con `ROBLOX_GATEWAY=mock` y usa el destinatario `demo_cliente` (su pase vale 9 R$; el botón «Simulación: hacer como si cambiara el precio» representa al cliente editándolo en Roblox). Con `ROBLOX_GATEWAY=live` (por defecto) se consultan las APIs públicas reales de Roblox.
+
+**Pagar:** el adaptador de prueba abre `/pago/prueba/…`, que hace de pasarela: aprobar, rechazar, dejar vencer, o enviar webhooks duplicados, con importe alterado o con firma inválida.
 
 Los datos de la demo se guardan en `.data/db.json`. Bórralo para volver al estado inicial.
 
@@ -37,19 +50,15 @@ Los datos de la demo se guardan en `.data/db.json`. Bórralo para volver al esta
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` / `npm start` | Build y servidor de producción |
 | `npm run typecheck` | TypeScript estricto |
-| `npm test` | Pruebas de dominio (precios, dinero, estados) con `node --test` |
-
-## Flujo de demostración
-
-1. Elige país, método (Grupo o Gamepass) y paquete en la landing.
-2. «Continuar al pago»: usuario de Roblox, correo opcional, método de pago, condiciones.
-3. Se crea el pedido (precio calculado en el servidor) y se abre su seguimiento.
-4. «Simular pago» lo pasa a revisión. Desde `/admin` lo avanzas a Pagado → Preparando → Completado.
-5. Completado, aparece anonimizado en «Actividad de la comunidad» y el cliente puede dejar reseña (queda pendiente de moderación).
+| `npm test` | Pruebas de dominio: cálculo 70/30, presupuesto, reglas del pase, estados, saldo |
+| `npm run test:e2e` | Recorridos completos contra el servidor en marcha (requiere `ROBLOX_GATEWAY=mock`; con `RATE_LIMIT_SCALE=50` se puede repetir seguido) |
+| `npm run import:catalog -- "<carpeta del paquete>"` | Importa juegos, productos e imágenes (idempotente) |
+| `npm run roblox:prices -- <universeId> <salida.json>` | Descarga precios oficiales en Robux de una experiencia |
 
 ## Documentación
 
-- `docs/architecture.md`: arquitectura, seguridad y modelo de datos
-- `docs/design-research.md`: principios de diseño y decisiones visuales
-- `docs/assets-credits.md`: origen y licencia de imágenes e iconos
-- `docs/pending.md`: problemas pendientes e integraciones que requieren aprobación
+- `docs/architecture.md`: arquitectura, seguridad, estados y modelo de datos
+- `docs/pending.md`: lo que falta conectar y las reglas que Dussets debe definir
+- `docs/assets-credits.md` y `public/catalog/PROCEDENCIA.md`: origen de imágenes e iconos
+- `docs/design-research.md`, `docs/motion.md`: decisiones visuales y de movimiento
+- `prisma/schema.prisma`: modelo objetivo en PostgreSQL
