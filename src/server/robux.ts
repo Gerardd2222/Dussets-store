@@ -55,7 +55,9 @@ export async function lookupRecipient(username: string): Promise<RobloxRecipient
     const gw = roblox();
     const u = await gw.findUserByUsername(username);
     if (!u) throw new DomainError("not_found", "No encontramos ese usuario en Roblox. Revisa cómo se escribe.", 404);
-    const avatarUrl = await gw.avatarUrl(u.userId).catch(() => null);
+    // La foto se sirve desde /api/roblox/avatar (nuestro dominio); en simulación es un avatar generado.
+    const hasPhoto = gw.mode === "mock" ? true : !!(await gw.avatarUrl(u.userId).catch(() => null));
+    const avatarUrl = hasPhoto ? `/api/roblox/avatar/${u.userId}` : null;
     return { userId: u.userId, username: u.username, displayName: u.displayName, avatarUrl, mode: gw.mode };
   } catch (e) {
     return wrap(e);

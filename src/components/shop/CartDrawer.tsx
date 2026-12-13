@@ -9,7 +9,7 @@ import { Money } from "@/components/ui/Money";
 import { formatRobux } from "@/server/domain/money";
 
 export function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, setQuantity, removeLine, currency, catalog } = useStore();
+  const { cart, cartOpen, setCartOpen, setQuantity, removeLine, currency, catalog, user } = useStore();
   const close = () => setCartOpen(false);
   // Estimado con los precios vistos al añadir; el total real lo da el servidor al cotizar.
   const comparable = cart.every((l) => l.shownCurrency === currency && (l.kind === "item" ? l.shownUnitMinor != null : l.shownTotalMinor != null));
@@ -94,9 +94,18 @@ export function CartDrawer() {
                 <strong>{comparable ? <Money minor={estimate} currency={currency} /> : "Se calcula al pagar"}</strong>
               </div>
               <p className="muted cart__note">El total final, con el cargo del método de pago, se calcula en el servidor antes de confirmar.</p>
-              <Link href="/checkout" className="btn btn--primary btn--block" onClick={close}>
-                Ir a pagar <ArrowRight size={17} className="arrow" aria-hidden="true" />
-              </Link>
+              {user ? (
+                <Link href="/checkout" className="btn btn--primary btn--block" onClick={close}>
+                  Ir a pagar <ArrowRight size={17} className="arrow" aria-hidden="true" />
+                </Link>
+              ) : (
+                <>
+                  <Link href="/entrar?next=/checkout" className="btn btn--primary btn--block" onClick={close}>
+                    Inicia sesión para pagar <ArrowRight size={17} className="arrow" aria-hidden="true" />
+                  </Link>
+                  <p className="muted cart__note">Tu carrito se guarda. ¿No tienes cuenta? <Link href="/entrar?modo=registro&next=/checkout" className="link" onClick={close}>Créala en un minuto</Link>.</p>
+                </>
+              )}
               <button type="button" className="btn btn--secondary btn--block" onClick={close}>Seguir comprando</button>
             </footer>
           </>

@@ -72,3 +72,18 @@ Volver del proveedor al navegador no confirma nada: la página del pedido lee el
 1. `npm i -D prisma && npm i @prisma/client`, definir `DATABASE_URL`.
 2. `npx prisma migrate dev --name init` con `prisma/schema.prisma` (restricciones únicas para idempotencia, entregas y beneficios).
 3. Reimplementar `readDb`/`mutateDb` con Prisma dentro de transacciones (`SELECT … FOR UPDATE` en pedidos al aplicar webhooks).
+
+## Cuentas y acceso
+
+- `src/server/auth.ts`: correo o usuario + contraseña (scrypt, `domain/password.ts`), registro, código por correo, recuperación con enlace de un solo uso (30 min, se guarda solo su SHA-256), bloqueo de 15 min tras 5 intentos fallidos. La cookie lleva `sessionVersion`: cambiar o restablecer la contraseña cierra las demás sesiones.
+- Rutas: `/api/auth/{register,login,forgot,reset,code,verify,logout}`, `/api/me/{password,username}`. Páginas: `/entrar` (con `?modo=registro`), `/entrar/restablecer?token=…`.
+- Comprar exige sesión: el carrito se guarda sin cuenta, pero pagar lleva a entrar.
+
+## Foto del usuario de Roblox
+
+`/api/roblox/avatar/[userId]` sirve la foto desde nuestro dominio (solo acepta imágenes de `*.rbxcdn.com`, máx. 512 KB, caché 1 h). Así la política de seguridad (`img-src 'self'`) sigue estricta y el navegador no contacta a Roblox. `components/roblox/RobloxUserLookup.tsx` busca mientras se escribe (pausa de 450 ms).
+
+## Transacciones
+
+`transactionsFor()` en `src/server/account.ts` une pagos (intentos), reembolsos y movimientos de saldo; `/cuenta/transacciones` los muestra con filtros, agrupados por mes, con detalle, línea de tiempo y exportación CSV. El id de la pasarela se muestra recortado.
+

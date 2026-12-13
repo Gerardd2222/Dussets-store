@@ -10,7 +10,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   return (
     <div className="page">
       <div className="wrap account">
-        <AccountNav email={u.email} />
+        <AccountNav email={u.email} username={u.username ?? null} />
         <div className="account__main">{children}</div>
       </div>
     </div>

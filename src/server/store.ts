@@ -116,6 +116,21 @@ export interface User {
   role: "customer" | "support" | "admin";
   prefs: { currency: CurrencyCode; language: "es" };
   notificationsSeenAt: string | null;
+  /** Nombre de usuario de la tienda (no es el de Roblox). Único, sin distinguir mayúsculas. */
+  username?: string;
+  /** scrypt$N$r$p$sal$hash. Sin contraseña, la cuenta entra solo con código por correo. */
+  passwordHash?: string;
+  /** Sube al cambiar o restablecer la contraseña: invalida las sesiones abiertas. */
+  sessionVersion?: number;
+  failedLogins?: number;
+  lockedUntil?: string | null;
+}
+
+export interface PasswordReset {
+  tokenHash: string;
+  userId: string;
+  expiresAt: string;
+  usedAt: string | null;
 }
 
 export interface LoginCode {
@@ -356,6 +371,7 @@ export interface Db {
   products: Product[];
   users: User[];
   loginCodes: LoginCode[];
+  passwordResets: PasswordReset[];
   verifications: PassVerification[];
   quotes: Quote[];
   orders: Order[];
@@ -532,6 +548,7 @@ function seed(): Db {
     products: [],
     users: [],
     loginCodes: [],
+    passwordResets: [],
     verifications: [],
     quotes: [],
     orders: [],
@@ -589,6 +606,7 @@ async function load(): Promise<Db> {
       return db;
     }
     const db = raw as unknown as Db;
+    db.passwordResets ??= [];
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
     if (missing.length) {

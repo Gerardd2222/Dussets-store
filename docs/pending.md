@@ -17,7 +17,7 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 | Roblox (lectura) | **Real**: usuarios, avatares, experiencias, pases, precios | Nada para leer. Para producción: límites de uso de Roblox y caché compartida |
 | Roblox (comprar pases / pagar desde grupo) | Manual, por la cola de entregas | Cuenta compradora de Dussets y procedimiento operativo; no hay API autorizada para automatizarlo |
 | Entrega de ítems de juegos | Cola manual con evidencia | Procedimiento verificado por juego y producto (hoy **0 de 620** verificados) |
-| Correo (códigos de acceso, avisos) | Código visible en pantalla en modo demo | Proveedor de email; `EMAIL_PROVIDER` |
+| Correo (códigos, enlaces de recuperación, avisos) | Código y enlace de recuperación visibles en pantalla en modo demo | Proveedor de email; `EMAIL_PROVIDER`. Sin él, en producción nadie podría recuperar su contraseña |
 | IA del asistente | Respuestas por reglas sobre las guías | `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` en el servidor |
 | PostgreSQL | Esquema en `prisma/schema.prisma` | `DATABASE_URL`, instalar Prisma, reimplementar `readDb/mutateDb` con transacciones |
 | Redis | No hace falta con una instancia | Rate limit y caché compartidos al escalar |

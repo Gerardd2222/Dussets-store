@@ -225,3 +225,27 @@ export async function search(q: string, currency: CurrencyCode, limit = 12): Pro
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, limit).map(({ score: _s, ...h }) => h);
 }
+
+/** Productos para la portada: destacados y más vendidos, mezclando juegos (máximo 2 por juego). */
+export async function popularProducts(currency: CurrencyCode, limit = 8): Promise<Array<PublicProduct & { gameName: string }>> {
+  const db = await readDb();
+  const sold = soldCounts(db);
+  const games = db.games.filter((g) => g.status === "published");
+  const name = new Map(games.map((g) => [g.slug, g.name]));
+  const order = new Map(games.map((g, i) => [g.slug, i]));
+  const all = db.products
+    .filter((p) => name.has(p.gameSlug) && visible(p))
+    .map((p) => ({ ...toPublicProduct(p, currency, db, sold), gameName: name.get(p.gameSlug)! }))
+    .filter((p) => p.state === "available" && p.image)
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.sold - a.sold || (order.get(a.gameSlug)! - order.get(b.gameSlug)!) || (b.priceMinor ?? 0) - (a.priceMinor ?? 0));
+  const perGame = new Map<string, number>();
+  const out: Array<PublicProduct & { gameName: string }> = [];
+  for (const p of all) {
+    const n = perGame.get(p.gameSlug) ?? 0;
+    if (n >= 2) continue;
+    perGame.set(p.gameSlug, n + 1);
+    out.push(p);
+    if (out.length >= limit) break;
+  }
+  return out;
+}

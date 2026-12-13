@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, Coins, Loader2, Lock, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Coins, Loader2, Lock, RefreshCw } from "lucide-react";
+import { RobloxAvatar, RobloxUserLookup } from "@/components/roblox/RobloxUserLookup";
 import { apiFetch, useStore, type CartLine } from "@/features/store/StoreProvider";
 import { LoginForm } from "@/components/account/LoginForm";
 import { Money } from "@/components/ui/Money";
@@ -121,35 +122,18 @@ export function CheckoutFlow() {
             <h2>¿Qué cuenta de Roblox recibe los ítems?</h2>
             {itemRecipient ? (
               <div className="rcp rcp--chosen">
-                {itemRecipient.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={itemRecipient.avatarUrl} alt="" width={48} height={48} className="avatar-img" referrerPolicy="no-referrer" />
-                ) : <span className="avatar-img avatar-img--ph" aria-hidden="true">{itemRecipient.username.slice(0, 2).toUpperCase()}</span>}
+                <RobloxAvatar r={itemRecipient} size={48} />
                 <div><strong>{itemRecipient.displayName}</strong><span className="muted">@{itemRecipient.username}</span></div>
                 <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setItemRecipient(null); setQuote(null); }}>Cambiar</button>
               </div>
             ) : (
-              <form
-                className="rcp__search"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setQuoteErr(null);
-                  try {
-                    const d = await apiFetch<{ recipient: Recipient }>("/api/robux/recipient", { username: itemRecipientName.trim() });
-                    setItemRecipient(d.recipient);
-                  } catch (err) {
-                    setQuoteErr({ message: (err as Error).message });
-                  }
-                }}
-              >
-                <label className="field">
-                  <span>Usuario de Roblox</span>
-                  <input value={itemRecipientName} onChange={(e) => setItemRecipientName(e.target.value)} required minLength={3} maxLength={20} placeholder="usuario (sin @)" />
-                </label>
-                <button className="btn btn--secondary"><Search size={16} aria-hidden="true" /> Buscar</button>
-              </form>
+              <RobloxUserLookup
+                label="Usuario de Roblox"
+                initial={itemRecipientName}
+                onConfirm={(r) => { setItemRecipientName(r.username); setItemRecipient(r); setQuoteErr(null); }}
+              />
             )}
-            <p className="muted co__hint">Te mostramos el avatar para que confirmes la cuenta. Nunca pedimos la contraseña.</p>
+            <p className="muted co__hint">Mientras escribes te mostramos la foto de perfil para que confirmes la cuenta. Nunca pedimos la contraseña.</p>
           </section>
         )}
 

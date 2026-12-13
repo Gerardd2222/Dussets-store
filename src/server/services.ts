@@ -65,6 +65,9 @@ export interface ActivityItem {
   status: "COMPLETED";
   at: string;
   demo: boolean;
+  /** Imagen del producto (o null para Robux) y juego al que pertenece. */
+  image?: string | null;
+  game?: string | null;
 }
 
 export function maskUser(name: string): string {
@@ -87,6 +90,8 @@ export async function getActivity(limit = 8): Promise<ActivityItem[]> {
         status: "COMPLETED",
         at: o.updatedAt,
         demo: o.demo,
+        image: l.image ?? null,
+        game: l.gameSlug ? (db.games.find((g) => g.slug === l.gameSlug)?.name ?? null) : null,
       });
     }
   }

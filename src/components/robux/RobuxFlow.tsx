@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, Loader2, RefreshCw, Search, ShieldQuestion, Users, Ticket, Pencil, Info, FlaskConical } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Copy, ExternalLink, Loader2, RefreshCw, ShieldQuestion, Users, Ticket, Pencil, Info, FlaskConical } from "lucide-react";
+import { RobloxAvatar, RobloxUserLookup } from "@/components/roblox/RobloxUserLookup";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { LoginForm } from "@/components/account/LoginForm";
 import { Money } from "@/components/ui/Money";
@@ -112,11 +113,6 @@ function Calculator({ method, setMethod, quote, setQuote, limits }: { method: Me
 // ---------- Paso 2: cuenta destinataria ----------
 
 function RecipientStep({ recipient, setRecipient }: { recipient: Recipient | null; setRecipient: (r: Recipient | null) => void }) {
-  const [name, setName] = useState(recipient?.username ?? "");
-  const [found, setFound] = useState<Recipient | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
   if (recipient) {
     return (
       <div className="rcp rcp--chosen">
@@ -125,65 +121,25 @@ function RecipientStep({ recipient, setRecipient }: { recipient: Recipient | nul
           <strong>{recipient.displayName}</strong>
           <span className="muted">@{recipient.username} · id {recipient.userId}</span>
         </div>
-        <button type="button" className="btn btn--secondary btn--sm" onClick={() => { setRecipient(null); setFound(null); }}>
+        <button type="button" className="btn btn--secondary btn--sm" onClick={() => setRecipient(null)}>
           <Pencil size={14} aria-hidden="true" /> Cambiar
         </button>
       </div>
     );
   }
-
   return (
     <div className="rcp">
-      <form
-        className="rcp__search"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setErr(null);
-          setFound(null);
-          try {
-            const d = await apiFetch<{ recipient: Recipient }>("/api/robux/recipient", { username: name.trim() });
-            setFound(d.recipient);
-          } catch (e2) {
-            setErr((e2 as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <label className="field">
-          <span>Usuario de Roblox que recibe los Robux</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="usuario (sin @)" autoComplete="off" required minLength={3} maxLength={20} />
-        </label>
-        <button className="btn btn--secondary" disabled={busy}>{busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Search size={16} aria-hidden="true" />} Buscar</button>
-      </form>
-      <p className="muted rcp__note">Es la cuenta de Roblox que recibe los Robux, no tu cuenta de Dussets. Nunca pidas ni des la contraseña.</p>
-      {err && <p className="field__error" role="alert">{err}</p>}
-      {found && (
-        <div className="rcp__found">
-          <Avatar r={found} />
-          <div>
-            <strong>{found.displayName}</strong>
-            <span className="muted">@{found.username}</span>
-            {found.mode === "mock" && <span className="tag tag--demo">Simulación</span>}
-          </div>
-          <button type="button" className="btn btn--primary btn--sm" onClick={() => setRecipient(found)}>
-            <Check size={15} aria-hidden="true" /> Es esta cuenta
-          </button>
-        </div>
-      )}
+      <RobloxUserLookup
+        label="Usuario de Roblox que recibe los Robux"
+        note="Es la cuenta de Roblox que recibe los Robux, no tu cuenta de Dussets. Mientras escribes verás su foto de perfil para confirmar. Nunca pidas ni des la contraseña."
+        onConfirm={setRecipient}
+      />
     </div>
   );
 }
 
 function Avatar({ r }: { r: Recipient | { username: string; avatarUrl: string | null } }) {
-  return r.avatarUrl ? (
-    // Imagen servida por Roblox (rbxcdn); no pasa por el optimizador.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={r.avatarUrl} alt="" width={56} height={56} className="avatar-img" referrerPolicy="no-referrer" />
-  ) : (
-    <span className="avatar-img avatar-img--ph" aria-hidden="true">{r.username.slice(0, 2).toUpperCase()}</span>
-  );
+  return <RobloxAvatar r={r} />;
 }
 
 // ---------- Paso 3: entrega por Gamepass ----------

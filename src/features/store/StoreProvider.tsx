@@ -44,6 +44,8 @@ export type CartLine = ItemCartLine | RobuxCartLine;
 
 export interface SessionUser {
   email: string;
+  username?: string | null;
+  hasPassword?: boolean;
   role: string;
 }
 

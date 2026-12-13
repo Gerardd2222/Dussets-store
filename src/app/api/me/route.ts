@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return api({}, async () => {
     const u = await currentUser();
-    return { user: u ? { email: u.email, role: u.role, prefs: u.prefs } : null, summary: u ? await accountSummary(u) : null };
+    return { user: u ? { email: u.email, username: u.username ?? null, hasPassword: !!u.passwordHash, role: u.role, prefs: u.prefs } : null, summary: u ? await accountSummary(u) : null };
   });
 }
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { mutateDb, readDb, type User } from "./store.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus, OVERALL_LABEL, type OverallStatus } from "./domain/lifecycle.ts";
-import { isCurrencyCode } from "./domain/money.ts";
+import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { publicOrder, sweepExpired } from "./checkout.ts";
 
 export async function walletFor(userId: string) {
@@ -95,4 +95,172 @@ export async function updatePrefs(userId: string, input: z.infer<typeof prefsSch
     const u = db.users.find((x) => x.id === userId);
     if (u) u.prefs = { currency: input.currency as User["prefs"]["currency"], language: input.language };
   });
+}
+
+// ---------- Transacciones: pagos, reembolsos y movimientos de saldo en una sola lista ----------
+
+const GATEWAY_NAME: Record<string, string> = { wompi: "Wompi", mercadopago: "Mercado Pago", dlocalgo: "dLocal Go", test: "Pasarela de prueba" };
+const LEDGER_LABEL: Record<string, string> = { cashback: "Cashback", balance_spend: "Saldo usado", refund_credit: "Devolución a tu saldo", adjustment: "Ajuste", reversal: "Reverso" };
+
+export type TxStatus = "pending" | "ok" | "failed" | "expired" | "cancelled";
+export interface Transaction {
+  id: string;
+  type: "payment" | "refund" | "balance";
+  title: string;
+  at: string;
+  updatedAt: string;
+  /** Con signo, desde tu punto de vista: un pago resta, un reembolso o cashback suma. */
+  amountMinor: number;
+  currency: CurrencyCode;
+  status: TxStatus;
+  statusLabel: string;
+  demo: boolean;
+  order: null | {
+    code: string;
+    items: Array<{ name: string; image: string | null; quantity: number; totalMinor: number; recipient: string; detail: string | null }>;
+    subtotalMinor: number;
+    discountMinor: number;
+    feeMinor: number;
+    balanceAppliedMinor: number;
+    totalMinor: number;
+  };
+  method: string | null;
+  gateway: string | null;
+  reference: string;
+  externalRef: string | null;
+  note: string | null;
+  timeline: Array<{ at: string; label: string }>;
+}
+
+const ATTEMPT_TX: Record<string, [TxStatus, string]> = {
+  created: ["pending", "Esperando pago"],
+  pending: ["pending", "Procesando"],
+  succeeded: ["ok", "Aprobado"],
+  failed: ["failed", "Rechazado"],
+  expired: ["expired", "Vencido"],
+  cancelled: ["cancelled", "Cancelado"],
+};
+const REFUND_TX: Record<string, [TxStatus, string]> = { pending: ["pending", "En proceso"], succeeded: ["ok", "Reembolsado"], failed: ["failed", "Falló"] };
+const LEDGER_TX: Record<string, [TxStatus, string]> = { pending: ["pending", "Pendiente"], available: ["ok", "Disponible"], void: ["cancelled", "Anulado"] };
+
+/** Oculta el id de la pasarela salvo los últimos 6 caracteres (basta para hablar con soporte). */
+const mask = (s: string | null | undefined) => (s ? (s.length > 6 ? `…${s.slice(-6)}` : s) : null);
+
+export async function transactionsFor(userId: string) {
+  await sweepExpired();
+  const db = await readDb();
+  const orders = db.orders.filter((o) => o.userId === userId);
+  const byId = new Map(orders.map((o) => [o.id, o]));
+  const out: Transaction[] = [];
+
+  const orderInfo = (o: (typeof orders)[number]): Transaction["order"] => ({
+    code: o.code,
+    items: o.accepted.lines.map((l) => ({
+      name: l.name,
+      image: l.image,
+      quantity: l.quantity,
+      totalMinor: l.totalMinor,
+      recipient: l.recipient.username,
+      detail: l.robux ? `${l.robux.net.toLocaleString("es-CO")} R$ por ${l.robux.method === "group" ? "grupo" : "gamepass"}${l.robux.passId ? ` · pase ${l.robux.passId}` : ""}` : null,
+    })),
+    subtotalMinor: o.accepted.subtotalMinor,
+    discountMinor: o.accepted.discountMinor,
+    feeMinor: o.accepted.feeMinor,
+    balanceAppliedMinor: o.accepted.balanceAppliedMinor,
+    totalMinor: o.accepted.totalMinor,
+  });
+
+  for (const a of db.attempts) {
+    const o = byId.get(a.orderId);
+    if (!o) continue;
+    const [status, statusLabel] = ATTEMPT_TX[a.status] ?? ["pending", a.status];
+    const timeline = [
+      { at: o.createdAt, label: "Pedido creado" },
+      { at: a.createdAt, label: `Pago iniciado con ${o.accepted.paymentMethodName}` },
+      ...o.history.filter((h) => h.area === "payment" && Date.parse(h.at) >= Date.parse(a.createdAt) - 1000).map((h) => ({ at: h.at, label: h.note ?? `Pago: ${h.status}` })),
+      ...o.history.filter((h) => h.area === "fulfillment" && h.status === "delivered").slice(0, 1).map((h) => ({ at: h.at, label: "Entregado" })),
+    ];
+    out.push({
+      id: a.id,
+      type: "payment",
+      title: `Pago de ${o.accepted.lines.length === 1 ? o.accepted.lines[0]!.name : `${o.accepted.lines.length} productos`}`,
+      at: a.createdAt,
+      updatedAt: a.updatedAt,
+      amountMinor: -a.amountMinor,
+      currency: a.currency,
+      status,
+      statusLabel,
+      demo: o.demo,
+      order: orderInfo(o),
+      method: o.accepted.paymentMethodName,
+      gateway: GATEWAY_NAME[a.provider] ?? a.provider,
+      reference: a.id,
+      externalRef: mask(a.externalId ?? (a.provider === "test" ? a.providerRef : null)),
+      note: null,
+      timeline: timeline.sort((x, y) => Date.parse(x.at) - Date.parse(y.at)),
+    });
+    for (const r of a.refunds) {
+      const [rs, rl] = REFUND_TX[r.status] ?? ["pending", r.status];
+      out.push({
+        id: r.id,
+        type: "refund",
+        title: `Reembolso del pedido ${o.code}`,
+        at: r.at,
+        updatedAt: r.at,
+        amountMinor: r.amountMinor,
+        currency: a.currency,
+        status: rs,
+        statusLabel: rl,
+        demo: o.demo,
+        order: orderInfo(o),
+        method: o.accepted.paymentMethodName,
+        gateway: GATEWAY_NAME[a.provider] ?? a.provider,
+        reference: r.id,
+        externalRef: mask(a.externalId),
+        note: r.reason || null,
+        timeline: [
+          { at: a.createdAt, label: "Pago original" },
+          { at: r.at, label: r.status === "succeeded" ? "Reembolso confirmado por la pasarela" : r.status === "failed" ? "La pasarela rechazó el reembolso" : "Reembolso solicitado" },
+        ],
+      });
+    }
+  }
+
+  for (const e of db.ledger) {
+    if (e.userId !== userId || e.unit === "XP") continue;
+    const o = e.orderId ? byId.get(e.orderId) : undefined;
+    const [status, statusLabel] = LEDGER_TX[e.status] ?? ["pending", e.status];
+    out.push({
+      id: e.id,
+      type: "balance",
+      title: LEDGER_LABEL[e.kind] ?? e.kind,
+      at: e.createdAt,
+      updatedAt: e.createdAt,
+      amountMinor: e.amount,
+      currency: e.unit as CurrencyCode,
+      status,
+      statusLabel,
+      demo: o?.demo ?? false,
+      order: o ? orderInfo(o) : null,
+      method: null,
+      gateway: null,
+      reference: e.id,
+      externalRef: null,
+      note: e.note ?? (e.kind === "cashback" && e.status === "pending" ? "Queda disponible cuando el pedido se entrega por completo." : null),
+      timeline: [{ at: e.createdAt, label: statusLabel }],
+    });
+  }
+
+  out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  const sum = (f: (t: Transaction) => boolean) => out.filter(f).reduce((s, t) => s + Math.abs(t.amountMinor), 0);
+  const cop = (t: Transaction) => t.currency === "COP";
+  return {
+    items: out,
+    totals: {
+      spentMinor: sum((t) => cop(t) && t.type === "payment" && t.status === "ok"),
+      refundedMinor: sum((t) => cop(t) && t.type === "refund" && t.status === "ok"),
+      cashbackMinor: sum((t) => cop(t) && t.type === "balance" && t.title === "Cashback" && t.status !== "cancelled"),
+      pendingCount: out.filter((t) => t.type === "payment" && t.status === "pending").length,
+    },
+  };
 }

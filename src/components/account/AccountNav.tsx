@@ -2,24 +2,25 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Package, Wallet, Award, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, Wallet, Award, Settings, LogOut, ArrowLeftRight } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 
 const ITEMS = [
   { href: "/cuenta", label: "Resumen", icon: LayoutDashboard },
   { href: "/cuenta/pedidos", label: "Pedidos", icon: Package },
+  { href: "/cuenta/transacciones", label: "Transacciones", icon: ArrowLeftRight },
   { href: "/cuenta/billetera", label: "Billetera", icon: Wallet },
   { href: "/cuenta/beneficios", label: "Beneficios", icon: Award },
   { href: "/cuenta/ajustes", label: "Ajustes", icon: Settings },
 ];
 
-export function AccountNav({ email }: { email: string }) {
+export function AccountNav({ email, username }: { email: string; username: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const { refreshSession } = useStore();
   return (
     <nav className="acnav" aria-label="Tu cuenta">
-      <p className="acnav__who"><span className="acnav__avatar" aria-hidden="true">{email[0]!.toUpperCase()}</span><span>{email}</span></p>
+      <p className="acnav__who"><span className="acnav__avatar" aria-hidden="true">{(username ?? email)[0]!.toUpperCase()}</span><span>{username ? <><strong>@{username}</strong><small>{email}</small></> : email}</span></p>
       <ul>
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const on = href === "/cuenta" ? pathname === href : pathname.startsWith(href);
