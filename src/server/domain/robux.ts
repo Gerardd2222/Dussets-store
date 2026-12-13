@@ -56,6 +56,11 @@ export type RobuxMethod = "group" | "gamepass";
 export interface RobuxPricing {
   /** Precio por Robux en unidades mínimas, por método. Solo hay precio en las monedas configuradas. */
   minorPerRobux: Record<RobuxMethod, number>;
+  /**
+   * Precio por cada 1.000 Robux en unidades mínimas. Tiene prioridad sobre minorPerRobux y permite
+   * precios como 153,00 MXN por 1.000 (0,153 por Robux) sin decimales en el dinero.
+   */
+  minorPer1000?: Record<RobuxMethod, number>;
   min: number;
   max: number;
   /** Descuentos por volumen en puntos básicos (100 = 1 %), desde una cantidad. Vacío = sin descuento. */
@@ -64,7 +69,7 @@ export interface RobuxPricing {
    * Precio por Robux rebajado desde una cantidad, por método (p. ej. Gamepass a 26 desde 2.000).
    * Es exacto (sin redondeos de porcentaje): el ahorro se muestra como descuento por volumen.
    */
-  tiers?: Partial<Record<RobuxMethod, Array<{ fromRobux: number; minorPerRobux: number }>>>;
+  tiers?: Partial<Record<RobuxMethod, Array<{ fromRobux: number; minorPerRobux?: number; minorPer1000?: number }>>>;
 }
 
 /** Opciones del cliente: los miembros pueden tener el precio por volumen desde una cantidad menor. */
@@ -72,15 +77,30 @@ export interface QuoteOptions {
   tierFromOverride?: number | null;
 }
 
-/** Precio unitario aplicable a `net` (el menor de los tramos alcanzados). */
-export function unitPrice(net: number, method: RobuxMethod, p: RobuxPricing, opts: QuoteOptions = {}): number {
-  let unit = p.minorPerRobux[method];
+/** Precio normal por 1.000 Robux (sin tramos). */
+export function basePer1000(method: RobuxMethod, p: RobuxPricing): number {
+  return p.minorPer1000?.[method] ?? p.minorPerRobux[method] * 1000;
+}
+const tierPer1000 = (t: { minorPerRobux?: number; minorPer1000?: number }) => t.minorPer1000 ?? (t.minorPerRobux ?? 0) * 1000;
+
+/** Precio por 1.000 Robux aplicable a `net` (el menor de los tramos alcanzados). */
+export function pricePer1000(net: number, method: RobuxMethod, p: RobuxPricing, opts: QuoteOptions = {}): number {
+  let unit = basePer1000(method, p);
   for (const t of p.tiers?.[method] ?? []) {
     const from = opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux;
-    if (net >= from && t.minorPerRobux < unit) unit = t.minorPerRobux;
+    const v = tierPer1000(t);
+    if (net >= from && v > 0 && v < unit) unit = v;
   }
   return unit;
 }
+
+/** Tramos públicos de un método (para mostrar "desde X: Y por 1.000"). */
+export function tiersOf(method: RobuxMethod, p: RobuxPricing, opts: QuoteOptions = {}): Array<{ fromRobux: number; per1000: number }> {
+  return (p.tiers?.[method] ?? []).map((t) => ({ fromRobux: opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux, per1000: tierPer1000(t) }));
+}
+
+/** net × precio por 1.000, redondeado a la unidad mínima más cercana (mitad hacia arriba). */
+const amountFor = (net: number, per1000: number) => Math.floor((net * per1000 + 500) / 1000);
 
 export interface RobuxQuote {
   net: number;
@@ -102,13 +122,13 @@ function discountBps(net: number, p: RobuxPricing): number {
 export function quoteRobux(net: number, method: RobuxMethod, p: RobuxPricing, policy: RevenuePolicy = PASS_POLICY_2026, opts: QuoteOptions = {}): RobuxQuote {
   assertPositiveInt(net, "net");
   if (net < p.min || net > p.max) throw new RangeError(`La cantidad debe estar entre ${p.min} y ${p.max} Robux`);
-  const unit = p.minorPerRobux[method];
-  assertPositiveInt(unit, "minorPerRobux");
-  const subtotal = net * unit;
+  const base = basePer1000(method, p);
+  assertPositiveInt(base, "precio por 1.000");
+  const subtotal = amountFor(net, base);
   if (!Number.isSafeInteger(subtotal)) throw new RangeError("Importe fuera de rango");
   // Tramo de precio (exacto) y después el porcentaje por volumen, redondeado hacia abajo:
   // nunca favorece a la tienda con decimales.
-  const tierSaving = net * (unit - unitPrice(net, method, p, opts));
+  const tierSaving = subtotal - amountFor(net, pricePer1000(net, method, p, opts));
   const discount = tierSaving + Math.floor(((subtotal - tierSaving) * discountBps(net, p)) / 10_000);
   return {
     net,

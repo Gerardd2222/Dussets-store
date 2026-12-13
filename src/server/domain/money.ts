@@ -1,10 +1,11 @@
 // Dinero en unidades mínimas enteras. Nunca se calcula un importe con decimales en coma flotante.
 
-export type CurrencyCode = "COP" | "MXN" | "PEN" | "ARS" | "BRL" | "USD" | "USDT";
+export type CurrencyCode = "COP" | "MXN" | "PEN" | "ARS" | "CLP" | "BRL" | "USD" | "USDT";
 
 /** Cuántos decimales usa cada moneda en la tienda (COP se cobra en pesos enteros). */
 export const CURRENCY_EXPONENT: Record<CurrencyCode, number> = {
   COP: 0,
+  CLP: 0,
   MXN: 2,
   PEN: 2,
   ARS: 2,
@@ -15,6 +16,7 @@ export const CURRENCY_EXPONENT: Record<CurrencyCode, number> = {
 
 export const CURRENCY_LOCALE: Record<CurrencyCode, string> = {
   COP: "es-CO",
+  CLP: "es-CL",
   MXN: "es-MX",
   PEN: "es-PE",
   ARS: "es-AR",

@@ -106,3 +106,7 @@ Identidad visual: negro, grafito y plata (`src/styles/theme.css`; el acento se c
 
 `/resenas`: lista con filtros y formulario. Con un pedido entregado, compra verificada (una por pedido); sin pedido, una reseña general cada 30 días. Todas pasan por moderación en /admin y nunca se publica el autor.
 
+## Seguridad
+
+Ver `SECURITY_AUDIT.md`. Resumen: sesiones guardadas en el servidor (`server/sessions.ts`), secretos validados y que fallan cerrado en producción (`server/config.ts`), CSP con nonce, HSTS y HTTPS forzado (`src/proxy.ts`), límite de intentos por IP real y registro de eventos `security.*` (`server/security.ts`). Precios de Robux por moneda en `server/domain/robuxPrices.ts` (precio por cada 1.000, exacto al centavo).
+

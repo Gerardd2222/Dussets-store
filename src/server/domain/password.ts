@@ -1,7 +1,10 @@
 // Contraseñas de las cuentas de la tienda. Funciones puras (sin "server-only") para probarlas con node --test.
+// scrypt con los parámetros mínimos que recomienda OWASP (N=2^17, r=8, p=1; ~128 MiB por cálculo).
+// Node 22 no trae Argon2id sin dependencias nativas; scrypt es la otra opción recomendada por OWASP.
+// Los hashes antiguos (N=2^14) siguen funcionando y se vuelven a calcular al entrar (needsRehash).
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-const N = 16384;
+const N = 131_072;
 const R = 8;
 const P = 1;
 const KEYLEN = 64;
@@ -13,7 +16,7 @@ export const STORE_USERNAME = /^[a-zA-Z0-9][a-zA-Z0-9._]{2,19}$/;
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16);
-  const hash = scryptSync(password.normalize("NFKC"), salt, KEYLEN, { N, r: R, p: P, maxmem: 64 * 1024 * 1024 });
+  const hash = scryptSync(password.normalize("NFKC"), salt, KEYLEN, { N, r: R, p: P, maxmem: 256 * 1024 * 1024 });
   return `scrypt$${N}$${R}$${P}$${salt.toString("base64url")}$${hash.toString("base64url")}`;
 }
 
@@ -22,8 +25,10 @@ export function verifyPassword(password: string, stored: string | undefined | nu
   const parts = stored.split("$");
   if (parts.length !== 6 || parts[0] !== "scrypt") return false;
   const [, n, r, p, saltB64, hashB64] = parts as [string, string, string, string, string, string];
+  // Parámetros acotados: un hash manipulado no puede pedir un cálculo gigante.
+  if (!/^\d+$/.test(n) || Number(n) > 1 << 20 || Number(r) > 16 || Number(p) > 4) return false;
   const expected = Buffer.from(hashB64, "base64url");
-  const got = scryptSync(password.normalize("NFKC"), Buffer.from(saltB64, "base64url"), expected.length, { N: Number(n), r: Number(r), p: Number(p), maxmem: 64 * 1024 * 1024 });
+  const got = scryptSync(password.normalize("NFKC"), Buffer.from(saltB64, "base64url"), expected.length, { N: Number(n), r: Number(r), p: Number(p), maxmem: 256 * 1024 * 1024 });
   return got.length === expected.length && timingSafeEqual(got, expected);
 }
 
@@ -41,4 +46,10 @@ export function passwordProblem(password: string, ctx: { email?: string; usernam
     return "No uses tu usuario ni tu correo dentro de la contraseña.";
   }
   return null;
+}
+
+/** true si el hash usa parámetros más débiles que los actuales (se recalcula al entrar). */
+export function needsRehash(stored: string | null | undefined): boolean {
+  const parts = stored?.split("$");
+  return !parts || parts.length !== 6 || parts[0] !== "scrypt" || Number(parts[1]) < N || Number(parts[2]) < R;
 }

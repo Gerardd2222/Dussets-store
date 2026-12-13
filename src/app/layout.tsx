@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Sora, Figtree } from "next/font/google";
 import Script from "next/script";
+import { headers } from "next/headers";
 import "@/styles/globals.css";
 import "@/styles/motion.css";
 import "@/styles/shop.css";
@@ -46,11 +47,13 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   const catalog = await getCatalog();
+  // Nonce de la política de seguridad (lo genera src/proxy.ts en cada petición).
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="es-CO" className={`${sora.variable} ${figtree.variable}`} suppressHydrationWarning>
       <body>
         {/* Decide el modo de movimiento antes de pintar (sistema o preferencia guardada) */}
-        <Script id="motion-mode" strategy="beforeInteractive">{MOTION_HEAD_SCRIPT}</Script>
+        <Script id="motion-mode" strategy="beforeInteractive" nonce={nonce}>{MOTION_HEAD_SCRIPT}</Script>
         <MotionProvider>
           <StoreProvider catalog={catalog}>
             <Suspense><Header /></Suspense>

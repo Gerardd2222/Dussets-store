@@ -1,12 +1,14 @@
 import "server-only";
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit, mutateDb, newId, readDb, type User } from "./store.ts";
 import { DomainError } from "./errors.ts";
+import { sessionSecret } from "./config.ts";
 import { linkReferral, REF_COOKIE } from "./referrals.ts";
-import { hashPassword, passwordProblem, PASSWORD_MAX, STORE_USERNAME, verifyPassword } from "./domain/password.ts";
+import { cookieName, cookieOptions, createSession, createSessionIn, readSession, revokeAllIn, revokeSession } from "./sessions.ts";
+import { hashPassword, needsRehash, passwordProblem, PASSWORD_MAX, STORE_USERNAME, verifyPassword } from "./domain/password.ts";
 
 // Acceso de clientes:
 //  - correo o usuario + contraseña (scrypt), con bloqueo temporal tras varios intentos fallidos;
@@ -15,25 +17,27 @@ import { hashPassword, passwordProblem, PASSWORD_MAX, STORE_USERNAME, verifyPass
 // Sin proveedor de correo (EMAIL_PROVIDER vacío), la demo muestra el código o el enlace en pantalla,
 // marcado como demostración. En producción solo viajan por correo.
 
-const COOKIE = "ds_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
 const CODE_TTL_MS = 10 * 60_000;
 
-function secret(): string {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET debe tener al menos 32 caracteres");
-  return s;
-}
+const secret = () => sessionSecret();
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(`user:${payload}`).digest("base64url");
 const hashCode = (email: string, code: string) => createHash("sha256").update(`${secret()}:${email}:${code}`).digest("hex");
 
 export const emailDeliveryConfigured = () => !!process.env.EMAIL_PROVIDER;
+/**
+ * Atajos de la demo (mostrar el código o el enlace en pantalla): SOLO fuera de producción. En producción,
+ * mostrarlos dejaría entrar a cualquier cuenta escribiendo su correo. Sin correo conectado, en producción
+ * esas dos opciones responden "no disponible" y se entra con contraseña.
+ */
+const demoShortcuts = () => !emailDeliveryConfigured() && process.env.NODE_ENV !== "production";
+const NO_EMAIL = "Esta opción necesita el envío de correos, que aún no está conectado. Entra con tu contraseña.";
 
 export const requestCodeSchema = z.object({ email: z.string().trim().toLowerCase().max(254).email("Escribe un correo válido") });
 export const verifyCodeSchema = requestCodeSchema.extend({ code: z.string().trim().regex(/^\d{6}$/, "El código tiene 6 dígitos") });
 
 export async function requestLoginCode(email: string): Promise<{ demoCode: string | null }> {
+  if (!emailDeliveryConfigured() && !demoShortcuts()) throw new DomainError("email_unavailable", NO_EMAIL, 503);
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await mutateDb((db) => {
     db.loginCodes = db.loginCodes.filter((c) => c.email !== email && Date.parse(c.expiresAt) > Date.now());
@@ -73,17 +77,13 @@ export async function verifyLoginCode(email: string, code: string): Promise<User
   return user;
 }
 
-async function startSession(user: User): Promise<void> {
-  const exp = Date.now() + MAX_AGE * 1000;
-  const payload = `${user.id}.${exp}.${user.sessionVersion ?? 0}`;
-  (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE,
-  });
+/** Abre una sesión en el servidor y entrega solo su identificador aleatorio en la cookie. */
+async function startSession(user: User, token?: string): Promise<void> {
+  const t = token ?? (await createSession("user", user.id, MAX_AGE));
+  (await cookies()).set(cookieName("user"), t, cookieOptions("user", MAX_AGE));
 }
+
+const currentToken = async () => (await cookies()).get(cookieName("user"))?.value ?? null;
 
 // ---------- Cuentas con contraseña ----------
 
@@ -137,6 +137,8 @@ export async function registerAccount(input: z.infer<typeof registerSchema>): Pr
   return user;
 }
 
+// Hash de relleno con los mismos parámetros: el tiempo de respuesta no revela si la cuenta existe.
+const DUMMY_HASH = "scrypt$131072$8$1$AAAAAAAAAAAAAAAAAAAAAA$" + "A".repeat(86);
 const BAD_LOGIN = "Correo, usuario o contraseña incorrectos.";
 
 export async function loginWithPassword(identifier: string, password: string): Promise<User> {
@@ -147,7 +149,7 @@ export async function loginWithPassword(identifier: string, password: string): P
     throw new DomainError("locked", "Demasiados intentos. Espera 15 minutos o recupera tu contraseña.", 429);
   }
   // Se calcula el hash aunque el usuario no exista, para no revelar qué cuentas existen por el tiempo de respuesta.
-  const ok = verifyPassword(password, found?.passwordHash ?? "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA$" + "A".repeat(86));
+  const ok = verifyPassword(password, found?.passwordHash ?? DUMMY_HASH);
   if (!found || !found.passwordHash || !ok) {
     if (found) {
       await mutateDb((d) => {
@@ -157,16 +159,18 @@ export async function loginWithPassword(identifier: string, password: string): P
         if (u.failedLogins >= LOCK_AFTER) {
           u.lockedUntil = new Date(Date.now() + LOCK_MS).toISOString();
           u.failedLogins = 0;
-          audit(d, "system", "user.locked", u.id);
+          audit(d, "system", "security.account_locked", u.id);
         }
       });
     }
     throw new DomainError("credentials", found && !found.passwordHash ? "Esta cuenta aún no tiene contraseña. Entra con un código por correo o usa «¿Olvidaste tu contraseña?» para crear una." : BAD_LOGIN, 401);
   }
+  const upgraded = needsRehash(found.passwordHash) ? hashPassword(password) : null;
   const user = await mutateDb((d) => {
     const u = d.users.find((x) => x.id === found.id)!;
     u.failedLogins = 0;
     u.lockedUntil = null;
+    if (upgraded) u.passwordHash = upgraded;
     return u;
   });
   await startSession(user);
@@ -175,6 +179,7 @@ export async function loginWithPassword(identifier: string, password: string): P
 
 /** Siempre responde igual exista o no la cuenta. En la demo devuelve el enlace para mostrarlo en pantalla. */
 export async function requestPasswordReset(email: string, origin: string): Promise<{ demoLink: string | null }> {
+  if (!emailDeliveryConfigured() && !demoShortcuts()) throw new DomainError("email_unavailable", NO_EMAIL, 503);
   const token = randomBytes(32).toString("base64url");
   const userId = await mutateDb((db) => {
     const u = db.users.find((x) => x.email === email);
@@ -214,11 +219,13 @@ export async function resetPassword(token: string, password: string): Promise<Us
     u.sessionVersion = (u.sessionVersion ?? 0) + 1;
     u.failedLogins = 0;
     u.lockedUntil = null;
+    // Restablecer cierra todas las sesiones abiertas (alguien pudo haber entrado con la anterior).
+    revokeAllIn(db, "user", u.id);
     audit(db, "system", "user.password_reset", u.id);
-    return u;
+    return { u, token: createSessionIn(db, "user", u.id, MAX_AGE) };
   });
-  await startSession(user);
-  return user;
+  await startSession(user.u, user.token);
+  return user.u;
 }
 
 /** Desde Ajustes. Si la cuenta ya tiene contraseña, hay que escribir la actual. */
@@ -230,14 +237,15 @@ export async function changePassword(userId: string, current: string | undefined
   const problem = passwordProblem(password, { email: u0.email, username: u0.username });
   if (problem) throw new DomainError("password", problem, 422);
   const passwordHash = hashPassword(password);
-  const user = await mutateDb((db) => {
+  const keep = await currentToken();
+  await mutateDb((db) => {
     const u = db.users.find((x) => x.id === userId)!;
     u.passwordHash = passwordHash;
     u.sessionVersion = (u.sessionVersion ?? 0) + 1;
+    // Esta sesión sigue; las demás se cierran.
+    revokeAllIn(db, "user", u.id, keep);
     audit(db, "user", "user.password_changed", u.id);
-    return u;
   });
-  await startSession(user); // esta sesión sigue; las demás se cierran
 }
 
 export const setUsernameSchema = z.object({ username: z.string().trim().regex(STORE_USERNAME, "Usuario de 3 a 20 caracteres: letras, números, punto o guion bajo.") });
@@ -252,33 +260,16 @@ export async function setUsername(userId: string, username: string): Promise<voi
 }
 
 export async function signOut(): Promise<void> {
-  (await cookies()).delete(COOKIE);
+  await revokeSession(await currentToken());
+  (await cookies()).delete(cookieName("user"));
 }
 
-/** Usuario de la sesión, o null. La cookie está firmada: el navegador no puede cambiar el id. */
+/** Usuario de la sesión, o null. La sesión vive en el servidor: si se revoca, la cookie deja de servir. */
 export async function currentUser(): Promise<User | null> {
-  const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return null;
-  const parts = raw.split(".");
-  // id.exp.version.firma (las cookies antiguas id.exp.firma equivalen a la versión 0)
-  if (parts.length !== 3 && parts.length !== 4) return null;
-  const [id, exp] = parts as [string, string];
-  const version = parts.length === 4 ? parts[2]! : null;
-  const sig = parts[parts.length - 1]!;
-  let good: string;
-  try {
-    good = sign(version === null ? `${id}.${exp}` : `${id}.${exp}.${version}`);
-  } catch {
-    return null;
-  }
-  const a = Buffer.from(sig);
-  const b = Buffer.from(good);
-  if (a.length !== b.length || !timingSafeEqual(a, b) || Number(exp) < Date.now()) return null;
+  const ses = await readSession("user", await currentToken());
+  if (!ses) return null;
   const db = await readDb();
-  const u = db.users.find((x) => x.id === id) ?? null;
-  // Tras cambiar o restablecer la contraseña, las sesiones anteriores dejan de valer.
-  if (u && Number(version ?? 0) !== (u.sessionVersion ?? 0)) return null;
-  return u;
+  return db.users.find((x) => x.id === ses.subject) ?? null;
 }
 
 export async function requireUser(): Promise<User> {

@@ -63,7 +63,7 @@ const lineSchema = z.discriminatedUnion("kind", [
 
 export const quoteSchema = z.object({
   currency: z.string().refine(isCurrencyCode, "Moneda no válida"),
-  country: z.enum(["CO", "MX", "PE", "AR", "BR", "GL"]),
+  country: z.enum(["CO", "MX", "PE", "AR", "CL", "BR", "GL"]),
   /** Destinatario de Roblox para los ítems de juego (los Robux llevan el suyo en cada línea). */
   itemRecipient: z.string().trim().min(3).max(20).nullable().optional(),
   lines: z.array(lineSchema).min(1).max(30),
@@ -480,7 +480,7 @@ function markUnpaid(db: Db, o: Order, to: "failed" | "expired", actor: OrderEven
   for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "void";
 }
 
-export async function processProviderEvent(ev: ProviderEvent): Promise<{ outcome: "applied" | "ignored_stale" | "rejected" | "duplicate"; detail: string }> {
+export async function processProviderEvent(ev: ProviderEvent, provider: string): Promise<{ outcome: "applied" | "ignored_stale" | "rejected" | "duplicate"; detail: string }> {
   return mutateDb((db) => {
     if (db.webhooks.some((w) => w.id === ev.id)) return { outcome: "duplicate" as const, detail: "Evento ya procesado" };
     const attempt = db.attempts.find((a) => a.providerRef === ev.providerRef);
@@ -490,6 +490,9 @@ export async function processProviderEvent(ev: ProviderEvent): Promise<{ outcome
       return { outcome, detail };
     };
     if (!attempt) return record("rejected", "Referencia desconocida");
+    // Un evento solo vale para pagos creados con la misma pasarela que lo envía y verificó su firma:
+    // un aviso del proveedor de prueba (u otra pasarela) nunca puede marcar como pagado otro pago.
+    if (attempt.provider !== provider) return record("rejected", `Pasarela distinta (${provider} ≠ ${attempt.provider})`);
     const order = db.orders.find((o) => o.id === attempt.orderId)!;
     // Id del pago en la pasarela: se guarda la primera vez para consultarlo y reembolsarlo.
     if (ev.externalId && !attempt.externalId) attempt.externalId = ev.externalId;
@@ -727,7 +730,7 @@ export async function refundOrder(actor: string, code: string, reason: string, o
   });
   // El adaptador de prueba confirma al instante; uno real lo confirma por webhook.
   if (r.status !== "pending") {
-    await processProviderEvent({ id: `ev_refund_${r.refundId}`, type: r.status === "succeeded" ? "refund.succeeded" : "refund.failed", providerRef: attempt.providerRef, amountMinor: attempt.amountMinor, currency: attempt.currency, refundId: r.refundId, createdAt: now() });
+    await processProviderEvent({ id: `ev_refund_${r.refundId}`, type: r.status === "succeeded" ? "refund.succeeded" : "refund.failed", providerRef: attempt.providerRef, amountMinor: attempt.amountMinor, currency: attempt.currency, refundId: r.refundId, createdAt: now() }, attempt.provider);
   }
   return { status: r.status === "succeeded" ? "refunded" : r.status };
 }

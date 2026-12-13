@@ -1,3 +1,4 @@
+import { sessionSecret } from "../config.ts";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { promises as fs } from "node:fs";
@@ -50,8 +51,9 @@ function mutate<T>(fn: (s: Record<string, SandboxPayment>) => T): Promise<T> {
 }
 
 export function testWebhookSecret(): string {
-  const s = process.env.PAYMENT_TEST_WEBHOOK_SECRET ?? process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("Falta PAYMENT_TEST_WEBHOOK_SECRET (32+ caracteres)");
+  // Propio si existe; si no, derivado de SESSION_SECRET, que en producción no admite valores de ejemplo.
+  const own = process.env.PAYMENT_TEST_WEBHOOK_SECRET;
+  const s = own && own.length >= 32 ? own : sessionSecret();
   return `${s}:test-provider`;
 }
 

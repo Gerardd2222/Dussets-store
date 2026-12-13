@@ -1,3 +1,5 @@
+import type { Session } from "./sessions.ts";
+import { ROBUX_PRICES } from "./domain/robuxPrices.ts";
 import { DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, type MembershipPlan, type MembershipRules, type MembershipState, type ReferralRules } from "./domain/perks.ts";
 import "server-only";
 import { promises as fs, readFileSync } from "node:fs";
@@ -389,6 +391,7 @@ export interface Db {
   users: User[];
   loginCodes: LoginCode[];
   passwordResets: PasswordReset[];
+  sessions: Session[];
   verifications: PassVerification[];
   quotes: Quote[];
   orders: Order[];
@@ -455,11 +458,9 @@ export const DEFAULT_SETTINGS: Settings = {
   deliveredRobuxClaim: null,
   // 25 COP por Robux: la misma tarifa del paquete de 200 Robux por Grupo ($5.000).
   itemRates: { COP: { minorPerRobux: 25, roundToMinor: 50 } },
-  robuxPricing: {
-    // Precios por Robux iguales a la tabla publicada por Dussets (Grupo $25, Gamepass $27 por Robux).
-    // Gamepass desde 2.000 Robux: 26 por Robux (1.000 por 26.000).
-    COP: { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] } },
-  },
+  robuxPricing: structuredClone(ROBUX_PRICES),
+
+
   paymentFees: { nequi: { bps: 0, fixedMinor: 0 }, bancolombia: { bps: 0, fixedMinor: 0 }, binance: { bps: 0, fixedMinor: 0 }, paypal: { bps: 0, fixedMinor: 0 } },
   rewards: {
     cashbackBps: 100,
@@ -569,6 +570,7 @@ function seed(): Db {
     users: [],
     loginCodes: [],
     passwordResets: [],
+    sessions: [],
     verifications: [],
     quotes: [],
     orders: [],
@@ -627,11 +629,25 @@ async function load(): Promise<Db> {
     }
     const db = raw as unknown as Db;
     db.passwordResets ??= [];
+    db.sessions ??= [];
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.membership.wholesaleFromRobux ??= DEFAULT_MEMBERSHIP.wholesaleFromRobux;
+    // El extra de Plus bajó de +2 % a +1 % (decisión de Dussets); solo se ajusta si seguía el valor anterior.
+    if (db.settings.membership.cashbackBonusBps === 200) db.settings.membership.cashbackBonusBps = DEFAULT_MEMBERSHIP.cashbackBonusBps;
     // Precio por volumen de Gamepass (26 desde 2.000), si la base es anterior a este tramo.
     if (db.settings.robuxPricing.COP && !db.settings.robuxPricing.COP.tiers) db.settings.robuxPricing.COP.tiers = { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] };
+    // Precios de Robux en otras monedas y países nuevos (Chile), sin tocar lo que ya exista.
+    for (const [cur, pr] of Object.entries(DEFAULT_SETTINGS.robuxPricing)) {
+      const k = cur as CurrencyCode;
+      if (!db.settings.robuxPricing[k]) db.settings.robuxPricing[k] = structuredClone(pr);
+    }
+    for (const c of COUNTRIES) if (!db.countries.some((x) => x.code === c.code)) db.countries.push(structuredClone(c));
+    for (const m of PAYMENT_METHODS) {
+      const cur = db.paymentMethods.find((x) => x.id === m.id);
+      if (cur) for (const c of m.countries) if (!cur.countries.includes(c)) cur.countries.push(c);
+      if (cur && m.id === "dlocalgo") for (const c of m.currencies) if (!cur.currencies.includes(c)) cur.currencies.push(c);
+    }
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
     if (missing.length) {

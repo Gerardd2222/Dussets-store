@@ -161,6 +161,7 @@ const CURRENCY_NAMES: Record<CurrencyCode, string> = {
   MXN: "Peso mexicano",
   PEN: "Sol peruano",
   ARS: "Peso argentino",
+  CLP: "Peso chileno",
   BRL: "Real brasileño",
   USD: "Dólar",
   USDT: "USDT",

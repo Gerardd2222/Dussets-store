@@ -39,7 +39,7 @@ export const DEFAULT_MEMBERSHIP: MembershipRules = {
   monthlyMinor: 14_900,
   firstMonthMinor: 8_000,
   annualMinor: 119_000,
-  cashbackBonusBps: 200,
+  cashbackBonusBps: 100,
   welcomeDiscountBps: 500,
   wholesaleFromRobux: 1_000,
 };

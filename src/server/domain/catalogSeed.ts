@@ -4,7 +4,7 @@
 
 import type { CurrencyCode } from "./money.ts";
 
-export type CountryCode = "CO" | "MX" | "PE" | "AR" | "BR" | "GL";
+export type CountryCode = "CO" | "MX" | "PE" | "AR" | "CL" | "BR" | "GL";
 export type DeliveryMethodId = "group" | "gamepass";
 /** Pasarelas reales (Wompi, Mercado Pago, dLocal Go) y métodos de la demostración (proveedor de prueba). */
 export type PaymentMethodId = "wompi" | "mercadopago" | "dlocalgo" | "nequi" | "bancolombia" | "binance" | "paypal";
@@ -55,6 +55,7 @@ export const COUNTRIES: Country[] = [
   { code: "MX", name: "México", currencies: ["MXN"], flag: "mx" },
   { code: "PE", name: "Perú", currencies: ["PEN"], flag: "pe" },
   { code: "AR", name: "Argentina", currencies: ["ARS"], flag: "ar" },
+  { code: "CL", name: "Chile", currencies: ["CLP"], flag: "cl" },
   { code: "BR", name: "Brasil", currencies: ["BRL"], flag: "br" },
   { code: "GL", name: "Global", currencies: ["USD", "USDT"], flag: "gl" },
 ];
@@ -67,11 +68,11 @@ export const DELIVERY_METHODS: DeliveryMethod[] = [
 export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "wompi", name: "Wompi · Nequi, PSE, Bancolombia o tarjeta", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
   { id: "mercadopago", name: "Mercado Pago · PSE, tarjeta o Efecty", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
-  { id: "dlocalgo", name: "dLocal Go · tarjeta o transferencia", countries: ["CO", "MX", "PE", "AR", "BR", "GL"], currencies: ["COP"], live: true, enabled: true },
+  { id: "dlocalgo", name: "dLocal Go · tarjeta o transferencia", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "USD"], live: true, enabled: true },
   { id: "nequi", name: "Nequi", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "bancolombia", name: "Bancolombia", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
-  { id: "binance", name: "Binance", countries: ["CO", "MX", "PE", "AR", "BR", "GL"], currencies: ["USDT"], live: false, enabled: true },
-  { id: "paypal", name: "PayPal", countries: ["CO", "MX", "PE", "AR", "BR", "GL"], currencies: ["USD"], live: false, enabled: true },
+  { id: "binance", name: "Binance", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USDT"], live: false, enabled: true },
+  { id: "paypal", name: "PayPal", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USD"], live: false, enabled: true },
 ];
 
 const COP_GROUP: Record<number, number> = {

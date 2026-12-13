@@ -16,7 +16,7 @@ interface Info {
   prices: { monthly: number; monthlyRegular: number; annual: number; annualPerMonth: number; annualSavingPct: number; firstMonthApplies: boolean };
   state: { plan: Plan; since: string; until: string; welcomeUsed: boolean; active: boolean } | null;
   baseCashbackBps: number;
-  robux: { normal: number; tierFrom: number; tierUnit: number } | null;
+  robux: { normal1000: number; tierFrom: number; tier1000: number } | null;
 }
 interface QuoteMethod { method: string; name: string; available: boolean; reason?: string; feeMinor: number; totalMinor: number }
 const pct = (bps: number) => `${(bps / 100).toLocaleString("es-CO")} %`;
@@ -105,9 +105,9 @@ function Compare({ info }: { info: Info }) {
   const [robux, setRobux] = useState(1_000);
   if (!info.robux) return null;
   const r = info.rules;
-  const unit = (n: number, member: boolean) => (n >= (member ? Math.min(info.robux!.tierFrom, r.wholesaleFromRobux) : info.robux!.tierFrom) ? info.robux!.tierUnit : info.robux!.normal);
-  const without = robux * unit(robux, false);
-  const withPlus = robux * unit(robux, true);
+  const per1000 = (n: number, member: boolean) => (n >= (member ? Math.min(info.robux!.tierFrom, r.wholesaleFromRobux) : info.robux!.tierFrom) ? info.robux!.tier1000 : info.robux!.normal1000);
+  const without = Math.round((robux * per1000(robux, false)) / 1000);
+  const withPlus = Math.round((robux * per1000(robux, true)) / 1000);
   const cbWithout = Math.floor((without * info.baseCashbackBps) / 10_000);
   const cbWith = Math.floor((withPlus * (info.baseCashbackBps + r.cashbackBonusBps)) / 10_000);
   const welcome = Math.floor((withPlus * r.welcomeDiscountBps) / 10_000);
@@ -136,9 +136,9 @@ function Compare({ info }: { info: Info }) {
           <dl>
             <div><dt>Pagas</dt><dd><Money minor={withPlus} currency="COP" /></dd></div>
             <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWith} currency="COP" /></dd></div>
-            <div><dt>Cupón el primer mes</dt><dd>−<Money minor={welcome} currency="COP" /></dd></div>
+            <div><dt>Cupón (una sola vez)</dt><dd>−<Money minor={welcome} currency="COP" /></dd></div>
           </dl>
-          <p className="pcmp__diff">Cada mes te quedan <strong><Money minor={without - withPlus + cbWith - cbWithout} currency="COP" /></strong> más a favor{welcome ? <>, y <Money minor={welcome} currency="COP" /> extra el primer mes</> : null}.</p>
+          <p className="pcmp__diff">Cada mes te quedan <strong><Money minor={without - withPlus + cbWith - cbWithout} currency="COP" /></strong> más a favor{welcome ? <>, y una sola vez <Money minor={welcome} currency="COP" /> por el cupón de bienvenida</> : null}.</p>
         </div>
       </div>
       <p className="muted pcmp__fine">Compáralo con el precio del plan ({info.prices.firstMonthApplies ? <><Money minor={r.firstMonthMinor} currency="COP" /> el primer mes, luego </> : null}<Money minor={r.monthlyMinor} currency="COP" /> al mes). Rinde más si compras seguido o en cantidades de {formatRobux(r.wholesaleFromRobux)} a {formatRobux(info.robux.tierFrom - 1)} Robux.</p>
@@ -204,12 +204,12 @@ export function PlusPage() {
           <div>
             <span className="perk2__ico"><TrendingDown size={18} aria-hidden="true" /></span>
             <h3>Precio rebajado desde {formatRobux(r.wholesaleFromRobux)} Robux</h3>
-            <p className="muted">{info.robux ? <>Sin Plus, el precio de <Money minor={info.robux.tierUnit * 1000} currency="COP" /> por 1.000 empieza en {formatRobux(info.robux.tierFrom)} Robux. Con Plus lo tienes desde {formatRobux(r.wholesaleFromRobux)}.</> : "Pagas el precio por volumen con menos Robux."}</p>
+            <p className="muted">{info.robux ? <>Sin Plus, el precio de <Money minor={info.robux.tier1000} currency="COP" /> por 1.000 empieza en {formatRobux(info.robux.tierFrom)} Robux. Con Plus lo tienes desde {formatRobux(r.wholesaleFromRobux)}.</> : "Pagas el precio por volumen con menos Robux."}</p>
           </div>
           {info.robux && (
             <div className="perk2__demo">
-              <div className="perk2__line"><span><RobuxIcon size={14} /> 1.000 Robux</span><s><Money minor={info.robux.normal * 1000} currency="COP" /></s></div>
-              <div className="perk2__line perk2__line--plus"><span><Crown size={14} /> Con Plus</span><strong><Money minor={info.robux.tierUnit * 1000} currency="COP" /></strong></div>
+              <div className="perk2__line"><span><RobuxIcon size={14} /> 1.000 Robux</span><s><Money minor={info.robux.normal1000} currency="COP" /></s></div>
+              <div className="perk2__line perk2__line--plus"><span><Crown size={14} /> Con Plus</span><strong><Money minor={info.robux.tier1000} currency="COP" /></strong></div>
             </div>
           )}
         </article>
@@ -220,8 +220,8 @@ export function PlusPage() {
         </article>
         <article className="perk2">
           <span className="perk2__ico"><BadgePercent size={18} aria-hidden="true" /></span>
-          <h3>{pct(r.welcomeDiscountBps)} de descuento al activarla</h3>
-          <p className="muted">Se aplica solo en tu siguiente compra de Robux o ítems.</p>
+          <h3>{pct(r.welcomeDiscountBps)} de descuento, una sola vez</h3>
+          <p className="muted">Al activar Plus por primera vez, tu siguiente compra de Robux o ítems lleva {pct(r.welcomeDiscountBps)} menos. Es un único cupón: no se repite en cada compra ni al renovar.</p>
         </article>
         <article className="perk2">
           <span className="perk2__ico"><Rocket size={18} aria-hidden="true" /></span>

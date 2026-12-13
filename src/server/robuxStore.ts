@@ -1,6 +1,6 @@
 import "server-only";
 import { readDb, type Db } from "./store.ts";
-import { PASS_POLICY_2026, quoteRobux, type QuoteOptions, type RobuxMethod } from "./domain/robux.ts";
+import { basePer1000, PASS_POLICY_2026, quoteRobux, tiersOf, type QuoteOptions, type RobuxMethod } from "./domain/robux.ts";
 import { isMember } from "./domain/perks.ts";
 import type { CurrencyCode } from "./domain/money.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
@@ -65,11 +65,11 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
   return {
     packs,
     limits: pricing ? { min: pricing.min, max: pricing.max } : null,
-    perThousand: pricing ? { group: pricing.minorPerRobux.group * 1000, gamepass: pricing.minorPerRobux.gamepass * 1000 } : null,
+    perThousand: pricing ? { group: basePer1000("group", pricing), gamepass: basePer1000("gamepass", pricing) } : null,
     // Tramos de precio por método, ya con el inicio anticipado de los miembros Plus.
     tiers: pricing
       ? (Object.fromEntries(
-          methods.map((m) => [m, (pricing.tiers?.[m] ?? []).map((t) => ({ fromRobux: opts.tierFromOverride ? Math.min(t.fromRobux, opts.tierFromOverride) : t.fromRobux, perThousand: t.minorPerRobux * 1000 }))]),
+          methods.map((m) => [m, tiersOf(m, pricing, opts).map((t) => ({ fromRobux: t.fromRobux, perThousand: t.per1000 }))]),
         ) as Record<RobuxMethod, Array<{ fromRobux: number; perThousand: number }>>)
       : null,
     member: !!opts.tierFromOverride,

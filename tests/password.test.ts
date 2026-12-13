@@ -5,7 +5,7 @@ import { hashPassword, passwordProblem, STORE_USERNAME, verifyPassword } from ".
 test("contraseñas: hash con sal, verificación correcta e incorrecta", () => {
   const h1 = hashPassword("Cielo-Azul-2026");
   const h2 = hashPassword("Cielo-Azul-2026");
-  assert.match(h1, /^scrypt\$16384\$8\$1\$[\w-]+\$[\w-]+$/);
+  assert.match(h1, /^scrypt\$131072\$8\$1\$[\w-]+\$[\w-]+$/);
   assert.notEqual(h1, h2, "cada hash lleva su propia sal");
   assert.ok(verifyPassword("Cielo-Azul-2026", h1));
   assert.ok(!verifyPassword("cielo-azul-2026", h1));

@@ -38,6 +38,15 @@ export function Flag({ code, size = 22 }: { code: CountryCode; size?: number }) 
           <circle cx="12" cy="12" r="2.2" fill="#F6B40E" />
         </svg>
       );
+    case "CL":
+      return (
+        <svg {...common}>
+          <rect width="24" height="12" fill="#fff" />
+          <rect y="12" width="24" height="12" fill="#D52B1E" />
+          <rect width="10" height="12" fill="#0039A6" />
+          <circle cx="5" cy="6" r="2" fill="#fff" />
+        </svg>
+      );
     case "BR":
       return (
         <svg {...common}>

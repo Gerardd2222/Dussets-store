@@ -1,5 +1,6 @@
 import "server-only";
 import { readDb } from "./store.ts";
+import { basePer1000, tiersOf } from "./domain/robux.ts";
 import { annualSavingPct, isMember, membershipPrice } from "./domain/perks.ts";
 
 /** Planes y estado de la membresía para la página y la cuenta. */
@@ -23,8 +24,8 @@ export async function membershipInfo(userId: string | null) {
     // Precios de Robux por Gamepass para la comparación de la página.
     robux: (() => {
       const p = db.settings.robuxPricing.COP;
-      const t = p?.tiers?.gamepass?.[0];
-      return p && t ? { normal: p.minorPerRobux.gamepass, tierFrom: t.fromRobux, tierUnit: t.minorPerRobux } : null;
+      const t = p ? tiersOf("gamepass", p)[0] : undefined;
+      return p && t ? { normal1000: basePer1000("gamepass", p), tierFrom: t.fromRobux, tier1000: t.per1000 } : null;
     })(),
   };
 }

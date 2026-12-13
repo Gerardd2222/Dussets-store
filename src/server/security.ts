@@ -1,30 +1,73 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { DomainError } from "./errors.ts";
+import { adminToken } from "./config.ts";
+import { cookieName, cookieOptions, createSession, readSession, revokeSession } from "./sessions.ts";
+
+// ---------- IP del cliente ----------
+// x-forwarded-for lo puede escribir el propio cliente: la primera entrada es falsificable. Se usa la IP
+// que pone la plataforma (x-real-ip en Vercel/nginx) o, si no, la última entrada (la del proxy más cercano).
+
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  const real = h.get("x-real-ip")?.trim();
+  if (real) return real.slice(0, 64);
+  const xff = h.get("x-forwarded-for");
+  if (xff) return (xff.split(",").pop() ?? "").trim().slice(0, 64) || "local";
+  return "local";
+}
+
+// ---------- Registro de actividad sospechosa ----------
+// Queda en la auditoría (visible en /admin → Auditoría) con el prefijo "security.". Nunca guarda
+// contraseñas, códigos ni tokens: solo el tipo de evento, la IP y un detalle corto.
+
+const recentEvents = new Map<string, number>();
+export async function securityEvent(kind: string, detail = ""): Promise<void> {
+  const ip = await clientIp().catch(() => "local");
+  // Sin inundar la auditoría: como máximo un registro igual por IP y minuto.
+  const key = `${kind}:${ip}`;
+  const now = Date.now();
+  if ((recentEvents.get(key) ?? 0) > now - 60_000) return;
+  recentEvents.set(key, now);
+  if (recentEvents.size > 10_000) recentEvents.clear();
+  console.warn("[seguridad]", kind, ip, detail.slice(0, 120));
+  try {
+    const { mutateDb, audit } = await import("./store.ts");
+    await mutateDb((db) => audit(db, `ip:${ip}`, `security.${kind}`, detail.slice(0, 200)));
+  } catch {
+    /* el registro nunca debe tumbar la petición */
+  }
+}
 
 // ---------- Límite de peticiones en memoria (por IP y acción) ----------
-// Suficiente para la demo en un solo proceso. Con varias instancias se mueve a Redis.
+// Suficiente para una sola instancia. Con varias instancias se mueve a Redis (ver SECURITY_AUDIT.md).
 
 const buckets = new Map<string, { count: number; reset: number }>();
+const MAX_BUCKETS = 50_000;
 
 // Solo para entornos de prueba: RATE_LIMIT_SCALE multiplica los límites. En producción se ignora.
 const SCALE = process.env.NODE_ENV === "production" ? 1 : Math.max(1, Number(process.env.RATE_LIMIT_SCALE) || 1);
 
 export async function rateLimit(action: string, maxBase: number, windowMs: number): Promise<boolean> {
   const max = maxBase * SCALE;
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "local").trim();
+  const ip = await clientIp();
   const key = `${action}:${ip}`;
   const now = Date.now();
+  // Memoria acotada: se descartan las ventanas vencidas (y, si aun así hay demasiadas, todas).
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, v] of buckets) if (v.reset < now) buckets.delete(k);
+    if (buckets.size > MAX_BUCKETS) buckets.clear();
+  }
   const b = buckets.get(key);
   if (!b || b.reset < now) {
     buckets.set(key, { count: 1, reset: now + windowMs });
     return true;
   }
   b.count += 1;
+  if (b.count === max + 1) void securityEvent("rate_limited", action);
   return b.count <= max;
 }
 
@@ -43,61 +86,32 @@ export async function sameOrigin(): Promise<boolean> {
 }
 
 // ---------- Sesión de administración ----------
+// También guardada en el servidor (ver sessions.ts): cerrar sesión la revoca de verdad.
 
-const COOKIE = "ds_admin";
-const MAX_AGE = 60 * 60 * 8;
-
-function secret(): string {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET debe tener al menos 32 caracteres");
-  return s;
-}
-
-function sign(payload: string): string {
-  return createHmac("sha256", secret()).update(payload).digest("base64url");
-}
+const ADMIN_MAX_AGE = 60 * 60 * 8;
 
 export function checkAdminToken(token: string): boolean {
-  const expected = process.env.ADMIN_TOKEN;
-  if (!expected || expected.length < 16) return false;
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  const expected = adminToken();
+  if (!expected) return false;
+  // Se comparan los SHA-256 (misma longitud siempre): sin atajos por longitud ni por contenido.
+  const a = createHash("sha256").update(token).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
 }
 
 export async function startAdminSession(): Promise<void> {
-  const exp = Date.now() + MAX_AGE * 1000;
-  const payload = `admin.${exp}`;
-  (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-    maxAge: MAX_AGE,
-  });
+  const token = await createSession("admin", "admin", ADMIN_MAX_AGE);
+  (await cookies()).set(cookieName("admin"), token, cookieOptions("admin", ADMIN_MAX_AGE));
 }
 
 export async function endAdminSession(): Promise<void> {
-  (await cookies()).delete(COOKIE);
+  const jar = await cookies();
+  await revokeSession(jar.get(cookieName("admin"))?.value);
+  jar.delete(cookieName("admin"));
 }
 
 export async function isAdmin(): Promise<boolean> {
-  const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return false;
-  const i = raw.lastIndexOf(".");
-  const payload = raw.slice(0, i);
-  const sig = raw.slice(i + 1);
-  let good: string;
-  try {
-    good = sign(payload);
-  } catch {
-    return false;
-  }
-  const a = Buffer.from(sig);
-  const b = Buffer.from(good);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-  const exp = Number(payload.split(".")[1]);
-  return Number.isFinite(exp) && exp > Date.now();
+  return !!(await readSession("admin", (await cookies()).get(cookieName("admin"))?.value));
 }
 
 // ---------- Respuestas de error uniformes ----------
@@ -124,14 +138,24 @@ export const tooMany = () =>
 
 // ---------- Envoltorio de rutas ----------
 
-type Guard = { write?: boolean; limit?: [action: string, max: number, windowMs: number] };
+type Guard = { write?: boolean; limit?: [action: string, max: number, windowMs: number]; maxBodyBytes?: number };
+
+/** Tamaño máximo del cuerpo de una petición JSON (las rutas normales mandan unos pocos KB). */
+const DEFAULT_MAX_BODY = 32 * 1024;
 
 /**
  * Aplica las comprobaciones comunes (mismo origen en escrituras, límite de peticiones) y convierte
  * errores en respuestas uniformes. Sin caché: los datos de la tienda cambian con cada pedido.
  */
 export async function api(guard: Guard, fn: () => Promise<unknown>): Promise<NextResponse> {
-  if (guard.write && !(await sameOrigin())) return forbidden();
+  if (guard.write && !(await sameOrigin())) {
+    void securityEvent("csrf_blocked", "escritura desde otro origen");
+    return forbidden();
+  }
+  if (guard.write) {
+    const len = Number((await headers()).get("content-length") ?? 0);
+    if (len > (guard.maxBodyBytes ?? DEFAULT_MAX_BODY)) return NextResponse.json({ error: "too_large", message: "La petición es demasiado grande." }, { status: 413 });
+  }
   if (guard.limit && !(await rateLimit(...guard.limit))) return tooMany();
   try {
     const data = await fn();

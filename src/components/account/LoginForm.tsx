@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, AtSign } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
+import { safeNextPath } from "@/lib/safeNext";
 
 type Mode = "login" | "register" | "forgot" | "code";
 
@@ -50,7 +51,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next");
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/cuenta";
+  const safeNext = safeNextPath(next);
   const { refreshSession } = useStore();
   const [mode, setMode] = useState<Mode>(params.get("modo") === "registro" ? "register" : initialMode);
   const [identifier, setIdentifier] = useState("");

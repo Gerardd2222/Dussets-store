@@ -103,7 +103,7 @@ test("el precio de un ítem sale de los Robux oficiales y la tarifa de Dussets; 
 });
 
 test("tramo de Gamepass: 27 por Robux y 26 desde 2.000; miembros desde 1.000", async () => {
-  const { quoteRobux, robuxForBudget, unitPrice, PASS_POLICY_2026 } = await import("../src/server/domain/robux.ts");
+  const { quoteRobux, robuxForBudget, pricePer1000, PASS_POLICY_2026 } = await import("../src/server/domain/robux.ts");
   const p = { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPerRobux: 26 }] } };
   assert.equal(quoteRobux(1_000, "gamepass", p).totalMinor, 27_000);
   assert.equal(quoteRobux(1_999, "gamepass", p).totalMinor, 1_999 * 27);
@@ -112,9 +112,31 @@ test("tramo de Gamepass: 27 por Robux y 26 desde 2.000; miembros desde 1.000", a
   assert.equal(q.discountMinor, 2_000, "el ahorro se muestra como descuento");
   assert.equal(quoteRobux(10_000, "gamepass", p).totalMinor, 260_000);
   assert.equal(quoteRobux(2_000, "group", p).totalMinor, 50_000, "Grupo no cambia");
-  assert.equal(unitPrice(1_000, "gamepass", p, { tierFromOverride: 1_000 }), 26, "Plus: desde 1.000");
+  assert.equal(pricePer1000(1_000, "gamepass", p, { tierFromOverride: 1_000 }), 26_000, "Plus: desde 1.000");
   assert.equal(quoteRobux(1_000, "gamepass", p, PASS_POLICY_2026, { tierFromOverride: 1_000 }).totalMinor, 26_000);
   // Con presupuesto se aprovecha el tramo: 52.000 alcanza para 2.000 (y no para 1.925 a 27).
   assert.equal(robuxForBudget(52_000, "gamepass", p)!.net, 2_000);
   assert.equal(robuxForBudget(51_999, "gamepass", p)!.net, 1_925);
+});
+
+
+test("precios por moneda: 1.000 Robux por Gamepass y desde 2.000", async () => {
+  const { quoteRobux } = await import("../src/server/domain/robux.ts");
+  const { DEFAULT_SETTINGS } = { DEFAULT_SETTINGS: (await import("../src/server/domain/robuxPrices.ts")).ROBUX_PRICES };
+  const cases: Array<[string, number, number]> = [
+    ["COP", 27_000, 26_000],
+    ["MXN", 15_300, 14_800],
+    ["USD", 780, 750],
+    ["ARS", 1_262_200, 1_215_500],
+    ["PEN", 2_681, 2_582],
+    ["CLP", 7_914, 7_620],
+  ];
+  for (const [cur, normal, tier] of cases) {
+    const p = DEFAULT_SETTINGS[cur as "COP"]!;
+    assert.equal(quoteRobux(1_000, "gamepass", p).totalMinor, normal, `${cur} 1.000`);
+    assert.equal(quoteRobux(2_000, "gamepass", p).totalMinor, tier * 2, `${cur} 2.000 al precio rebajado`);
+    assert.equal(quoteRobux(1_999, "gamepass", p).totalMinor, Math.floor((1_999 * normal + 500) / 1000), `${cur} 1.999 sin rebaja`);
+  }
+  // 153,00 MXN por 1.000: 333 Robux = 50,949 → 50,95 MXN (redondeo al centavo)
+  assert.equal(quoteRobux(333, "gamepass", DEFAULT_SETTINGS.MXN!).totalMinor, 5_095);
 });

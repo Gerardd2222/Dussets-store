@@ -119,7 +119,7 @@ test("membresía: primer mes 8.000, activa al pagar, cupón de bienvenida y reno
   await deliverAll(goods.code);
   const me = (await M.call("/api/me")).json.summary;
   const paid = goods.quote.subtotalMinor - goods.quote.discountMinor;
-  assert.equal(me.wallet.money.find((m) => m.unit === "COP").available, Math.floor((paid * 100) / 10000) + Math.floor((paid * 200) / 10000), "1 % + 2 % de Plus");
+  assert.equal(me.wallet.money.find((m) => m.unit === "COP").available, Math.floor((paid * 100) / 10000) + Math.floor((paid * info.rules.cashbackBonusBps) / 10000), "1 % + el extra de Plus");
 });
 
 test("reseñas: general una vez al mes, verificada por pedido y moderadas", async () => {

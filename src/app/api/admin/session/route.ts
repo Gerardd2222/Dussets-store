@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkAdminToken, endAdminSession, errorResponse, forbidden, rateLimit, sameOrigin, startAdminSession, tooMany } from "@/server/security";
+import { checkAdminToken, endAdminSession, errorResponse, forbidden, rateLimit, sameOrigin, securityEvent, startAdminSession, tooMany } from "@/server/security";
 
 export async function POST(req: Request) {
   if (!(await sameOrigin())) return forbidden();
@@ -8,6 +8,7 @@ export async function POST(req: Request) {
   try {
     const { token } = z.object({ token: z.string().min(1).max(200) }).parse(await req.json());
     if (!checkAdminToken(token)) {
+      await securityEvent("admin_login_failed");
       return NextResponse.json({ error: "auth", message: "Clave incorrecta" }, { status: 401 });
     }
     await startAdminSession();
