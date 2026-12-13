@@ -12,8 +12,8 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 
 | Integración | Estado actual | Qué falta |
 |---|---|---|
-| Pasarela de pagos | **Adaptador de prueba** (`src/server/payments/testProvider.ts`) con webhooks firmados | Elegir proveedor; implementar `PaymentProvider` en un adaptador nuevo; credenciales; webhook real |
-| Métodos por país (Nequi, Bancolombia, Binance, PayPal…) | Listados, sin integración | Lo define el proveedor elegido; mostrar un logo no equivale a integrar |
+| Pasarelas de pago | **Wompi, Mercado Pago y dLocal Go integrados** (`src/server/payments/gateways/`), más el adaptador de prueba. Ver `docs/pagos.md` | Crear cuentas, poner claves de sandbox en `.env.local`, registrar los webhooks y probar un pago de sandbox de punta a punta en cada una |
+| Métodos simulados (Nequi, Bancolombia, Binance, PayPal sueltos) | Solo en modo demostración | Nequi, PSE y Bancolombia ya llegan por Wompi. Binance y PayPal no tienen integración |
 | Roblox (lectura) | **Real**: usuarios, avatares, experiencias, pases, precios | Nada para leer. Para producción: límites de uso de Roblox y caché compartida |
 | Roblox (comprar pases / pagar desde grupo) | Manual, por la cola de entregas | Cuenta compradora de Dussets y procedimiento operativo; no hay API autorizada para automatizarlo |
 | Entrega de ítems de juegos | Cola manual con evidencia | Procedimiento verificado por juego y producto (hoy **0 de 620** verificados) |
@@ -21,6 +21,13 @@ Revisado el 2026-12-13, después de implementar catálogo de juegos, flujo de Ro
 | IA del asistente | Respuestas por reglas sobre las guías | `AI_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` en el servidor |
 | PostgreSQL | Esquema en `prisma/schema.prisma` | `DATABASE_URL`, instalar Prisma, reimplementar `readDb/mutateDb` con transacciones |
 | Redis | No hace falta con una instancia | Rate limit y caché compartidos al escalar |
+
+## Pagos: antes de cobrar en producción
+
+- **Términos de cada pasarela.** Revisar con Wompi, Mercado Pago y dLocal Go que aceptan vender bienes virtuales de videojuegos; si no, pueden congelar fondos.
+- **Facturación electrónica (DIAN).** Toda venta en Colombia necesita factura electrónica; falta proveedor (Alegra, Siigo, etc.).
+- **Comisiones.** `settings.paymentFees` está en 0 para las pasarelas: decidir si se trasladan al cliente o se absorben (referencia de PagoKit: Wompi 2,65 % + $900; Mercado Pago 3,49 %).
+- **Stripe no aplica:** no abre cuentas a comercios de Colombia.
 
 ## Datos y reglas que Dussets debe definir
 

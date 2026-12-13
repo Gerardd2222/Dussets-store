@@ -20,8 +20,11 @@
 | `catalog.ts` | Juegos, productos públicos, búsqueda, recomendaciones. |
 | `roblox/gateway.ts` | Adaptador de Roblox: real (timeouts, caché acotada, 429 con espera) y simulado. |
 | `robux.ts` | Calculadora, búsqueda de destinatario y pases, verificación guardada en el servidor. |
-| `payments/provider.ts` | Contrato `PaymentProvider`: `listMethods`, `quoteFees`, `createPayment`, `getPaymentStatus`, `verifyWebhook`, `refund`. |
-| `payments/testProvider.ts` | Adaptador de prueba con estado propio y webhooks HMAC. Se sustituye por el real. |
+| `payments/provider.ts` | Contrato `PaymentProvider`: `configured`, `chargesRealMoney`, `listMethods`, `quoteFees`, `createPayment`, `handleWebhook`, `refund`. |
+| `payments/registry.ts` | Pasarelas disponibles, método → pasarela, `canCharge` (en modo demo solo claves sandbox). |
+| `payments/gateways/` | Wompi, Mercado Pago, dLocal Go; `signatures.ts` con las firmas puras (probadas). Ver `docs/pagos.md`. |
+| `payments/webhookRoute.ts` | Manejo común de `/api/webhooks/{wompi,mercadopago,dlocalgo}`: firma, re-consulta, eventos idempotentes. |
+| `payments/testProvider.ts` | Adaptador de prueba con estado propio y webhooks HMAC (métodos simulados del modo demo). |
 | `checkout.ts` | Cotización, pedido idempotente, intentos de pago, webhooks, entregas, reembolsos, beneficios. |
 | `account.ts` | Resumen, billetera, notificaciones derivadas de datos reales. |
 | `assistant.ts`, `help/articles.ts` | Asistente (IA configurable o reglas) y centro de ayuda versionado. |

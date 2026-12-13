@@ -54,7 +54,7 @@ export async function POST(req: Request) {
         result = await fulfillmentAction("admin", a.code, a.lineId, { action: a.step, note: a.note });
         break;
       case "refund":
-        result = await refundOrder("admin", a.code, a.reason);
+        result = await refundOrder("admin", a.code, a.reason, new URL(req.url).origin);
         break;
       case "product":
         result = await updateProduct(a.product, "admin");

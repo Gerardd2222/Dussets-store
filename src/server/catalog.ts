@@ -1,4 +1,5 @@
 import "server-only";
+import { usableMethodIds } from "./payments/registry.ts";
 import { readDb, type Db, type Game, type Product } from "./store.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
@@ -167,12 +168,13 @@ export async function getProduct(gameSlug: string, productSlug: string, currency
   const sold = soldCounts(db);
   const all = db.products.filter((p) => p.gameSlug === gameSlug && visible(p)).map((p) => toPublicProduct(p, currency, db, sold));
   const product = all.find((p) => p.key === raw.key)!;
+  const usable = usableMethodIds();
   return {
     game: summarize(g, all),
     product,
     detailImage: raw.images?.detail ?? null,
     recommendations: recommend(product, all, raw.related),
-    paymentMethods: db.paymentMethods.filter((m) => m.enabled).map((m) => ({ id: m.id, name: m.name, currencies: m.currencies })),
+    paymentMethods: db.paymentMethods.filter((m) => m.enabled && usable.has(m.id)).map((m) => ({ id: m.id, name: m.name, currencies: m.currencies })),
     commerceEnabled: commerceEnabled(),
     supportHours: db.settings.supportHours,
   };

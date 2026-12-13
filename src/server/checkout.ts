@@ -19,7 +19,8 @@ import {
 import { DomainError, commerceEnabled } from "./errors.ts";
 import { toPublicProduct } from "./catalog.ts";
 import { assertVerificationUsable, lookupRecipient, recheckPass } from "./robux.ts";
-import { paymentProvider } from "./payments/testProvider.ts";
+import { listAllMethods, providerById, providerForMethod, canCharge } from "./payments/registry.ts";
+import { GatewayError } from "./payments/gateways/common.ts";
 import type { ProviderEvent } from "./payments/provider.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { quoteRobux } from "./domain/robux.ts";
@@ -34,7 +35,7 @@ import {
   type AttemptStatus,
   type FulfillmentStatus,
 } from "./domain/lifecycle.ts";
-import type { CountryCode, PaymentMethodId } from "./domain/catalogSeed.ts";
+import { PAYMENT_METHOD_IDS, type CountryCode, type PaymentMethodId } from "./domain/catalogSeed.ts";
 
 const now = () => new Date().toISOString();
 
@@ -68,15 +69,14 @@ export const quoteSchema = z.object({
 export type QuoteInput = z.infer<typeof quoteSchema>;
 
 async function feeOptions(db: Db, country: CountryCode, currency: CurrencyCode, base: number): Promise<FeeOption[]> {
-  const provider = paymentProvider();
-  const methods = await provider.listMethods({ country, currency, amountMinor: base });
+  const methods = await listAllMethods({ country, currency, amountMinor: base });
   const out: FeeOption[] = [];
   for (const m of methods) {
     if (!m.available) {
       out.push({ method: m.method, name: m.name, available: false, reason: m.reason, feeMinor: 0, totalMinor: base });
       continue;
     }
-    const { feeMinor } = await provider.quoteFees(m.method, base, currency);
+    const { feeMinor } = await providerForMethod(m.method).quoteFees(m.method, base, currency);
     out.push({ method: m.method, name: m.name, available: true, feeMinor, totalMinor: base + feeMinor });
   }
   void db;
@@ -177,7 +177,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
 
 export const placeOrderSchema = z.object({
   quoteId: z.string().min(3).max(80),
-  paymentMethod: z.enum(["nequi", "bancolombia", "binance", "paypal"]),
+  paymentMethod: z.enum(PAYMENT_METHOD_IDS),
   useBalance: z.boolean(),
   acceptTerms: z.literal(true, { message: "Acepta las condiciones para continuar" }),
   idempotencyKey: z.string().uuid(),
@@ -282,24 +282,42 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
 async function startAttempt(orderId: string, origin: string) {
   const db = await readDb();
   const order = db.orders.find((o) => o.id === orderId)!;
-  const provider = paymentProvider();
+  const provider = providerForMethod(order.accepted.paymentMethod);
+  if (!canCharge(provider)) throw new DomainError("paymentMethod", "Ese método de pago no está disponible ahora. Elige otro.", 409);
   const attemptId = newId("pa_");
   const expiresAt = new Date(Math.min(Date.parse(order.paymentExpiresAt), Date.now() + db.settings.paymentTtlMinutes * 60_000)).toISOString();
-  const { providerRef, redirectUrl } = await provider.createPayment({
-    attemptId,
-    orderCode: order.code,
-    amountMinor: order.accepted.totalMinor,
-    currency: order.currency,
-    method: order.accepted.paymentMethod,
-    expiresAt,
-    returnUrl: `${origin}/cuenta/pedidos/${order.code}`,
-  });
+  const user = db.users.find((u) => u.id === order.userId);
+  let created;
+  try {
+    created = await provider.createPayment({
+      attemptId,
+      orderCode: order.code,
+      amountMinor: order.accepted.totalMinor,
+      currency: order.currency,
+      country: order.country,
+      method: order.accepted.paymentMethod,
+      description: `Dussets ${order.code}: ${order.lines.length === 1 ? order.lines[0]!.name : `${order.lines.length} productos`}`,
+      payerEmail: user?.email ?? null,
+      expiresAt,
+      returnUrl: `${process.env.PUBLIC_URL?.replace(/\/+$/, "") || origin}/cuenta/pedidos/${order.code}`,
+      origin,
+    });
+  } catch (e) {
+    if (e instanceof GatewayError) {
+      console.error("[payments] createPayment", { gateway: e.gateway, code: e.code });
+      throw new DomainError("gateway", "La pasarela de pago no respondió. Tu pedido quedó guardado: vuelve a intentar el pago en un momento.", 502);
+    }
+    throw e;
+  }
+  const { providerRef, redirectUrl } = created;
   await mutateDb((d) => {
     const attempt: PaymentAttempt = {
       id: attemptId,
       orderId,
       provider: provider.id,
       providerRef,
+      externalId: created.externalId ?? null,
+      redirectUrl,
       method: order.accepted.paymentMethod,
       amountMinor: order.accepted.totalMinor,
       currency: order.currency,
@@ -326,8 +344,8 @@ export async function resumePayment(userId: string, code: string, origin: string
   if (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded") return { code, redirectUrl: `/cuenta/pedidos/${code}` };
   const active = db.attempts.find((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
   if (active) {
-    const provider = paymentProvider();
-    return { code, redirectUrl: provider.id === "test" ? `/pago/prueba/${active.providerRef}` : `/cuenta/pedidos/${code}` };
+    // Mismo intento activo: se vuelve a la misma página de pago, sin crear otro cobro.
+    return { code, redirectUrl: active.redirectUrl ?? `/cuenta/pedidos/${code}` };
   }
   if (Date.now() - Date.parse(o.createdAt) > 24 * 3_600_000) throw new DomainError("too_old", "Este pedido ya no se puede pagar. Haz uno nuevo para cotizar de nuevo.", 409);
   await recheckGamepassLines(o.lines);
@@ -401,16 +419,28 @@ function markUnpaid(db: Db, o: Order, to: "failed" | "expired", actor: OrderEven
 export async function processProviderEvent(ev: ProviderEvent): Promise<{ outcome: "applied" | "ignored_stale" | "rejected" | "duplicate"; detail: string }> {
   return mutateDb((db) => {
     if (db.webhooks.some((w) => w.id === ev.id)) return { outcome: "duplicate" as const, detail: "Evento ya procesado" };
+    const attempt = db.attempts.find((a) => a.providerRef === ev.providerRef);
     const record = (outcome: "applied" | "ignored_stale" | "rejected", detail: string) => {
-      db.webhooks.unshift({ id: ev.id, provider: paymentProvider().id, receivedAt: now(), type: ev.type, providerRef: ev.providerRef, outcome, detail });
+      db.webhooks.unshift({ id: ev.id, provider: attempt?.provider ?? "desconocido", receivedAt: now(), type: ev.type, providerRef: ev.providerRef, outcome, detail });
       if (db.webhooks.length > 5000) db.webhooks.length = 5000;
       return { outcome, detail };
     };
-    const attempt = db.attempts.find((a) => a.providerRef === ev.providerRef);
     if (!attempt) return record("rejected", "Referencia desconocida");
     const order = db.orders.find((o) => o.id === attempt.orderId)!;
+    // Id del pago en la pasarela: se guarda la primera vez para consultarlo y reembolsarlo.
+    if (ev.externalId && !attempt.externalId) attempt.externalId = ev.externalId;
+    if (ev.type === "payment.pending") return record("applied", "Pago aún pendiente en la pasarela");
     if (ev.type.startsWith("refund.")) {
-      const r = attempt.refunds.find((x) => x.id === ev.refundId);
+      let r = attempt.refunds.find((x) => x.id === ev.refundId);
+      if (!r && ev.type === "refund.succeeded" && attempt.status === "succeeded" && (order.payment === "paid" || order.payment === "refund_pending")) {
+        // Reembolso o anulación hecho directamente en el panel de la pasarela: se registra igual.
+        r = { id: ev.refundId ?? `externo:${ev.id}`, amountMinor: ev.amountMinor, status: "pending", at: now(), reason: "Hecho desde el panel de la pasarela" };
+        attempt.refunds.push(r);
+        if (order.payment === "paid") {
+          order.payment = "refund_pending";
+          event(order, { area: "refund", status: "requested", actor: "provider", note: r.reason });
+        }
+      }
       if (!r) return record("rejected", "Reembolso desconocido");
       if (r.status !== "pending") return record("ignored_stale", "Reembolso ya resuelto");
       r.status = ev.type === "refund.succeeded" ? "succeeded" : "failed";
@@ -595,7 +625,7 @@ function finishRefund(db: Db, o: Order, actor: OrderEvent["actor"]) {
   audit(db, actor, "order.refunded", o.code);
 }
 
-export async function refundOrder(actor: string, code: string, reason: string) {
+export async function refundOrder(actor: string, code: string, reason: string, origin = "http://localhost:3000") {
   const db = await readDb();
   const o = db.orders.find((x) => x.code === code);
   if (!o) throw new DomainError("not_found", "Pedido no encontrado.", 404);
@@ -613,7 +643,20 @@ export async function refundOrder(actor: string, code: string, reason: string) {
     await mutateDb((d) => finishRefund(d, d.orders.find((y) => y.id === o.id)!, "admin"));
     return { status: "refunded" };
   }
-  const r = await paymentProvider().refund(attempt.providerRef, attempt.amountMinor, reason);
+  const provider = providerById(attempt.provider);
+  if (!provider) throw new DomainError("gateway", "La pasarela de este pago ya no está disponible.", 409);
+  let r;
+  try {
+    r = await provider.refund({ providerRef: attempt.providerRef, externalId: attempt.externalId ?? null, amountMinor: attempt.amountMinor, currency: attempt.currency }, reason, origin);
+  } catch (e) {
+    // El reembolso no salió: el pedido vuelve a "pagado" y queda registrado.
+    await mutateDb((d) => {
+      const x = d.orders.find((y) => y.id === o.id)!;
+      if (canPay(x.payment, "paid")) x.payment = "paid";
+      event(x, { area: "refund", status: "failed", actor: "system", note: e instanceof GatewayError ? `${e.gateway}: ${e.code}` : "error" });
+    });
+    throw new DomainError("gateway", "La pasarela no aceptó el reembolso. Revisa el pago en su panel.", 502);
+  }
   await mutateDb((d) => {
     const a = d.attempts.find((y) => y.id === attempt.id)!;
     a.refunds.push({ id: r.refundId, amountMinor: attempt.amountMinor, status: "pending", at: now(), reason });

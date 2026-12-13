@@ -249,6 +249,10 @@ export interface PaymentAttempt {
   orderId: string;
   provider: string;
   providerRef: string;
+  /** Id del pago en la pasarela (llega al crear el pago o en el primer aviso). */
+  externalId?: string | null;
+  /** Página de pago de la pasarela, para retomar el mismo intento sin crear otro cobro. */
+  redirectUrl?: string;
   method: PaymentMethodId;
   amountMinor: number;
   currency: CurrencyCode;
@@ -584,7 +588,14 @@ async function load(): Promise<Db> {
       await persist(db);
       return db;
     }
-    return raw as unknown as Db;
+    const db = raw as unknown as Db;
+    // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
+    const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
+    if (missing.length) {
+      db.paymentMethods = [...missing, ...db.paymentMethods];
+      await persist(db);
+    }
+    return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
     seeding ??= (async () => {

@@ -15,6 +15,9 @@ const LOGO: Partial<Record<PaymentMethodId, string>> = {
 };
 
 const DETAIL: Record<PaymentMethodId, string> = {
+  wompi: "Nequi, PSE, botón Bancolombia o tarjeta, en COP",
+  mercadopago: "PSE, tarjeta o Efecty, en COP",
+  dlocalgo: "Tarjeta o transferencia, en COP",
   nequi: "Transferencia desde la app, en COP",
   bancolombia: "Transferencia o QR, en COP",
   binance: "Pago en USDT",

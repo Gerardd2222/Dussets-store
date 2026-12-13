@@ -1,4 +1,5 @@
 import "server-only";
+import { usableMethodIds } from "./payments/registry.ts";
 import { z } from "zod";
 import { readDb, mutateDb, newId, audit, type Review, type Db } from "./store.ts";
 import type { CountryCode, DeliveryMethodId } from "./domain/catalogSeed.ts";
@@ -38,10 +39,11 @@ export async function getCatalog(): Promise<PublicCatalog> {
   for (const [cur, p] of Object.entries(db.settings.robuxPricing)) {
     if (p) robuxLimits[cur as CurrencyCode] = { min: p.min, max: p.max, perRobux: p.minorPerRobux };
   }
+  const usable = usableMethodIds();
   return {
     countries: db.countries,
     deliveryMethods: db.deliveryMethods.filter((m) => m.enabled),
-    paymentMethods: db.paymentMethods.filter((m) => m.enabled),
+    paymentMethods: db.paymentMethods.filter((m) => m.enabled && usable.has(m.id)),
     packages: db.prices.map((p) => ({ amount: p.amount, method: p.method, currency: p.currency, priceMinor: p.available ? p.priceMinor : null, available: p.available })),
     amounts,
     commerceEnabled: commerceEnabled(),

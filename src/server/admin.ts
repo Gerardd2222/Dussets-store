@@ -1,4 +1,5 @@
 import "server-only";
+import { gatewayStatus } from "./payments/registry.ts";
 import { z } from "zod";
 import { audit, mutateDb, readDb, type GiftingStatus, type Product } from "./store.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
@@ -30,6 +31,7 @@ export async function getAdminData() {
     settings: db.settings,
     audit: db.audit.slice(0, 80),
     webhooks: db.webhooks.slice(0, 30),
+    gateways: gatewayStatus(),
     conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
     games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),
     products: db.products.map((p) => ({

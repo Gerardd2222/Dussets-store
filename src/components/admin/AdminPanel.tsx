@@ -24,6 +24,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   orders: Array<PublicOrderV2 & { email: string | null }>;
   queue: QueueItem[];
   webhooks: WebhookEvent[];
+  gateways?: Array<{ id: string; configured: boolean; realMoney: boolean; canCharge: boolean }>;
   conversations: Conversation[];
   games: Array<Game & { products: number }>;
   products: AdminProduct[];
@@ -481,9 +482,13 @@ function SettingsTab({ data, act }: { data: AdminData; act: Act }) {
       </div>
       <fieldset className="field" style={{ border: 0, padding: 0 }}>
         <legend>Métodos de pago visibles</legend>
-        {data.paymentMethods.map((p) => (
-          <label key={p.id} className="check"><input type="checkbox" checked={!!pm[p.id]} onChange={(e) => setPm({ ...pm, [p.id]: e.target.checked })} /> {p.name}</label>
-        ))}
+        {data.paymentMethods.map((p) => {
+          const g = data.gateways?.find((x) => x.id === p.id);
+          const status = !g ? "simulado" : !g.configured ? "sin credenciales" : !g.canCharge ? "claves de producción bloqueadas (modo demo)" : g.realMoney ? "producción" : "sandbox";
+          return (
+            <label key={p.id} className="check"><input type="checkbox" checked={!!pm[p.id]} onChange={(e) => setPm({ ...pm, [p.id]: e.target.checked })} /> {p.name} <span className="field__hint">· {status}</span></label>
+          );
+        })}
       </fieldset>
       <fieldset className="field" style={{ border: 0, padding: 0 }}>
         <legend>Métodos de entrega visibles</legend>

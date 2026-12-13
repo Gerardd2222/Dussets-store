@@ -2,7 +2,9 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { CreatePaymentInput, PaymentProvider, ProviderEvent, ProviderMethod, ProviderPaymentStatus } from "./provider.ts";
+import type { AttemptRef, CreatePaymentInput, PaymentProvider, ProviderEvent, ProviderMethod, ProviderPaymentStatus } from "./provider.ts";
+import { DEMO_METHOD_IDS } from "../domain/catalogSeed.ts";
+import { commerceEnabled } from "../errors.ts";
 import type { CurrencyCode } from "../domain/money.ts";
 import type { CountryCode, PaymentMethodId } from "../domain/catalogSeed.ts";
 import { readDb } from "../store.ts";
@@ -59,23 +61,29 @@ export function signTestEvent(body: string, at = Math.floor(Date.now() / 1000)):
 }
 
 export const testProvider: PaymentProvider & {
+  verifyWebhook(rawBody: string, headers: Headers): Promise<ProviderEvent | null>;
+  getPaymentStatus(ref: string): Promise<{ status: string; amountMinor: number; currency: string } | null>;
   sandbox(ref: string): Promise<SandboxPayment | null>;
   settle(ref: string, outcome: "succeeded" | "failed" | "expired"): Promise<ProviderEvent | null>;
   eventFor(ref: string, type: ProviderEvent["type"], amountOverride?: number): Promise<ProviderEvent | null>;
 } = {
   id: "test",
   live: false,
+  methods: DEMO_METHOD_IDS,
+  // Solo existe en la demostración: con comercio real no se ofrece.
+  chargesRealMoney: () => false,
+  configured: () => !commerceEnabled(),
 
   async listMethods({ country, currency }: { country: CountryCode; currency: CurrencyCode; amountMinor: number }): Promise<ProviderMethod[]> {
     const db = await readDb();
     return db.paymentMethods
-      .filter((m) => m.enabled)
+      .filter((m) => m.enabled && DEMO_METHOD_IDS.includes(m.id))
       .map((m) => {
         if (!m.countries.includes(country)) return { method: m.id, name: m.name, available: false, reason: "No disponible en tu país" };
         if (!m.currencies.includes(currency)) {
           return { method: m.id, name: m.name, available: false, reason: `Cobra en ${m.currencies.join("/")}; Dussets aún no publica precios en esa moneda` };
         }
-        return { method: m.id, name: m.name, available: true };
+        return { method: m.id, name: `${m.name} (simulado)`, available: true };
       });
   },
 
@@ -93,7 +101,7 @@ export const testProvider: PaymentProvider & {
     return { providerRef: ref, redirectUrl: `/pago/prueba/${ref}` };
   },
 
-  async getPaymentStatus(ref) {
+  async getPaymentStatus(ref: string) {
     const s = await load();
     const p = s[ref];
     if (!p) return null;
@@ -101,7 +109,12 @@ export const testProvider: PaymentProvider & {
     return { status, amountMinor: p.amountMinor, currency: p.currency };
   },
 
-  async verifyWebhook(rawBody, headers) {
+  async handleWebhook(rawBody, headers) {
+    const ev = await this.verifyWebhook(rawBody, headers);
+    return ev ? [ev] : null;
+  },
+
+  async verifyWebhook(rawBody: string, headers: Headers): Promise<ProviderEvent | null> {
     const header = headers.get("x-ds-signature") ?? "";
     const m = header.match(/^t=(\d+),v1=([a-f0-9]{64})$/);
     if (!m) return null;
@@ -119,7 +132,9 @@ export const testProvider: PaymentProvider & {
     }
   },
 
-  async refund(ref, amountMinor) {
+  async refund(attempt: AttemptRef) {
+    const ref = attempt.providerRef;
+    const amountMinor = attempt.amountMinor;
     const id = `tr_${crypto.randomUUID().slice(0, 12)}`;
     const ok = await mutate((s) => {
       const p = s[ref];
@@ -152,7 +167,4 @@ export const testProvider: PaymentProvider & {
   },
 };
 
-export function paymentProvider(): PaymentProvider {
-  // Única opción en esta fase. Un proveedor real se añade como otro adaptador y se elige con PAYMENT_PROVIDER.
-  return testProvider;
-}
+
