@@ -1,5 +1,6 @@
 import { api } from "@/server/security";
 import { currentUser, requireUser } from "@/server/auth";
+import { requestCurrency } from "@/server/prefs";
 import { assistantInfo, chat, chatSchema, conversationsFor } from "@/server/assistant";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,6 @@ export async function GET() {
 export async function POST(req: Request) {
   return api({ write: true, limit: ["assistant", 20, 60_000] }, async () => {
     const u = await requireUser();
-    return { conversation: await chat(u, chatSchema.parse(await req.json())) };
+    return { conversation: await chat(u, chatSchema.parse(await req.json()), await requestCurrency()) };
   });
 }

@@ -11,6 +11,7 @@ import type { Conversation } from "@/server/store";
 type Tab = "home" | "messages" | "help";
 type Info = { ai: boolean; model: string | null; helpVersion: string };
 
+const QUICK_QUESTIONS = ["¿Cuánto cuestan 1.000 Robux?", "¿Cómo va mi pedido?", "¿Cuándo llegan mis Robux?", "¿Cómo pongo el precio exacto del pase?", "Robux pendientes", "Hablar con una persona"];
 const FAQ_SLUGS = ["cuando-llega", "pago-y-entrega", "precio-exacto", "compra-por-grupo", "entrega-en-juego", "reembolsos", "seguridad"];
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
@@ -65,8 +66,10 @@ export function AssistantWidget() {
 
   useEffect(() => {
     const onEvent = (e: Event) => {
-      const q = (e as CustomEvent<{ question?: string }>).detail?.question;
+      const d = (e as CustomEvent<{ question?: string; tab?: string }>).detail;
+      const q = d?.question;
       setOpen(true);
+      if (d?.tab === "mensajes") setTab("messages");
       if (q) {
         setDraft(q);
         setTab("messages");
@@ -205,7 +208,14 @@ export function AssistantWidget() {
                       <span className="as-who">{whoAnswers}</span>
                     </div>
                     <div className="as-chat__log" aria-live="polite">
-                      {current.messages.length === 0 && <p className="muted as-empty">Pregunta por un producto, por cuánto cuestan tus Robux o por un pedido (con su código DS-…).</p>}
+                      {current.messages.length === 0 && (
+                        <>
+                          <p className="muted as-empty">Pregunta por el precio de tus Robux, por un producto o por tu pedido.</p>
+                          <div className="as-chips">
+                            {QUICK_QUESTIONS.map((q) => <button key={q} type="button" onClick={() => void send(q)} disabled={sending}>{q}</button>)}
+                          </div>
+                        </>
+                      )}
                       {current.messages.map((m) => (
                         <div key={m.id} className={`msg msg--${m.role}`}>
                           {m.role === "agent" && <small className="msg__who">Equipo Dussets</small>}

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit, mutateDb, newId, readDb, type User } from "./store.ts";
 import { DomainError } from "./errors.ts";
+import { emailProvider, loginCodeEmail, resetPasswordEmail, sendEmail } from "./email.ts";
 import { sessionSecret } from "./config.ts";
 import { linkReferral, REF_COOKIE } from "./referrals.ts";
 import { cookieName, cookieOptions, createSession, createSessionIn, readSession, revokeAllIn, revokeSession } from "./sessions.ts";
@@ -24,7 +25,18 @@ const secret = () => sessionSecret();
 
 const hashCode = (email: string, code: string) => createHash("sha256").update(`${secret()}:${email}:${code}`).digest("hex");
 
-export const emailDeliveryConfigured = () => !!process.env.EMAIL_PROVIDER;
+export const emailDeliveryConfigured = () => emailProvider() !== null;
+
+/**
+ * Dirección pública para los enlaces de los correos. En producción SOLO PUBLIC_URL: tomarla de la
+ * petición permitiría a un atacante, con una cabecera Host falsa, recibir el enlace de otra persona.
+ */
+function publicBase(origin: string): string {
+  const env = process.env.PUBLIC_URL?.replace(/\/+$/, "");
+  if (env) return env;
+  if (process.env.NODE_ENV === "production") throw new DomainError("config", "Falta PUBLIC_URL para enviar correos.", 503);
+  return origin.replace(/\/+$/, "");
+}
 /**
  * Atajos de la demo (mostrar el código o el enlace en pantalla): SOLO fuera de producción. En producción,
  * mostrarlos dejaría entrar a cualquier cuenta escribiendo su correo. Sin correo conectado, en producción
@@ -36,7 +48,7 @@ const NO_EMAIL = "Esta opción necesita el envío de correos, que aún no está 
 export const requestCodeSchema = z.object({ email: z.string().trim().toLowerCase().max(254).email("Escribe un correo válido") });
 export const verifyCodeSchema = requestCodeSchema.extend({ code: z.string().trim().regex(/^\d{6}$/, "El código tiene 6 dígitos") });
 
-export async function requestLoginCode(email: string): Promise<{ demoCode: string | null }> {
+export async function requestLoginCode(email: string, origin = "http://localhost:3000"): Promise<{ demoCode: string | null }> {
   if (!emailDeliveryConfigured() && !demoShortcuts()) throw new DomainError("email_unavailable", NO_EMAIL, 503);
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   await mutateDb((db) => {
@@ -44,7 +56,10 @@ export async function requestLoginCode(email: string): Promise<{ demoCode: strin
     db.loginCodes.push({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_TTL_MS).toISOString(), attempts: 0 });
   });
   if (emailDeliveryConfigured()) {
-    // Punto de integración: enviar `code` por correo con el proveedor elegido. No se devuelve al navegador.
+    // El código viaja solo por correo; nunca al navegador.
+    await sendEmail(loginCodeEmail({ to: email, code, base: publicBase(origin), minutes: CODE_TTL_MS / 60_000 })).catch(() => {
+      throw new DomainError("email_failed", "No pudimos enviar el correo. Intenta de nuevo en un momento.", 502);
+    });
     return { demoCode: null };
   }
   return { demoCode: code };
@@ -189,9 +204,17 @@ export async function requestPasswordReset(email: string, origin: string): Promi
     audit(db, "system", "user.reset_requested", u.id);
     return u.id;
   });
-  const link = `${(process.env.PUBLIC_URL || origin).replace(/\/+$/, "")}/entrar/restablecer?token=${token}`;
+  const base = publicBase(origin);
+  const link = `${base}/entrar/restablecer?token=${token}`;
   if (emailDeliveryConfigured()) {
-    // Punto de integración: enviar `link` por correo si userId existe. Nunca se devuelve al navegador.
+    // El enlace viaja solo por correo y solo a la dirección de la cuenta; la respuesta es igual exista o no.
+    if (userId) {
+      const db = await readDb();
+      const u = db.users.find((x) => x.id === userId);
+      await sendEmail(resetPasswordEmail({ to: email, link, base, username: u?.username, minutes: RESET_TTL_MS / 60_000 })).catch(() => {
+        console.error("[correo] no se pudo enviar la recuperación");
+      });
+    }
     return { demoLink: null };
   }
   return { demoLink: userId ? link : null };

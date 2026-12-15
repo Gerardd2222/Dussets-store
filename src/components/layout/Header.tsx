@@ -4,14 +4,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Bell, ChevronDown, Gamepad2, Globe, LogIn, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Bell, ChevronDown, Gamepad2, Globe, LogIn, Menu, Search, ShoppingBag } from "lucide-react";
 import { Brand } from "./Brand";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { Money } from "@/components/ui/Money";
 import { GamePicker } from "@/components/shop/GamePicker";
+import { SideMenu } from "./SideMenu";
 import type { SearchHit } from "@/server/catalog";
 import type { Notification } from "@/server/account";
 import type { CurrencyCode } from "@/server/domain/money";
+import type { CountryCode } from "@/server/domain/catalogSeed";
+import { Flag } from "@/components/ui/Flag";
 
 function useOutside(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -167,18 +170,29 @@ const CURRENCY_NAMES: Record<CurrencyCode, string> = {
   USDT: "USDT",
 };
 
+/** Bandera de la moneda: la del país; USD y USDT usan el símbolo global. */
+const CURRENCY_FLAG: Record<CurrencyCode, CountryCode> = { COP: "CO", MXN: "MX", PEN: "PE", ARS: "AR", CLP: "CL", BRL: "BR", USD: "GL", USDT: "GL" };
+function CurrencyFlag({ currency }: { currency: CurrencyCode }) {
+  if (currency === "USDT") return <span className="cur-flag cur-flag--usdt" aria-hidden="true">₮</span>;
+  if (currency === "USD") return <span className="cur-flag cur-flag--usd" aria-hidden="true">$</span>;
+  return <Flag code={CURRENCY_FLAG[currency]} size={18} />;
+}
+
 function PrefsMenu() {
   const { currency, setCurrency, language, catalog } = useStore();
   const [open, setOpen] = useState(false);
+  // El texto del botón se pinta tras hidratar: la moneda puede venir de una preferencia guardada.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const close = useCallback(() => setOpen(false), []);
   const ref = useOutside(open, close);
   const currencies = [...new Set(catalog.countries.flatMap((c) => c.currencies))];
   const priced = new Set(Object.keys(catalog.robuxLimits));
   return (
     <div className="pop-wrap" ref={ref}>
-      <button type="button" className="chip-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label={`Moneda ${currency}, idioma Español`}>
-        <Globe size={16} aria-hidden="true" />
-        <span>{currency}</span>
+      <button type="button" className="chip-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label={mounted ? `Moneda ${currency}, idioma Español` : "Moneda e idioma"}>
+        {mounted ? <CurrencyFlag currency={currency} /> : <Globe size={16} aria-hidden="true" />}
+        <span suppressHydrationWarning>{mounted ? currency : ""}</span>
         <span className="chip-btn__sep" aria-hidden="true">·</span>
         <span>ES</span>
         <ChevronDown size={14} aria-hidden="true" />
@@ -190,6 +204,7 @@ function PrefsMenu() {
             {currencies.map((c) => (
               <label key={c} className="radio-row">
                 <input type="radio" name="currency" checked={currency === c} onChange={() => setCurrency(c)} />
+                <CurrencyFlag currency={c} />
                 <span>
                   {c} <small>{CURRENCY_NAMES[c]}</small>
                 </span>
@@ -312,7 +327,7 @@ const LINKS = [
 
 export function Header() {
   const pathname = usePathname();
-  const { cartCount, setCartOpen, user, sessionLoaded } = useStore();
+  const { cartCount, setCartOpen, user, sessionLoaded, catalog } = useStore();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -340,6 +355,9 @@ export function Header() {
       <header className="hdr" data-solid={!onHome || scrolled || menu}>
         <div className="hdr__in">
           <a className="skip-link" href="#contenido">Saltar al contenido</a>
+          <button type="button" className="icon-btn hdr__menu" aria-expanded={menu} aria-controls="menu-lateral" aria-label="Abrir menú" onClick={() => setMenu(true)}>
+            <Menu size={20} aria-hidden="true" />
+          </button>
           <Brand />
           <nav aria-label="Principal" className="hdr__nav">
             <ul>
@@ -380,9 +398,6 @@ export function Header() {
                 <LogIn size={16} aria-hidden="true" /> Entrar
               </Link>
             ))}
-            <button type="button" className="icon-btn hdr__only-m" aria-expanded={menu} aria-controls="menu-movil" aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu((m) => !m)}>
-              {menu ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-            </button>
           </div>
         </div>
         {mobileSearch && (
@@ -392,20 +407,9 @@ export function Header() {
         )}
       </header>
 
-      {menu && (
-        <div className="msheet" id="menu-movil">
-          <nav aria-label="Menú móvil">
-            <ul>
-              <li><button type="button" onClick={() => { setMenu(false); setPicker(true); }}>Juegos</button></li>
-              <li><Link href="/robux">Comprar Robux</Link></li>
-              <li><Link href="/resenas">Reseñas</Link></li>
-              <li><Link href="/ayuda">Ayuda</Link></li>
-              <li><Link href={user ? "/cuenta" : "/entrar"}>{user ? <><User size={16} aria-hidden="true" /> Mi cuenta</> : "Entrar"}</Link></li>
-            </ul>
-          </nav>
-          <PrefsMenu />
-        </div>
-      )}
+      <SideMenu open={menu} onClose={() => setMenu(false)} onGames={() => setPicker(true)} supportHours={catalog.settings.supportHours}>
+        <div className="hdr__only-m"><PrefsMenu /></div>
+      </SideMenu>
 
       <GamePicker open={picker} onClose={() => setPicker(false)} />
     </>

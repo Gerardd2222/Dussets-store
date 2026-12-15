@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Imágenes de los correos: las cargan clientes de correo de otros dominios.
+      { source: "/email/:path*", headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }] },
+    ];
   },
 };
 

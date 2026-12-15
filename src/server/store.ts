@@ -270,6 +270,8 @@ export interface Order {
   idempotencyKey: string;
   history: OrderEvent[];
   reviewed: boolean;
+  /** El cliente lo canceló antes de pagar. */
+  cancelledAt?: string | null;
 }
 
 export interface PaymentAttempt {

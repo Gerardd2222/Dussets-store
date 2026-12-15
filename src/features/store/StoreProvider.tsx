@@ -132,8 +132,10 @@ function writeJson(key: string, value: unknown) {
 const isLine = (x: unknown): x is CartLine =>
   !!x && typeof x === "object" && ((x as CartLine).kind === "item" || (x as CartLine).kind === "robux") && typeof (x as CartLine).id === "string";
 
-export function StoreProvider({ catalog, children }: { catalog: PublicCatalog; children: ReactNode }) {
-  const [prefs, setPrefs] = useState<Prefs>({ country: "CO", currency: "COP", language: "es", method: "group", amount: null });
+export function StoreProvider({ catalog, initialCurrency = "COP", children }: { catalog: PublicCatalog; initialCurrency?: CurrencyCode; children: ReactNode }) {
+  // La moneda inicial es la de la cookie que también lee el servidor: así lo que se dibuja en el servidor y
+  // en el navegador coincide (evita el error de hidratación al cambiar de moneda).
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ country: catalog.countries.find((c) => c.currencies.includes(initialCurrency))?.code ?? "CO", currency: initialCurrency, language: "es", method: "group", amount: null }));
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -157,8 +159,8 @@ export function StoreProvider({ catalog, children }: { catalog: PublicCatalog; c
           method: saved.method === "gamepass" ? "gamepass" : "group",
         }));
       }
-    } else {
-      // Sugerencia de país solo en la primera visita; nunca cambia una compra en curso.
+    } else if (!/(?:^|;\s*)ds_currency=/.test(document.cookie)) {
+      // Sugerencia de país solo en la primera visita (sin moneda elegida); nunca cambia una compra en curso.
       const c = catalog.countries.find((x) => x.code === suggestCountry());
       if (c) setPrefs((p) => ({ ...p, country: c.code, currency: c.currencies[0]! }));
     }

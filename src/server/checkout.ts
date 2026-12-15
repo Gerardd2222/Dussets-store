@@ -377,6 +377,7 @@ export async function resumePayment(userId: string, code: string, origin: string
   const o = db.orders.find((x) => x.code === code);
   if (!o || o.userId !== userId) throw new DomainError("not_found", "Pedido no encontrado.", 404);
   if (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded") return { code, redirectUrl: `/cuenta/pedidos/${code}` };
+  if (o.cancelledAt) throw new DomainError("cancelled", "Cancelaste este pedido. Haz uno nuevo para comprar.", 409);
   const active = db.attempts.find((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
   if (active) {
     // Mismo intento activo: se vuelve a la misma página de pago, sin crear otro cobro.
@@ -737,6 +738,31 @@ export async function refundOrder(actor: string, code: string, reason: string, o
 
 // ---------- Lectura ----------
 
+/**
+ * El cliente cancela un pedido que aún no pagó. Nunca si hay un cobro abierto en una pasarela real
+ * (el pago podría completarse después); los intentos del proveedor de prueba se cierran con el pedido.
+ */
+export async function cancelOrder(userId: string, code: string) {
+  return mutateDb((db) => {
+    const o = db.orders.find((x) => x.code === code.toUpperCase());
+    if (!o || o.userId !== userId) throw new DomainError("not_found", "Pedido no encontrado.", 404);
+    if (o.cancelledAt) return { code: o.code, cancelled: true };
+    if (!["pending", "failed", "expired"].includes(o.payment)) throw new DomainError("payment", "Este pedido ya está pagado: no se puede cancelar desde aquí. Escríbenos si necesitas un reembolso.", 409);
+    const open = db.attempts.filter((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
+    if (open.some((a) => a.provider !== "test")) {
+      throw new DomainError("open_payment", "Tu pago sigue abierto en la pasarela. Si no lo completas, vence solo en unos minutos y entonces podrás cancelarlo.", 409);
+    }
+    for (const a of open) if (canAttempt(a.status, "cancelled")) a.status = "cancelled";
+    for (const l of o.lines) if (canFulfill(l.fulfillment, "cancelled")) l.fulfillment = "cancelled";
+    // Saldo reservado para este pedido: se libera.
+    for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "void";
+    o.cancelledAt = now();
+    event(o, { area: "order", status: "cancelled", actor: "customer" });
+    audit(db, userId, "order.cancel", o.code);
+    return { code: o.code, cancelled: true };
+  });
+}
+
 export function publicOrder(o: Order, db: Db) {
   const attempts = db.attempts.filter((a) => a.orderId === o.id).map((a) => ({ id: a.id, status: a.status, createdAt: a.createdAt, expiresAt: a.expiresAt, amountMinor: a.amountMinor, method: a.method }));
   return {
@@ -749,7 +775,8 @@ export function publicOrder(o: Order, db: Db) {
     lines: o.lines,
     payment: o.payment,
     paymentExpiresAt: o.paymentExpiresAt,
-    status: overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
+    status: o.cancelledAt ? ("cancelled" as const) : overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
+    cancelledAt: o.cancelledAt ?? null,
     history: o.history,
     attempts,
     rewards: db.ledger.filter((e) => e.orderId === o.id).map((e) => ({ kind: e.kind, unit: e.unit, amount: e.amount, status: e.status, note: e.note })),

@@ -91,6 +91,9 @@ Pruebas al cerrar: 36/36 unitarias, 33/33 de recorridos (24 funcionales y 9 de s
 ### B7 · Baja · Memoria del limitador sin tope
 - El mapa de límites podía crecer sin fin con IP falsas. Ahora está acotado a 50.000 entradas y se limpia.
 
+### B8 · Baja · Enlace de recuperación construido con la cabecera Host
+- Al añadir el envío real del correo, el enlace se armaba con el dominio de la petición: un atacante podía pedir la recuperación de otra persona con una cabecera Host falsa y hacer que el correo apuntara a su sitio. Ahora el enlace usa siempre `PUBLIC_URL`; en producción, sin `PUBLIC_URL`, la recuperación se niega (503). Verificado: el correo de prueba trae el dominio configurado, el enlace se usa una sola vez (segundo uso → 400).
+
 ## Revisado y correcto (sin cambios)
 
 | Control | Resultado |

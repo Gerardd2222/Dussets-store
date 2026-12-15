@@ -9,11 +9,13 @@ import "@/styles/theme.css";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { MOTION_HEAD_SCRIPT } from "@/lib/motion/headScript";
 import { getCatalog } from "@/server/services";
+import { requestCurrency } from "@/server/prefs";
 import { StoreProvider } from "@/features/store/StoreProvider";
 import { Header } from "@/components/layout/Header";
 import { CartDrawer } from "@/components/shop/CartDrawer";
 import { Toasts } from "@/components/ui/Toasts";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { PendingPayNudge } from "@/components/account/PendingPayNudge";
 import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { DemoBanner } from "@/components/layout/DemoBanner";
@@ -55,13 +57,14 @@ export default async function RootLayout({ children, modal }: { children: React.
         {/* Decide el modo de movimiento antes de pintar (sistema o preferencia guardada) */}
         <Script id="motion-mode" strategy="beforeInteractive" nonce={nonce}>{MOTION_HEAD_SCRIPT}</Script>
         <MotionProvider>
-          <StoreProvider catalog={catalog}>
+          <StoreProvider catalog={catalog} initialCurrency={await requestCurrency()}>
             <Suspense><Header /></Suspense>
             <main id="contenido">{children}</main>
             {modal}
             <CartDrawer />
             <Toasts />
             <AssistantWidget />
+            <PendingPayNudge />
             {!catalog.commerceEnabled && <DemoBanner />}
             <Footer supportHours={catalog.settings.supportHours} />
           </StoreProvider>

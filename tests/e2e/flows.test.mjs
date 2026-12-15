@@ -295,12 +295,30 @@ test("un pago pendiente se retoma sin crear otro pedido", async () => {
   assert.ok(notes.some((n) => n.id === `${o.json.code}:pay` && n.cta === "Pagar"));
 });
 
+test("un pedido sin pagar se cancela y ya no se puede pagar", async () => {
+  const q = await A.call("/api/checkout/quote", { currency: "COP", country: "CO", itemRecipient: "demo_listo", lines: [{ kind: "item", productKey: "blox-fruits/fast-boats", quantity: 1 }] });
+  const o = await A.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "bancolombia", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+  const other = await B.call(`/api/orders/${o.json.code}/cancel`, {});
+  assert.equal(other.status, 404, "otra cuenta no puede cancelarlo");
+  const c = await A.call(`/api/orders/${o.json.code}/cancel`, {});
+  assert.equal(c.status, 200, c.text);
+  const after = (await A.call(`/api/orders/${o.json.code}`)).json.order;
+  assert.equal(after.status, "cancelled");
+  const pay = await A.call(`/api/orders/${o.json.code}/pay`, {});
+  assert.equal(pay.status, 409, "no se retoma un pedido cancelado");
+});
+
 // 12. Asistente
 test("el asistente usa datos reales y no muestra pedidos de otra cuenta", async () => {
   const mine = await A.call("/api/assistant", { text: `¿Cómo va mi pedido ${order}?` });
   assert.match(mine.json.conversation.messages.at(-1).text, /Reembolsado|reembols/i);
   const theirs = await B.call("/api/assistant", { text: `estado de ${order}` });
-  assert.match(theirs.json.conversation.messages.at(-1).text, /No hay un pedido/);
+  assert.match(theirs.json.conversation.messages.at(-1).text, /No encuentro el pedido/);
+  assert.doesNotMatch(theirs.json.conversation.messages.at(-1).text, /Reembols|Total/, "no filtra datos del pedido de otra cuenta");
+  const latest = await A.call("/api/assistant", { text: "¿Cómo va mi pedido?" });
+  assert.match(latest.json.conversation.messages.at(-1).text, /DS-[A-Z0-9]{6}/, "sin código, resume su pedido más reciente");
+  const pw = await A.call("/api/assistant", { text: "me pidieron la contraseña de roblox" });
+  assert.match(pw.json.conversation.messages.at(-1).text, /Nunca te pediremos/);
   const calc = await A.call("/api/assistant", { text: "cuánto cuestan 1000 robux por gamepass" });
   assert.match(calc.json.conversation.messages.at(-1).text, /27\.000/);
   const conv = (await B.call("/api/assistant")).json.conversations;
