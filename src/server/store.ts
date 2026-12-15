@@ -366,6 +366,8 @@ export interface FaqItem {
 
 export interface Settings {
   supportHours: string;
+  /** Comunidad: enlace de invitación de Discord e Instagram (vacío = no se muestra). */
+  community: { discordUrl: string | null; instagramUrl: string | null };
   supportTimezone: string;
   deliveredRobuxClaim: string | null;
   /** Tarifa de Dussets por Robux para ítems de juego, por moneda. */
@@ -454,8 +456,22 @@ const DEMO_REVIEWS: Array<Pick<Review, "name" | "rating" | "comment" | "country"
   { name: "Ke***n", rating: 5, comment: "Nunca me pidieron la contraseña. Solo el usuario de Roblox.", country: "CO" },
 ];
 
+export const SUPPORT_24H = "Todos los días, las 24 horas";
+
+/** Niveles por pedidos completados: beneficio pequeño que sube con cada nivel; Bronce no da beneficio. */
+export const DEFAULT_LEVELS: RewardRules["levels"] = [
+  { name: "Bronce", minOrders: 0, cashbackBonusBps: 0 },
+  { name: "Plata", minOrders: 3, cashbackBonusBps: 25 },
+  { name: "Oro", minOrders: 8, cashbackBonusBps: 50 },
+  { name: "Platino", minOrders: 15, cashbackBonusBps: 75 },
+  { name: "Diamante", minOrders: 30, cashbackBonusBps: 100 },
+];
+
+export const DEFAULT_COMMUNITY = { discordUrl: "https://discord.gg/NdnP8KdWJ", instagramUrl: null as string | null };
+
 export const DEFAULT_SETTINGS: Settings = {
-  supportHours: "Todos los días de 3:30 p. m. a 10:30 p. m.",
+  supportHours: SUPPORT_24H,
+  community: DEFAULT_COMMUNITY,
   supportTimezone: "America/Bogota",
   deliveredRobuxClaim: null,
   // 25 COP por Robux: la misma tarifa del paquete de 200 Robux por Grupo ($5.000).
@@ -467,11 +483,7 @@ export const DEFAULT_SETTINGS: Settings = {
   rewards: {
     cashbackBps: 100,
     xpPerMajorUnits: { unitMinor: 1_000, xp: 1 },
-    levels: [
-      { name: "Bronce", minXp: 0, cashbackBonusBps: 0 },
-      { name: "Plata", minXp: 500, cashbackBonusBps: 25 },
-      { name: "Oro", minXp: 2_000, cashbackBonusBps: 50 },
-    ],
+    levels: DEFAULT_LEVELS,
     demo: true,
   },
   quoteTtlMinutes: 15,
@@ -634,6 +646,11 @@ async function load(): Promise<Db> {
     db.sessions ??= [];
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
+    db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
+    // Soporte 24 horas (decisión de Dussets): solo cambia si seguía el horario anterior por defecto.
+    if (db.settings.supportHours === "Todos los días de 3:30 p. m. a 10:30 p. m.") db.settings.supportHours = SUPPORT_24H;
+    // Niveles por XP → niveles por pedidos completados.
+    if (db.settings.rewards.levels.some((l) => typeof (l as { minOrders?: number }).minOrders !== "number")) db.settings.rewards.levels = structuredClone(DEFAULT_LEVELS);
     db.settings.membership.wholesaleFromRobux ??= DEFAULT_MEMBERSHIP.wholesaleFromRobux;
     // El extra de Plus bajó de +2 % a +1 % (decisión de Dussets); solo se ajusta si seguía el valor anterior.
     if (db.settings.membership.cashbackBonusBps === 200) db.settings.membership.cashbackBonusBps = DEFAULT_MEMBERSHIP.cashbackBonusBps;

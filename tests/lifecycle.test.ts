@@ -33,8 +33,9 @@ const RULES: RewardRules = {
   cashbackBps: 100,
   xpPerMajorUnits: { unitMinor: 1_000, xp: 1 },
   levels: [
-    { name: "Bronce", minXp: 0, cashbackBonusBps: 0 },
-    { name: "Plata", minXp: 500, cashbackBonusBps: 50 },
+    { name: "Bronce", minOrders: 0, cashbackBonusBps: 0 },
+    { name: "Plata", minOrders: 3, cashbackBonusBps: 50 },
+    { name: "Oro", minOrders: 8, cashbackBonusBps: 75 },
   ],
   demo: true,
 };
@@ -59,8 +60,13 @@ test("los saldos no mezclan monedas y lo anulado no cuenta", () => {
 
 test("cashback, XP y niveles", () => {
   assert.equal(cashbackFor(25_000, 0, RULES), 250);
-  assert.equal(cashbackFor(25_000, 600, RULES), 375);
+  assert.equal(cashbackFor(25_000, 3, RULES), 375, "Plata: +0,5 %");
+  assert.equal(cashbackFor(25_000, 9, RULES), 437, "Oro: solo su beneficio, no se suma el de Plata");
   assert.equal(cashbackFor(25_000, 0, { ...RULES, cashbackBps: 0 }), 0);
   assert.equal(xpFor(25_999, RULES), 25);
-  assert.equal(levelFor(600, RULES).current.name, "Plata");
+  assert.equal(levelFor(0, RULES).current.name, "Bronce");
+  assert.equal(levelFor(0, RULES).current.cashbackBonusBps, 0, "el nivel inicial no da beneficio");
+  assert.equal(levelFor(5, RULES).current.name, "Plata");
+  assert.equal(levelFor(5, RULES).next?.name, "Oro");
+  assert.equal(levelFor(40, RULES).next, null);
 });

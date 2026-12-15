@@ -66,7 +66,7 @@ export default async function RootLayout({ children, modal }: { children: React.
             <AssistantWidget />
             <PendingPayNudge />
             {!catalog.commerceEnabled && <DemoBanner />}
-            <Footer supportHours={catalog.settings.supportHours} />
+            <Footer supportHours={catalog.settings.supportHours} discordUrl={catalog.settings.community?.discordUrl} />
           </StoreProvider>
         </MotionProvider>
       </body>

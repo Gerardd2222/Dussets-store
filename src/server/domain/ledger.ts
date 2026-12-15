@@ -51,23 +51,27 @@ export interface RewardRules {
   cashbackBps: number;
   /** XP por cada unidad mayor pagada (p. ej. por cada 1.000 COP). */
   xpPerMajorUnits: { unitMinor: number; xp: number };
-  levels: Array<{ name: string; minXp: number; cashbackBonusBps: number }>;
+  /**
+   * Niveles por pedidos completados (pagados y entregados, sin reembolso). Solo vale el beneficio del nivel
+   * actual: no se suman los de niveles anteriores, y el primero no da beneficio.
+   */
+  levels: Array<{ name: string; minOrders: number; cashbackBonusBps: number }>;
   /** Demo: los valores son de prueba hasta que Dussets defina sus reglas. */
   demo: boolean;
 }
 
-export function levelFor(xp: number, rules: RewardRules) {
-  const sorted = [...rules.levels].sort((a, b) => a.minXp - b.minXp);
+export function levelFor(completedOrders: number, rules: RewardRules) {
+  const sorted = [...rules.levels].sort((a, b) => a.minOrders - b.minOrders);
   let current = sorted[0]!;
-  for (const l of sorted) if (xp >= l.minXp) current = l;
-  const next = sorted.find((l) => l.minXp > xp) ?? null;
-  return { current, next, progress: next ? (xp - current.minXp) / (next.minXp - current.minXp) : 1 };
+  for (const l of sorted) if (completedOrders >= l.minOrders) current = l;
+  const next = sorted.find((l) => l.minOrders > completedOrders) ?? null;
+  return { current, next, progress: next ? (completedOrders - current.minOrders) / (next.minOrders - current.minOrders) : 1 };
 }
 
 /** Cashback de un pago, redondeado hacia abajo. Se calcula sobre lo pagado con dinero, no sobre saldo usado. */
-export function cashbackFor(paidMinor: number, xp: number, rules: RewardRules): number {
+export function cashbackFor(paidMinor: number, completedOrders: number, rules: RewardRules): number {
   if (paidMinor <= 0) return 0;
-  const bps = rules.cashbackBps + (rules.cashbackBps > 0 ? levelFor(xp, rules).current.cashbackBonusBps : 0);
+  const bps = rules.cashbackBps + (rules.cashbackBps > 0 ? levelFor(completedOrders, rules).current.cashbackBonusBps : 0);
   return Math.floor((paidMinor * bps) / 10_000);
 }
 

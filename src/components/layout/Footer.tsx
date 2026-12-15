@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Brand } from "./Brand";
 import { MotionToggle } from "@/components/motion/MotionToggle";
+import { DiscordIcon } from "@/components/account/SupportButtons";
 
-export function Footer({ supportHours }: { supportHours: string }) {
+export function Footer({ supportHours, discordUrl }: { supportHours: string; discordUrl?: string | null }) {
+  const always = /24 horas/i.test(supportHours);
   const year = new Date().getFullYear();
   return (
     <footer className="footer">
@@ -14,6 +16,11 @@ export function Footer({ supportHours }: { supportHours: string }) {
               Tienda independiente de Robux. No está afiliada, asociada ni respaldada por Roblox Corporation.
               Roblox y Robux son marcas de Roblox Corporation.
             </p>
+            {discordUrl && (
+              <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="footer__discord">
+                <DiscordIcon size={18} /> Únete a nuestro Discord
+              </a>
+            )}
           </div>
           <div className="footer__cols">
             <div>
@@ -38,10 +45,12 @@ export function Footer({ supportHours }: { supportHours: string }) {
             <div>
               <h3>Soporte</h3>
               <ul>
+                <li><Link href="/soporte">{always ? "Soporte 24/7" : "Contactar soporte"}</Link></li>
+                {discordUrl && <li><a href={discordUrl} target="_blank" rel="noopener noreferrer">Discord</a></li>}
                 <li><Link href="/terminos">Términos</Link></li>
                 <li><Link href="/privacidad">Privacidad</Link></li>
               </ul>
-              <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>{supportHours}, hora de Colombia.</p>
+              <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>{always ? `${supportHours}, con personas reales.` : `${supportHours}, hora de Colombia.`}</p>
               <MotionToggle />
             </div>
           </div>

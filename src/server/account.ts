@@ -5,17 +5,29 @@ import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus, OVERALL_LABEL, type OverallStatus } from "./domain/lifecycle.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { publicOrder, sweepExpired } from "./checkout.ts";
+import { completedOrdersOf } from "./robuxStore.ts";
+import { isMember } from "./domain/perks.ts";
 
 export async function walletFor(userId: string) {
   const db = await readDb();
   const all = balances(db.ledger, userId);
   const xp = all.find((b) => b.unit === "XP") ?? { unit: "XP" as const, available: 0, pending: 0 };
   const money = all.filter((b) => b.unit !== "XP");
-  const lvl = levelFor(xp.available, db.settings.rewards);
+  const completed = completedOrdersOf(db, userId);
+  const lvl = levelFor(completed, db.settings.rewards);
   return {
     money,
     xp,
-    level: { name: lvl.current.name, next: lvl.next?.name ?? null, nextAt: lvl.next?.minXp ?? null, progress: lvl.progress, bonusBps: lvl.current.cashbackBonusBps },
+    level: {
+      name: lvl.current.name,
+      completed,
+      next: lvl.next?.name ?? null,
+      nextAt: lvl.next?.minOrders ?? null,
+      ordersToNext: lvl.next ? lvl.next.minOrders - completed : 0,
+      nextBonusBps: lvl.next?.cashbackBonusBps ?? null,
+      progress: lvl.progress,
+      bonusBps: lvl.current.cashbackBonusBps,
+    },
     rules: db.settings.rewards,
     movements: db.ledger
       .filter((e) => e.userId === userId)
@@ -41,6 +53,30 @@ export async function accountSummary(user: User) {
       requiresAction: count(["requires_action"]),
     },
     recent: orders.slice(0, 5),
+    // Por pagar: el más reciente que aún se puede pagar (24 h).
+    toPay: orders.filter((o) => o.status === "awaiting_payment" && Date.now() - Date.parse(o.createdAt) < 86_400_000).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null,
+    stats: (() => {
+      const done = orders.filter((o) => o.status === "delivered" || o.status === "partially_delivered");
+      const robux = done.flatMap((o) => o.lines).filter((l) => l.kind === "robux" && l.fulfillment === "delivered").reduce((n, l) => n + (l.robux?.net ?? 0), 0);
+      const items = done.flatMap((o) => o.lines).filter((l) => l.kind === "item" && l.fulfillment === "delivered").reduce((n, l) => n + l.quantity, 0);
+      // Gasto por moneda (pedidos pagados que no se reembolsaron).
+      const spent = new Map<CurrencyCode, number>();
+      for (const o of orders) if (o.payment === "paid") spent.set(o.currency, (spent.get(o.currency) ?? 0) + o.accepted.totalMinor);
+      const games = new Map<string, number>();
+      for (const o of done) for (const l of o.lines) if (l.gameSlug) games.set(l.gameSlug, (games.get(l.gameSlug) ?? 0) + 1);
+      const fav = [...games.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      return {
+        robux,
+        items,
+        spent: [...spent.entries()].map(([currency, minor]) => ({ currency, minor })).sort((a, b) => b.minor - a.minor),
+        favoriteGame: fav ? { slug: fav, name: db.games.find((g) => g.slug === fav)?.name ?? fav } : null,
+      };
+    })(),
+    member: isMember(db.users.find((u) => u.id === user.id)?.membership) && db.settings.membership.enabled,
+    referral: { code: db.users.find((u) => u.id === user.id)?.referralCode ?? null, invited: db.users.filter((u) => u.referredBy === user.id).length },
+    levels: db.settings.rewards.levels,
+    community: db.settings.community,
+    supportHours: db.settings.supportHours,
     wallet: await walletFor(user.id),
   };
 }

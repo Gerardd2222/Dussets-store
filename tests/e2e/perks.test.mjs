@@ -137,3 +137,29 @@ test("reseñas: general una vez al mes, verificada por pedido y moderadas", asyn
   const page = await R.call("/resenas");
   assert.equal(page.status, 200);
 });
+
+test("niveles: suben con pedidos completados y solo vale el beneficio del nivel actual", async () => {
+  const C = client();
+  assert.equal((await register(C, "nivel")).status, 200);
+  const item = [{ kind: "item", productKey: "blox-fruits/fast-boats", quantity: 1 }];
+  let w = (await C.call("/api/me")).json.summary.wallet;
+  assert.equal(w.level.name, "Bronce");
+  assert.equal(w.level.bonusBps, 0, "Bronce no da beneficio");
+  // Un pedido pagado sin entregar no cuenta.
+  const pend = await buy(C, item, { itemRecipient: "demo_listo" });
+  w = (await C.call("/api/me")).json.summary.wallet;
+  assert.equal(w.level.completed, 0);
+  await deliverAll(pend.code);
+  for (let i = 0; i < 2; i++) await deliverAll((await buy(C, item, { itemRecipient: "demo_listo" })).code);
+  w = (await C.call("/api/me")).json.summary.wallet;
+  assert.equal(w.level.completed, 3);
+  assert.equal(w.level.name, "Plata");
+  assert.equal(w.level.bonusBps, 25);
+  assert.equal(w.level.next, "Oro");
+  assert.equal(w.level.ordersToNext, 5);
+  // El cuarto pedido ya recibe el extra de Plata (1 % base + 0,25 %).
+  const fourth = await buy(C, item, { itemRecipient: "demo_listo" });
+  const order = (await C.call(`/api/orders/${fourth.code}`)).json.order;
+  const cb = order.rewards.find((r) => r.kind === "cashback");
+  assert.equal(cb.amount, Math.floor((order.accepted.totalMinor * 125) / 10_000));
+});

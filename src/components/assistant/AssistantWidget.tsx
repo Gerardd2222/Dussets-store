@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Bot, ChevronRight, Coins, Gamepad2, HelpCircle, Home, Maximize2, MessageCircle, Minimize2, Plus, Search, Send, UserRound, X, BookOpen } from "lucide-react";
+import { Headphones, ArrowLeft, ArrowRight, Bot, ChevronRight, Coins, Gamepad2, HelpCircle, Home, Maximize2, MessageCircle, Minimize2, Plus, Search, Send, UserRound, X, BookOpen } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { LoginForm } from "@/components/account/LoginForm";
 import { HELP_ARTICLES, type HelpArticle } from "@/server/help/articles";
 import type { Conversation } from "@/server/store";
+import { DiscordIcon } from "@/components/account/SupportButtons";
 
 type Tab = "home" | "messages" | "help";
 type Info = { ai: boolean; model: string | null; helpVersion: string };
@@ -33,7 +34,9 @@ function ArticleView({ a, onBack }: { a: HelpArticle; onBack: () => void }) {
 }
 
 export function AssistantWidget() {
-  const { user } = useStore();
+  const { user, catalog } = useStore();
+  const discord = catalog.settings.community?.discordUrl ?? null;
+  const always = /24 horas/i.test(catalog.settings.supportHours);
   const [open, setOpen] = useState(false);
   const [wide, setWide] = useState(false);
   const [tab, setTab] = useState<Tab>("home");
@@ -45,6 +48,8 @@ export function AssistantWidget() {
   const [err, setErr] = useState<string | null>(null);
   const [helpQ, setHelpQ] = useState("");
   const [article, setArticle] = useState<HelpArticle | null>(null);
+  // El cliente pidió una persona antes de escribir: su primer mensaje abre la conversación ya con el equipo.
+  const [wantHuman, setWantHuman] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
@@ -66,10 +71,11 @@ export function AssistantWidget() {
 
   useEffect(() => {
     const onEvent = (e: Event) => {
-      const d = (e as CustomEvent<{ question?: string; tab?: string }>).detail;
+      const d = (e as CustomEvent<{ question?: string; tab?: string; human?: boolean }>).detail;
       const q = d?.question;
       setOpen(true);
       if (d?.tab === "mensajes") setTab("messages");
+      if (d?.human) startHuman();
       if (q) {
         setDraft(q);
         setTab("messages");
@@ -97,6 +103,12 @@ export function AssistantWidget() {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [current?.messages.length, sending]);
 
+  function startHuman() {
+    setTab("messages");
+    setWantHuman(true);
+    setCurrent({ id: "", userId: "", createdAt: "", updatedAt: "", mode: "assistant", status: "open", orderCode: null, messages: [] });
+  }
+
   const send = async (text: string) => {
     const t = text.trim();
     if (!t || sending) return;
@@ -104,8 +116,9 @@ export function AssistantWidget() {
     setErr(null);
     setTab("messages");
     try {
-      const d = await apiFetch<{ conversation: Conversation }>("/api/assistant", { conversationId: current?.id ?? null, text: t });
+      const d = await apiFetch<{ conversation: Conversation }>("/api/assistant", { conversationId: current?.id || null, text: t, ...(wantHuman && !current?.id ? { human: true } : {}) });
       setCurrent(d.conversation);
+      setWantHuman(false);
       setDraft("");
       void load();
     } catch (e) {
@@ -116,7 +129,7 @@ export function AssistantWidget() {
   };
 
   const escalate = async () => {
-    if (!current) return;
+    if (!current?.id) return startHuman();
     try {
       const d = await apiFetch<{ conversation: Conversation }>("/api/assistant/escalate", { conversationId: current.id });
       setCurrent(d.conversation);
@@ -153,6 +166,18 @@ export function AssistantWidget() {
                   <input data-autofocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Escribe tu pregunta…" aria-label="Tu pregunta" />
                   <button className="icon-btn" aria-label="Enviar"><Send size={16} aria-hidden="true" /></button>
                 </form>
+                <div className="as-contact">
+                  <button type="button" className="as-contact__human" onClick={() => (user ? startHuman() : setTab("messages"))}>
+                    <span className="as-contact__ic"><Headphones size={20} aria-hidden="true" /></span>
+                    <span><strong>Hablar con una persona</strong><small>{always ? "Soporte real · 24/7" : catalog.settings.supportHours}</small></span>
+                    <span className="as-contact__live" aria-hidden="true" />
+                  </button>
+                  {discord && (
+                    <a href={discord} target="_blank" rel="noopener noreferrer" className="as-contact__discord">
+                      <DiscordIcon size={18} /> <span>Únete a nuestro Discord</span> <ArrowRight size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
                 <div className="as-quick">
                   <Link href="/robux" onClick={() => setOpen(false)}><Coins size={18} aria-hidden="true" /> Robux</Link>
                   <Link href="/juegos" onClick={() => setOpen(false)}><Gamepad2 size={18} aria-hidden="true" /> Juegos</Link>
@@ -208,11 +233,20 @@ export function AssistantWidget() {
                       <span className="as-who">{whoAnswers}</span>
                     </div>
                     <div className="as-chat__log" aria-live="polite">
-                      {current.messages.length === 0 && (
+                      {current.messages.length === 0 && wantHuman && (
+                        <div className="as-human-intro">
+                          <span className="as-human-intro__ic"><Headphones size={20} aria-hidden="true" /></span>
+                          <div>
+                            <strong>Te atiende una persona del equipo</strong>
+                            <p className="muted">Cuéntanos tu caso (y tu código DS-… si es un pedido). {always ? "Respondemos las 24 horas." : catalog.settings.supportHours}</p>
+                          </div>
+                        </div>
+                      )}
+                      {current.messages.length === 0 && !wantHuman && (
                         <>
                           <p className="muted as-empty">Pregunta por el precio de tus Robux, por un producto o por tu pedido.</p>
                           <div className="as-chips">
-                            {QUICK_QUESTIONS.map((q) => <button key={q} type="button" onClick={() => void send(q)} disabled={sending}>{q}</button>)}
+                            {QUICK_QUESTIONS.map((q) => <button key={q} type="button" onClick={() => (q === "Hablar con una persona" ? startHuman() : void send(q))} disabled={sending}>{q}</button>)}
                           </div>
                         </>
                       )}
@@ -222,7 +256,9 @@ export function AssistantWidget() {
                           {m.role === "assistant" && <small className="msg__who">{m.source === "ai" ? "Asistente (IA)" : "Respuesta automática"}</small>}
                           <p>{m.text}</p>
                           {m.links && m.links.length > 0 && (
-                            <div className="msg__links">{m.links.map((l) => <Link key={l.href} href={l.href} className="link" onClick={() => setOpen(false)}>{l.label} <ArrowRight size={12} aria-hidden="true" /></Link>)}</div>
+                            <div className="msg__links">{m.links.map((l) => (/^https:\/\//.test(l.href)
+                              ? <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">{l.label} <ArrowRight size={12} aria-hidden="true" /></a>
+                              : <Link key={l.href} href={l.href} className="link" onClick={() => setOpen(false)}>{l.label} <ArrowRight size={12} aria-hidden="true" /></Link>))}</div>
                           )}
                         </div>
                       ))}
@@ -231,11 +267,15 @@ export function AssistantWidget() {
                     </div>
                     {err && <p className="field__error" role="alert">{err}</p>}
                     <form className="as-ask as-ask--chat" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
-                      <input data-autofocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Escribe un mensaje" aria-label="Mensaje" maxLength={1000} />
+                      <input data-autofocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={wantHuman ? "Escribe tu caso para el equipo" : "Escribe un mensaje"} aria-label="Mensaje" maxLength={1000} />
                       <button className="icon-btn" aria-label="Enviar" disabled={sending}><Send size={16} aria-hidden="true" /></button>
                     </form>
-                    {current.id && current.mode !== "human" && (
-                      <button type="button" className="link-btn as-human" onClick={escalate}><UserRound size={14} aria-hidden="true" /> Hablar con una persona</button>
+                    {current.mode !== "human" && !wantHuman && (
+                      <button type="button" className="as-human-bar" onClick={escalate}>
+                        <Headphones size={16} aria-hidden="true" />
+                        <span><strong>Hablar con una persona</strong><small>{always ? "Soporte real 24/7" : "Equipo de soporte"}</small></span>
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </button>
                     )}
                   </div>
                 )}

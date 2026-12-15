@@ -325,6 +325,12 @@ test("el asistente usa datos reales y no muestra pedidos de otra cuenta", async 
   assert.ok(conv.every((c) => c.userId !== mine.json.conversation.userId), "B no ve conversaciones de A");
   const esc = await A.call("/api/assistant/escalate", { conversationId: mine.json.conversation.id });
   assert.equal(esc.json.conversation.mode, "human");
+  // Elegir "Hablar con una persona" antes de escribir: la conversación nace con el equipo y el bot no responde.
+  const direct = await A.call("/api/assistant", { text: "Necesito ayuda con mi pago", human: true });
+  assert.equal(direct.json.conversation.mode, "human");
+  assert.ok(!direct.json.conversation.messages.some((m) => m.role === "assistant"), "el asistente no responde por encima del equipo");
+  const disc = await A.call("/api/assistant", { text: "tienen discord?" });
+  assert.match(disc.json.conversation.messages.at(-1).text, /discord\.gg\//);
 });
 
 test("las escrituras exigen el mismo origen", async () => {

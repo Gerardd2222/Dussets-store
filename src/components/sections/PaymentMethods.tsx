@@ -102,7 +102,7 @@ export function PaymentMethods() {
                 <span className="trust__icon"><MessagesSquare size={20} aria-hidden="true" /></span>
                 <div>
                   <h3>Atención de personas</h3>
-                  <p>{catalog.settings.supportHours}, hora de Colombia.</p>
+                  <p>{/24 horas/i.test(catalog.settings.supportHours) ? `${catalog.settings.supportHours}: escríbenos cuando quieras.` : `${catalog.settings.supportHours}, hora de Colombia.`}</p>
                 </div>
               </li>
             </StaggerContainer>

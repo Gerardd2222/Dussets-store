@@ -106,8 +106,8 @@ export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux
             </li>
           )}
           <li data-hero-fact>
-            <strong><Clock size={18} aria-hidden="true" /> Todos los días</strong>
-            <span>{supportHours.replace("Todos los días de ", "Atención de ")}</span>
+            <strong><Clock size={18} aria-hidden="true" /> {/24 horas/i.test(supportHours) ? "Soporte 24/7" : "Todos los días"}</strong>
+            <span>{/24 horas/i.test(supportHours) ? "Personas reales, todos los días" : supportHours.replace("Todos los días de ", "Atención de ")}</span>
           </li>
           <li data-hero-fact>
             <strong><Globe2 size={18} aria-hidden="true" /> {currencies.length} monedas</strong>

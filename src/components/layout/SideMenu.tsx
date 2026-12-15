@@ -6,15 +6,17 @@ import { ArrowLeftRight, ChevronRight, Crown, Gamepad2, Gift, HelpCircle, LogIn,
 import { Dialog } from "@/components/ui/Dialog";
 import { RobuxIcon } from "@/components/ui/RobuxIcon";
 import { useStore } from "@/features/store/StoreProvider";
+import { DiscordIcon } from "@/components/account/SupportButtons";
 
-type Item = { href?: string; onClick?: () => void; icon: React.ReactNode; title: string; sub: string; needsAccount?: boolean };
+type Item = { href?: string; onClick?: () => void; icon: React.ReactNode; title: string; sub: string; needsAccount?: boolean; external?: boolean };
 
 /**
  * Menú lateral de Dussets: todo el sitio a un toque, agrupado por lo que la persona quiere hacer.
  * En computador complementa la barra de arriba; en el celular es la navegación principal.
  */
 export function SideMenu({ open, onClose, onGames, supportHours, children }: { open: boolean; onClose: () => void; onGames: () => void; supportHours: string; children?: React.ReactNode }) {
-  const { user } = useStore();
+  const { user, catalog } = useStore();
+  const discord = catalog.settings.community?.discordUrl ?? null;
   const pathname = usePathname();
   const groups: Array<{ title: string; items: Item[] }> = [
     {
@@ -46,7 +48,9 @@ export function SideMenu({ open, onClose, onGames, supportHours, children }: { o
       title: "Ayuda",
       items: [
         { href: "/ayuda", icon: <HelpCircle size={18} />, title: "Centro de ayuda", sub: "Guías paso a paso" },
-        { onClick: () => window.dispatchEvent(new CustomEvent("ds:assistant", { detail: { tab: "mensajes" } })), icon: <MessageCircle size={18} />, title: "Hablar con soporte", sub: supportHours },
+        { onClick: () => window.dispatchEvent(new CustomEvent("ds:assistant", { detail: { tab: "mensajes", human: !!user } })), icon: <MessageCircle size={18} />, title: "Hablar con soporte", sub: /24 horas/i.test(supportHours) ? "Una persona real · 24/7" : supportHours },
+        { href: "/soporte", icon: <HelpCircle size={18} />, title: "Todas las formas de contacto", sub: "Chat, Discord y guías" },
+        ...(discord ? [{ href: discord, external: true, icon: <DiscordIcon size={18} />, title: "Únete al Discord", sub: "Comunidad, sorteos y novedades" }] : []),
       ],
     },
   ];
@@ -88,7 +92,9 @@ export function SideMenu({ open, onClose, onGames, supportHours, children }: { o
                 );
                 return (
                   <li key={it.title}>
-                    {href ? (
+                    {href && it.external ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClose}>{body}</a>
+                    ) : href ? (
                       <Link href={href} className={pathname === it.href ? "is-on" : ""} aria-current={pathname === it.href ? "page" : undefined} onClick={onClose}>{body}</Link>
                     ) : (
                       <button type="button" onClick={() => go(it)}>{body}</button>

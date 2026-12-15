@@ -18,6 +18,11 @@ export function quoteOptionsFor(db: Db, userId: string | null | undefined): Quot
   return isMember(u?.membership) && db.settings.membership.enabled ? { tierFromOverride: db.settings.membership.wholesaleFromRobux } : {};
 }
 
+/** Pedidos completados de una persona: pagados y entregados por completo, sin reembolso ni cancelación. Suben el nivel. */
+export function completedOrdersOf(db: Db, userId: string): number {
+  return db.orders.filter((o) => o.userId === userId && !o.cancelledAt && o.payment === "paid" && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length;
+}
+
 /**
  * Datos de la página de Robux, calculados en el servidor:
  *  - precio de cada paquete por método (con el descuento por volumen que haya configurado);
@@ -58,8 +63,7 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
 
   let cashbackBps = db.settings.rewards.cashbackBps;
   if (userId && cashbackBps > 0) {
-    const xp = balances(db.ledger, userId).find((b) => b.unit === "XP")?.available ?? 0;
-    cashbackBps += levelFor(xp, db.settings.rewards).current.cashbackBonusBps;
+    cashbackBps += levelFor(completedOrdersOf(db, userId), db.settings.rewards).current.cashbackBonusBps;
   }
 
   return {

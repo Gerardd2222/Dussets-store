@@ -27,7 +27,7 @@ export interface PublicCatalog {
   packages: PublicPackage[];
   amounts: number[];
   commerceEnabled: boolean;
-  settings: Pick<Db["settings"], "supportHours" | "supportTimezone" | "deliveredRobuxClaim">;
+  settings: Pick<Db["settings"], "supportHours" | "supportTimezone" | "deliveredRobuxClaim" | "community">;
   faqs: Db["faqs"];
   robuxLimits: Partial<Record<CurrencyCode, { min: number; max: number; perRobux: Record<DeliveryMethodId, number>; per1000: Record<DeliveryMethodId, number> }>>;
   games: Array<{ slug: string; name: string; icon: string | null }>;
@@ -58,7 +58,7 @@ export async function getCatalog(): Promise<PublicCatalog> {
     ),
     amounts,
     commerceEnabled: commerceEnabled(),
-    settings: { supportHours: db.settings.supportHours, supportTimezone: db.settings.supportTimezone, deliveredRobuxClaim: db.settings.deliveredRobuxClaim },
+    settings: { supportHours: db.settings.supportHours, supportTimezone: db.settings.supportTimezone, deliveredRobuxClaim: db.settings.deliveredRobuxClaim, community: db.settings.community },
     faqs: db.faqs,
     robuxLimits,
     games: db.games.filter((g) => g.status === "published").map((g) => ({ slug: g.slug, name: g.name, icon: g.icon })),

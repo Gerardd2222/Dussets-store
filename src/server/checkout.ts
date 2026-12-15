@@ -1,4 +1,4 @@
-import { quoteOptionsFor } from "./robuxStore.ts";
+import { completedOrdersOf, quoteOptionsFor } from "./robuxStore.ts";
 import "server-only";
 import { z } from "zod";
 import {
@@ -453,8 +453,8 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   // Beneficios sobre lo pagado por productos (la membresía no genera cashback ni comisión).
   const membershipPart = o.lines.filter((l) => l.kind === "membership").reduce((s, l) => s + l.totalMinor, 0);
   const paid = Math.max(0, o.accepted.totalMinor - membershipPart);
-  const xpNow = balances(db.ledger, o.userId).find((b) => b.unit === "XP")?.available ?? 0;
-  const cb = cashbackFor(paid, xpNow, db.settings.rewards) + (plus ? bpsOf(paid, db.settings.membership.cashbackBonusBps) : 0);
+  // El nivel se mide con los pedidos ya completados (este todavía no cuenta).
+  const cb = cashbackFor(paid, completedOrdersOf(db, o.userId), db.settings.rewards) + (plus ? bpsOf(paid, db.settings.membership.cashbackBonusBps) : 0);
   // Comisión de quien invitó: pendiente hasta que el pedido se entregue por completo.
   const referrer = buyer?.referredBy ? db.users.find((u) => u.id === buyer.referredBy) : undefined;
   const commission = referrer && db.settings.referral.enabled ? bpsOf(paid, db.settings.referral.commissionBps) : 0;

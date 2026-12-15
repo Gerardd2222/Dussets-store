@@ -19,10 +19,12 @@ function supportOpenNow(): boolean {
 export function FaqSection({ faqs, supportHours }: { faqs: FaqItem[]; supportHours: string }) {
   const [open, setOpen] = useState<boolean | null>(null);
   useEffect(() => {
-    setOpen(supportOpenNow());
+    const always = /24 horas/i.test(supportHours);
+    setOpen(always || supportOpenNow());
+    if (always) return;
     const t = setInterval(() => setOpen(supportOpenNow()), 60_000);
     return () => clearInterval(t);
-  }, []);
+  }, [supportHours]);
 
   return (
     <section id="preguntas" aria-labelledby="faq-title">
@@ -38,7 +40,7 @@ export function FaqSection({ faqs, supportHours }: { faqs: FaqItem[]; supportHou
             <p>Escríbenos con tu código de pedido y te responde una persona del equipo.</p>
             <p className="hours">
               <span className={`dot${open ? " dot--on" : ""}`} aria-hidden="true" />
-              {open === null ? supportHours : open ? "Atendiendo ahora" : "Fuera de horario"} · {supportHours}, hora de Colombia
+              {open === null ? supportHours : open ? "Atendiendo ahora" : "Fuera de horario"} · {/24 horas/i.test(supportHours) ? supportHours : `${supportHours}, hora de Colombia`}
             </p>
             <div>
               <Link href="/cuenta/pedidos" className="btn btn--secondary">Ver mis pedidos</Link>

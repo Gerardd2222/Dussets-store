@@ -9,7 +9,7 @@ import { RobuxIcon } from "@/components/ui/RobuxIcon";
 import type { PublicOrderV2 } from "@/server/checkout";
 
 const KEY = "ds_nudge_dismissed";
-const HIDE_ON = ["/checkout", "/pago", "/cuenta/pedidos", "/entrar", "/admin"];
+const HIDE_ON = ["/checkout", "/pago", "/cuenta/pedidos", "/entrar", "/admin", "/soporte"];
 
 /**
  * Recordatorio discreto de un pedido sin pagar (el más reciente de las últimas 24 h). Se puede cerrar;
@@ -21,7 +21,7 @@ export function PendingPayNudge() {
   const router = useRouter();
   const [order, setOrder] = useState<PublicOrderV2 | null>(null);
   const [busy, setBusy] = useState(false);
-  const hidden = HIDE_ON.some((p) => pathname.startsWith(p));
+  const hidden = pathname === "/cuenta" || HIDE_ON.some((p) => pathname.startsWith(p)); // el Resumen ya muestra el aviso
 
   useEffect(() => {
     if (!user || hidden) return setOrder(null);
