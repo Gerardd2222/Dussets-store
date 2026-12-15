@@ -2,8 +2,9 @@ import type { Session } from "./sessions.ts";
 import { ROBUX_PRICES } from "./domain/robuxPrices.ts";
 import { DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, type MembershipPlan, type MembershipRules, type MembershipState, type ReferralRules } from "./domain/perks.ts";
 import "server-only";
-import { promises as fs, readFileSync } from "node:fs";
+import { promises as fs, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import {
   COUNTRIES,
   DELIVERY_METHODS,
@@ -93,9 +94,13 @@ export interface Product {
     provisionalClass: string;
   };
   reviewedAt: string;
+  /** Fecha en que se agregó desde la API de Roblox (pases nuevos). */
+  addedAt?: string;
   // ----- Campos que administra Dussets (la importación no los toca) -----
   published: boolean;
   availability: "available" | "unavailable";
+  /** La sincronización lo marcó no disponible porque Roblox dejó de venderlo (vuelve solo si Roblox lo vende otra vez). */
+  autoUnavailable?: boolean;
   featured: boolean;
   priceOverride: Partial<Record<CurrencyCode, number>>;
   delivery: {
@@ -386,6 +391,8 @@ export interface Settings {
 
 export interface Db {
   version: 2;
+  /** Huella del catálogo sincronizado por última vez. */
+  catalogFingerprint?: string;
   countries: Country[];
   deliveryMethods: DeliveryMethod[];
   paymentMethods: PaymentMethod[];
@@ -523,8 +530,28 @@ function initialItemType(p: SeedProduct): ItemType {
  * Inserta o actualiza el catálogo importado sin tocar lo que administra Dussets.
  * Clave estable: Product.key / Game.slug. Repetirlo no crea duplicados.
  */
+/** Huella del catálogo en disco: si cambia (p. ej. tras scripts/update-roblox-catalog.mjs), se vuelve a sincronizar. */
+let fingerprintMemo: { stamp: string; value: string } | null = null;
+function catalogFingerprint(): string {
+  const dir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "data/catalog");
+  try {
+    const files = [path.join(dir, "games.json"), path.join(dir, "products.json")];
+    // Solo se vuelve a leer y calcular si cambió la fecha o el tamaño de los archivos.
+    const stamp = files.map((f) => { const st = statSync(f); return `${st.mtimeMs}:${st.size}`; }).join("|");
+    if (fingerprintMemo?.stamp !== stamp) {
+      const h = createHash("sha256");
+      for (const f of files) h.update(readFileSync(f));
+      fingerprintMemo = { stamp, value: h.digest("hex").slice(0, 16) };
+    }
+    return fingerprintMemo.value;
+  } catch {
+    return "";
+  }
+}
+
 export function syncCatalog(db: Db): { added: number; updated: number } {
   const seed = loadCatalogSeed();
+  db.catalogFingerprint = catalogFingerprint();
   let added = 0;
   let updated = 0;
   for (const g of seed.games) {
@@ -546,7 +573,8 @@ export function syncCatalog(db: Db): { added: number; updated: number } {
         description: null,
         itemType: initialItemType(s),
         published: true,
-        availability: "available",
+        availability: s.roblox?.isForSale === false ? "unavailable" : "available",
+        autoUnavailable: s.roblox?.isForSale === false || undefined,
         featured: false,
         priceOverride: {},
         delivery: {
@@ -564,6 +592,14 @@ export function syncCatalog(db: Db): { added: number; updated: number } {
     } else {
       const keepRoblox = cur.roblox?.status === "confirmed" ? cur.roblox : s.roblox;
       Object.assign(cur, { ...s, roblox: keepRoblox, robloxKind: keepRoblox?.kind ?? s.robloxKind });
+      // Lo que Roblox ya no vende no se ofrece; si vuelve a la venta, se reactiva (solo si lo desactivó la sincronización).
+      if (s.roblox?.isForSale === false && cur.availability === "available") {
+        cur.availability = "unavailable";
+        cur.autoUnavailable = true;
+      } else if (s.roblox?.isForSale !== false && cur.autoUnavailable) {
+        cur.availability = "available";
+        delete cur.autoUnavailable;
+      }
       updated++;
     }
   }
@@ -647,6 +683,12 @@ async function load(): Promise<Db> {
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
+    // Catálogo actualizado en disco: precios y pases nuevos de Roblox entran sin borrar lo que administra Dussets.
+    let changed = false;
+    if (db.catalogFingerprint !== catalogFingerprint()) {
+      syncCatalog(db);
+      changed = true;
+    }
     // Soporte 24 horas (decisión de Dussets): solo cambia si seguía el horario anterior por defecto.
     if (db.settings.supportHours === "Todos los días de 3:30 p. m. a 10:30 p. m.") db.settings.supportHours = SUPPORT_24H;
     // Niveles por XP → niveles por pedidos completados.
@@ -669,10 +711,8 @@ async function load(): Promise<Db> {
     }
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
-    if (missing.length) {
-      db.paymentMethods = [...missing, ...db.paymentMethods];
-      await persist(db);
-    }
+    if (missing.length) db.paymentMethods = [...missing, ...db.paymentMethods];
+    if (missing.length || changed) await persist(db);
     return db;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;

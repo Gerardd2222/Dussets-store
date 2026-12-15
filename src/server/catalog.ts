@@ -1,7 +1,8 @@
 import "server-only";
 import { usableMethodIds } from "./payments/registry.ts";
 import { readDb, type Db, type Game, type Product } from "./store.ts";
-import { itemPriceMinor } from "./domain/itemPricing.ts";
+import { effectiveItemRates, itemPriceMinor, type ItemRates } from "./domain/itemPricing.ts";
+import { basePer1000 } from "./domain/robux.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { commerceEnabled } from "./errors.ts";
 
@@ -55,8 +56,14 @@ function soldCounts(db: Db): Map<string, number> {
   return m;
 }
 
+/** Tarifas de ítems por moneda: las de /admin y, si falta, la de 1.000 Robux por Grupo en esa moneda. */
+export function itemRatesFor(db: Db): ItemRates {
+  const group = Object.fromEntries(Object.entries(db.settings.robuxPricing).filter(([, p]) => p).map(([c, p]) => [c, basePer1000("group", p!)]));
+  return effectiveItemRates(db.settings.itemRates, group);
+}
+
 export function toPublicProduct(p: Product, currency: CurrencyCode, db: Db, sold = soldCounts(db)): PublicProduct {
-  const priceMinor = itemPriceMinor({ priceInRobux: costRobux(p), overrideMinor: p.priceOverride[currency] ?? null }, currency, db.settings.itemRates);
+  const priceMinor = itemPriceMinor({ priceInRobux: costRobux(p), overrideMinor: p.priceOverride[currency] ?? null }, currency, itemRatesFor(db));
   const deliveryVerified = p.delivery.giftingStatus === "verified" && p.delivery.kind !== "unset";
   const sellable = p.availability === "available" && p.delivery.giftingStatus !== "unavailable" && p.delivery.giftingStatus !== "retired";
   return {

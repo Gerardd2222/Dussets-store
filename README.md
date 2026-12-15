@@ -62,3 +62,16 @@ Los datos de la demo se guardan en `.data/db.json`. Bórralo para volver al esta
 - `docs/assets-credits.md` y `public/catalog/PROCEDENCIA.md`: origen de imágenes e iconos
 - `docs/design-research.md`, `docs/motion.md`: decisiones visuales y de movimiento
 - `prisma/schema.prisma`: modelo objetivo en PostgreSQL
+
+## Actualizar precios y pases desde Roblox
+
+Los precios de los ítems salen del precio oficial en Robux (o del costo al regalar, si es mayor) × la tarifa de
+la tienda: en COP, **25 por Robux (1.000 Robux = $25.000)**; en las demás monedas, lo mismo que 1.000 Robux por
+Grupo en esa moneda. Para traer precios nuevos, lo que Roblox ya no vende y los pases nuevos (con su ícono):
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/update-roblox-catalog.mjs --fetch
+```
+
+La tienda vuelve a sincronizar el catálogo sola al detectar el cambio. La tabla completa de precios por moneda
+está en `docs/precios-items.csv`, y el resumen de la última actualización en `data/catalog/roblox-update.json`.

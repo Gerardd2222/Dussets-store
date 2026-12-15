@@ -72,11 +72,18 @@ test("búsqueda encuentra juegos y productos; filtros por categoría con contado
   const empty = await A.call("/api/search?q=zzzzqqq");
   assert.equal(empty.json.items.length, 0);
   const g = await A.call("/api/games/blox-fruits");
-  assert.equal(g.json.game.productCount, 46);
+  // 46 importados + "2x Boss Drops", pase nuevo agregado desde la API oficial de Roblox.
+  assert.equal(g.json.game.productCount, 47);
   const cats = Object.fromEntries(g.json.game.categories.map((c) => [c.id, c.count]));
-  assert.deepEqual(cats, { "frutas-permanentes": 34, gamepasses: 7, "boosts-y-productos": 5 });
-  // Cada producto trae su propia imagen (la del archivo importado para esa clave)
-  for (const p of g.json.products) assert.equal(p.image, `/catalog/blox-fruits/${p.slug}.webp`);
+  assert.deepEqual(cats, { "frutas-permanentes": 34, gamepasses: 8, "boosts-y-productos": 5 });
+  const boss = g.json.products.find((p) => p.name === "2x Boss Drops");
+  assert.equal(boss.priceMinor, 350 * 25, "pase nuevo: precio oficial × 25");
+  // Cada producto trae su propia imagen (la importada o el ícono oficial del pase nuevo)
+  for (const p of g.json.products) assert.match(p.image, new RegExp(`^/catalog/blox-fruits/${p.slug}\\.(webp|png)$`));
+  // En otras monedas el ítem cuesta lo mismo que 1.000 Robux por Grupo (ya no queda sin precio).
+  const mx = await A.call("/api/games/blox-fruits?currency=MXN");
+  assert.equal(mx.json.products.find((p) => p.name === "Dragon").priceMinor, 70840, "5.000 R$ × 141,67 MXN por 1.000, redondeado a 0,10");
+  assert.ok(mx.json.products.every((p) => p.priceMinor != null));
   // Precio = el mayor entre el precio oficial y el costo al regalar, × 25 COP por Robux
   const buddha = g.json.products.find((p) => p.name === "Buddha");
   assert.equal(buddha.priceMinor, 1650 * 25, "sin precio oficial usa el costo al regalar");
