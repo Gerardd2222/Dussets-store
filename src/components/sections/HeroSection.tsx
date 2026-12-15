@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getImageProps } from "next/image";
 import { ArrowRight, Clock, KeyRound, Globe2 } from "lucide-react";
 import { HeroScene } from "./HeroScene";
+import { HeroPrice } from "./HeroPrice";
 import { CounterRoll } from "@/components/motion/CounterRoll";
 import { MagneticButton } from "@/components/motion/Interactive";
 import { MotionToggle } from "@/components/motion/MotionToggle";
@@ -16,7 +17,7 @@ const COINS = [
   { x: 70, y: 82, s: 64, depth: 0.85, d: 8.4, r: 22, mobile: false },
 ];
 
-export function HeroSection({ deliveredClaim, supportHours }: { deliveredClaim: string | null; supportHours: string }) {
+export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux, currencies }: { deliveredClaim: string | null; supportHours: string; fromPrices: Record<string, string>; minRobux: number; currencies: string[] }) {
   const common = { alt: "", sizes: "100vw", priority: true, quality: 85 };
   const { props: { srcSet: desktop } } = getImageProps({ ...common, src: "/img/hero-desktop.png", width: 1536, height: 864 });
   const { props: { srcSet: mobile, ...rest } } = getImageProps({ ...common, src: "/img/hero-mobile.png", width: 1024, height: 1536 });
@@ -84,9 +85,7 @@ export function HeroSection({ deliveredClaim, supportHours }: { deliveredClaim: 
             <span className="line"><span className="line__in chrome-text chrome-text--live">Más posibilidades.</span></span>
           </h1>
           <p className="hero__lead" data-hero-fade>Elige tus Robux, paga en tu moneda y sigue tu pedido sin complicaciones.</p>
-          <p className="hero__price" data-hero-fade>
-            Desde <strong>$5.000 COP</strong> por 200 Robux por Grupo.
-          </p>
+          <HeroPrice prices={fromPrices} minRobux={minRobux} />
           <div className="btn-row" data-hero-fade>
             <MagneticButton>
               <Link href="#paquetes" className="btn btn--primary btn--sheen" data-track="hero_cta">
@@ -111,8 +110,8 @@ export function HeroSection({ deliveredClaim, supportHours }: { deliveredClaim: 
             <span>{supportHours.replace("Todos los días de ", "Atención de ")}</span>
           </li>
           <li data-hero-fact>
-            <strong><Globe2 size={18} aria-hidden="true" /> 6 monedas</strong>
-            <span>COP, MXN, PEN, ARS, BRL y USD</span>
+            <strong><Globe2 size={18} aria-hidden="true" /> {currencies.length} monedas</strong>
+            <span>{currencies.slice(0, -1).join(", ")} y {currencies.at(-1)}</span>
           </li>
           <li data-hero-fact>
             <strong><KeyRound size={18} aria-hidden="true" /> Sin contraseña</strong>

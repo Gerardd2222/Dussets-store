@@ -13,15 +13,23 @@ import { requestCurrency } from "@/server/prefs";
 import { GamesShowcase } from "@/components/sections/GamesShowcase";
 import { PerksBanner } from "@/components/sections/PerksBanner";
 import { readDb } from "@/server/store";
+import { quoteRobux } from "@/server/domain/robux";
+import { formatMoney, type CurrencyCode } from "@/server/domain/money";
+
+const withCode = (s: string, c: string) => (s.includes(c) ? s : `${s} ${c}`);
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const currency = await requestCurrency();
   const [catalog, reviews, activity, games, popular, db] = await Promise.all([getCatalog(), getApprovedReviews(), getActivity(8), listGames(currency), popularProducts(currency, 8), readDb()]);
+  // Precio de entrada por moneda: la misma regla que el pago (Grupo, cantidad mínima).
+  const priced = Object.entries(db.settings.robuxPricing).filter((e): e is [CurrencyCode, NonNullable<(typeof e)[1]>] => !!e[1]);
+  const minRobux = db.settings.robuxPricing.COP?.min ?? 200;
+  const fromPrices = Object.fromEntries(priced.map(([c, p]) => [c, withCode(formatMoney(quoteRobux(Math.max(minRobux, p.min), "group", p).totalMinor, c), c)]));
   return (
     <>
-      <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} />
+      <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} fromPrices={fromPrices} minRobux={minRobux} currencies={priced.map(([c]) => c)} />
       <ActivityTicker initial={activity} />
       <GamesShowcase games={games} currency={currency} popular={popular} />
       <DeliveryMethods />

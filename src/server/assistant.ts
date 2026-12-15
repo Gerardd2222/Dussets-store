@@ -30,7 +30,7 @@ type Answer = { text: string; links: Array<{ href: string; label: string }> };
 
 const n = (x: number) => x.toLocaleString("es-CO");
 /** Precio con su código (en el chat "$" solo no distingue COP de MXN o USD). */
-const money = (minor: number, c: CurrencyCode) => `${formatMoney(minor, c)} ${c}`;
+const money = (minor: number, c: CurrencyCode) => { const s = formatMoney(minor, c); return s.includes(c) ? s : `${s} ${c}`; };
 const hoursText = (h: string) => `${h.charAt(0).toLowerCase()}${h.slice(1)}`.replace(/\.+$/, "");
 const METHOD_NAME: Record<RobuxMethod, string> = { gamepass: "Gamepass", group: "Grupo" };
 
