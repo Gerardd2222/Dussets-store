@@ -297,6 +297,10 @@ export interface PaymentAttempt {
   expiresAt: string;
   idempotencyKey: string;
   refunds: Array<{ id: string; amountMinor: number; status: "pending" | "succeeded" | "failed"; at: string; reason: string }>;
+  /** Transferencia directa: el cliente avisó que ya pagó (con la referencia del banco). La revisa una persona. */
+  claim?: { at: string; reference: string; payer: string; bank: string } | null;
+  /** Transferencia directa rechazada: motivo visible para el cliente. */
+  rejection?: string | null;
 }
 
 export interface WebhookEvent {
@@ -371,6 +375,8 @@ export interface FaqItem {
 
 export interface Settings {
   supportHours: string;
+  /** Cuentas para la transferencia directa (se muestran al cliente al pagar). Vacío = método no disponible. */
+  manualTransfer: ManualTransferSettings;
   /** Comunidad: enlace de invitación de Discord e Instagram (vacío = no se muestra). */
   community: { discordUrl: string | null; instagramUrl: string | null };
   supportTimezone: string;
@@ -463,6 +469,21 @@ const DEMO_REVIEWS: Array<Pick<Review, "name" | "rating" | "comment" | "country"
   { name: "Ke***n", rating: 5, comment: "Nunca me pidieron la contraseña. Solo el usuario de Roblox.", country: "CO" },
 ];
 
+export interface TransferAccount {
+  /** Banco o app: "Nequi", "Bancolombia", "Llave Bre-B"… */
+  bank: string;
+  /** "Ahorros", "Celular", "Llave"… */
+  kind: string;
+  number: string;
+  holder: string;
+}
+export interface ManualTransferSettings {
+  accounts: TransferAccount[];
+  /** Horas que tiene el cliente para transferir y avisar. */
+  payHours: number;
+}
+export const DEFAULT_MANUAL_TRANSFER: ManualTransferSettings = { accounts: [], payHours: 6 };
+
 export const SUPPORT_24H = "Todos los días, las 24 horas";
 
 /** Niveles por pedidos completados: beneficio pequeño que sube con cada nivel; Bronce no da beneficio. */
@@ -479,6 +500,7 @@ export const DEFAULT_COMMUNITY = { discordUrl: "https://discord.gg/NdnP8KdWJ", i
 export const DEFAULT_SETTINGS: Settings = {
   supportHours: SUPPORT_24H,
   community: DEFAULT_COMMUNITY,
+  manualTransfer: DEFAULT_MANUAL_TRANSFER,
   supportTimezone: "America/Bogota",
   deliveredRobuxClaim: null,
   // 25 COP por Robux: la misma tarifa del paquete de 200 Robux por Grupo ($5.000).
@@ -683,6 +705,7 @@ async function load(): Promise<Db> {
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
+    db.settings.manualTransfer ??= structuredClone(DEFAULT_MANUAL_TRANSFER);
     // Catálogo actualizado en disco: precios y pases nuevos de Roblox entran sin borrar lo que administra Dussets.
     let changed = false;
     if (db.catalogFingerprint !== catalogFingerprint()) {

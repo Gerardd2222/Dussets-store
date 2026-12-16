@@ -1235,3 +1235,48 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .footer__discord { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; background: linear-gradient(180deg, #5865f2, #4651c9); color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
 .footer__discord:hover { filter: brightness(1.08); }
 @media (max-width: 720px) { .sup__grid { grid-template-columns: 1fr; } }
+
+/* ---------- Admin: transferencias ---------- */
+.admin-transfers { display: grid; gap: 16px; }
+.transfer-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.transfer { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; }
+.transfer p { margin: 0; }
+.transfer--claimed { border-color: rgba(245, 197, 66, .45); }
+.transfer__top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.transfer__amount { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.transfer__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.transfer__actions input { flex: 1; min-width: 200px; }
+.mini-btn--ok { background: linear-gradient(180deg, #fff, #c9cbce); color: #0a0a0a; font-weight: 600; }
+.transfer-acc { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1.4fr auto; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 720px) { .transfer-acc { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Pago por transferencia directa ---------- */
+.tp { display: grid; gap: 18px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); max-width: 620px; margin: 32px auto; }
+.tp h1 { font-size: 28px; margin: 0; }
+.tp__head { display: flex; gap: 14px; align-items: center; }
+.tp__head p { margin: 2px 0 0; }
+.tp__icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(180deg, #fff, #c3c6cb); color: #0a0a0a; }
+.tp-amount { display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--blue-line); background: rgba(255, 255, 255, .04); }
+.tp-amount small { grid-column: 1 / -1; }
+.tp-amount strong { font-family: var(--font-display); font-size: 36px; font-weight: 600; line-height: 1.1; }
+.tp-copy { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-3); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.tp-copy:hover { border-color: var(--blue-line); }
+.tp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.tp-steps > li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+.tp-steps > li > span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); border: 1px solid var(--line-strong); font-weight: 600; font-size: 14px; }
+.tp-accounts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.tp-accounts li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.tp-number { font-family: var(--font-display); font-size: 20px; margin: 2px 0; letter-spacing: .02em; }
+.tp-code { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 20px; margin: 8px 0 0; }
+.tp-form { display: grid; gap: 4px; margin-top: 10px; }
+.tp-foot { display: flex; gap: 8px; align-items: flex-start; color: #a1a1aa; font-size: 13px; margin: 0; }
+.tp-review { display: flex; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid rgba(245, 197, 66, .4); background: rgba(245, 197, 66, .06); }
+.tp-review > svg { color: #f5c542; flex: none; margin-top: 2px; }
+.tp-review p { margin: 6px 0; }
+.tp--done { justify-items: center; text-align: center; }
+.tp__ok { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(34, 197, 94, .15); color: #22c55e; }
+@media (max-width: 640px) { .tp { padding: 20px; margin: 16px auto; } .tp-amount strong { font-size: 30px; } }
+.tr-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line-strong); color: #d4d4d8; }
+.tr-badge--warn { border-color: rgba(245, 197, 66, .5); color: #f5c542; background: rgba(245, 197, 66, .08); }
+.transfer-acc > input { width: 100%; min-width: 0; }
+.transfer-acc { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.3fr) auto; }

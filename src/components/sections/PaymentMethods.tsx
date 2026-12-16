@@ -18,6 +18,7 @@ const DETAIL: Record<PaymentMethodId, string> = {
   wompi: "Nequi, PSE, botón Bancolombia o tarjeta, en COP",
   mercadopago: "PSE, tarjeta o Efecty, en COP",
   dlocalgo: "Tarjeta o transferencia, en COP",
+  transferencia: "Nequi o Bancolombia, sin comisión; lo confirmamos a mano",
   nequi: "Transferencia desde la app, en COP",
   bancolombia: "Transferencia o QR, en COP",
   binance: "Pago en USDT",

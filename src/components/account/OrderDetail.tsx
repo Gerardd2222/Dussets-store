@@ -131,7 +131,7 @@ export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
           <h1>Pedido {o.code}</h1>
           <p className="muted">{new Date(o.createdAt).toLocaleString("es-CO")} {o.demo && <span className="tag tag--demo">Demo</span>}</p>
         </div>
-        <StatusBadge status={o.status} />
+        <StatusBadge status={o.status} review={o.transferInReview} />
       </header>
 
       <div className="odetail__grid">
@@ -148,7 +148,7 @@ export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
           {canPay && (
             <>
               <button type="button" className="btn btn--primary btn--block" onClick={pay} disabled={paying}>
-                {paying ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <CreditCard size={16} aria-hidden="true" />} {o.payment === "pending" ? "Pagar ahora" : "Reintentar el pago"}
+                {paying ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <CreditCard size={16} aria-hidden="true" />} {o.transferInReview ? "Ver mi transferencia" : o.payment === "pending" ? "Pagar ahora" : "Reintentar el pago"}
               </button>
               <p className="muted odsec__note">Retoma este mismo pedido: no se crea otro ni se cobra dos veces.{o.payment === "pending" ? ` Vence ${new Date(o.paymentExpiresAt).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}.` : ""}</p>
             </>

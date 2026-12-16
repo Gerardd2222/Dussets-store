@@ -18,7 +18,7 @@ type State = "all" | "pay" | "progress" | "done" | "closed";
 type Range = "all" | "7" | "30";
 
 const stateOf = (o: PublicOrderV2): State =>
-  PAYABLE.has(o.status) ? "pay" : o.status === "delivered" ? "done" : o.status === "cancelled" || o.status === "refunded" ? "closed" : "progress";
+  PAYABLE.has(o.status) && !o.transferInReview ? "pay" : o.status === "delivered" ? "done" : o.status === "cancelled" || o.status === "refunded" ? "closed" : "progress";
 
 function Thumb({ o }: { o: PublicOrderV2 }) {
   const l = o.lines[0];
@@ -41,7 +41,7 @@ export function OrdersView({ initial }: { initial: PublicOrderV2[] }) {
   const [range, setRange] = useState<Range>("all");
   const [busy, setBusy] = useState<string | null>(null);
 
-  const toPay = orders.filter((o) => PAYABLE.has(o.status) && Date.now() - Date.parse(o.createdAt) < DAY);
+  const toPay = orders.filter((o) => PAYABLE.has(o.status) && !o.transferInReview && Date.now() - Date.parse(o.createdAt) < DAY);
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return orders.filter(
@@ -78,7 +78,7 @@ export function OrdersView({ initial }: { initial: PublicOrderV2[] }) {
   };
 
   const Actions = ({ o }: { o: PublicOrderV2 }) =>
-    PAYABLE.has(o.status) && Date.now() - Date.parse(o.createdAt) < DAY ? (
+    PAYABLE.has(o.status) && !o.transferInReview && Date.now() - Date.parse(o.createdAt) < DAY ? (
       <span className="oact">
         <button type="button" className="icon-btn icon-btn--sm" aria-label={`Cancelar ${o.code}`} title="Cancelar pedido" disabled={busy === o.code} onClick={() => cancel(o.code)}><Trash2 size={15} /></button>
         <button type="button" className="btn btn--primary btn--sm" disabled={busy === o.code} onClick={() => pay(o.code)}>
@@ -142,7 +142,7 @@ export function OrdersView({ initial }: { initial: PublicOrderV2[] }) {
                 <Thumb o={o} />
                 <span><strong>{title(o)}</strong><small className="muted">{o.code} · {nextAction(o)}</small></span>
               </Link>
-              <span role="cell"><StatusBadge status={o.status} /></span>
+              <span role="cell"><StatusBadge status={o.status} review={o.transferInReview} /></span>
               <span role="cell" className="muted otable__date">{fmt(o.createdAt)}</span>
               <strong role="cell" className="otable__total"><Money minor={o.accepted.totalMinor} currency={o.currency} /></strong>
               <span role="cell" className="otable__act"><Actions o={o} /></span>

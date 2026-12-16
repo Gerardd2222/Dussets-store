@@ -32,7 +32,7 @@ export function PendingPayNudge() {
     apiFetch<{ items: PublicOrderV2[] }>("/api/orders")
       .then((d) => {
         const o = d.items
-          .filter((x) => x.status === "awaiting_payment" && Date.now() - Date.parse(x.createdAt) < 86_400_000 && !dismissed.includes(x.code))
+          .filter((x) => x.status === "awaiting_payment" && !x.transferInReview && Date.now() - Date.parse(x.createdAt) < 86_400_000 && !dismissed.includes(x.code))
           .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
         setOrder(o ?? null);
       })

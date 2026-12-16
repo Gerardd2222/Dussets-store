@@ -4,6 +4,7 @@ import { testProvider } from "./testProvider.ts";
 import { wompiProvider } from "./gateways/wompi.ts";
 import { mercadoPagoProvider } from "./gateways/mercadopago.ts";
 import { dlocalGoProvider } from "./gateways/dlocalgo.ts";
+import { manualTransferProvider } from "./manualTransfer.ts";
 import type { CountryCode, PaymentMethodId } from "../domain/catalogSeed.ts";
 import type { CurrencyCode } from "../domain/money.ts";
 import { readDb } from "../store.ts";
@@ -18,7 +19,7 @@ export function canCharge(p: PaymentProvider): boolean {
 }
 
 // Pasarelas disponibles. Cada método de pago lo atiende exactamente una.
-export const PROVIDERS: PaymentProvider[] = [wompiProvider, mercadoPagoProvider, dlocalGoProvider, testProvider];
+export const PROVIDERS: PaymentProvider[] = [wompiProvider, mercadoPagoProvider, manualTransferProvider, dlocalGoProvider, testProvider];
 
 export function providerById(id: string): PaymentProvider | null {
   return PROVIDERS.find((p) => p.id === id) ?? null;

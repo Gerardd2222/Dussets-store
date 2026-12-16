@@ -163,3 +163,48 @@ test("niveles: suben con pedidos completados y solo vale el beneficio del nivel 
   const cb = order.rewards.find((r) => r.kind === "cashback");
   assert.equal(cb.amount, Math.floor((order.accepted.totalMinor * 125) / 10_000));
 });
+
+test("transferencia directa: el cliente avisa, el equipo aprueba o rechaza; nadie más la toca", async () => {
+  const C = client();
+  assert.equal((await register(C, "transf")).status, 200);
+  const other = client();
+  assert.equal((await register(other, "ajeno")).status, 200);
+  const order = async () => {
+    const q = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", itemRecipient: "demo_listo", lines: [{ kind: "item", productKey: "blox-fruits/fast-boats", quantity: 1 }] });
+    const m = q.json.quote.methods.find((x) => x.method === "transferencia");
+    assert.ok(m?.available, "el método aparece en Colombia");
+    assert.equal(m.feeMinor, 0, "sin comisión");
+    const o = await C.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "transferencia", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+    assert.equal(o.status, 200, o.text);
+    assert.match(o.json.redirectUrl, /^\/pago\/transferencia\/tr_/);
+    return { code: o.json.code, ref: o.json.redirectUrl.split("/").pop() };
+  };
+  const a = await order();
+  // Otra cuenta no puede avisar ni ver la transferencia.
+  assert.equal((await other.call(`/api/transfers/${a.ref}`, { reference: "M123456", payer: "Intruso", bank: "Nequi" })).status, 404);
+  const claim = await C.call(`/api/transfers/${a.ref}`, { reference: "M123456", payer: "Laura 310", bank: "Nequi" });
+  assert.equal(claim.status, 200, claim.text);
+  let o = (await C.call(`/api/orders/${a.code}`)).json.order;
+  assert.equal(o.payment, "pending", "avisar no marca como pagado");
+  assert.equal(o.transferInReview, true);
+  assert.equal((await C.call(`/api/orders/${a.code}/cancel`, {})).status, 409, "una transferencia avisada no se cancela sola");
+  const list = (await admin.call("/api/admin")).json.transfers;
+  assert.ok(list.some((t) => t.ref === a.ref && t.claim?.reference === "M123456"));
+  const ok = await admin.call("/api/admin", { action: "transfer", ref: a.ref, decision: "approve" });
+  assert.equal(ok.status, 200, ok.text);
+  o = (await C.call(`/api/orders/${a.code}`)).json.order;
+  assert.equal(o.payment, "paid");
+  assert.equal(o.status, "queued", "pasa a la cola de entrega");
+  assert.equal((await admin.call("/api/admin", { action: "transfer", ref: a.ref, decision: "approve" })).status, 409, "no se aprueba dos veces");
+
+  const b = await order();
+  assert.equal((await admin.call("/api/admin", { action: "transfer", ref: b.ref, decision: "reject" })).status, 422, "rechazar exige motivo");
+  const no = await admin.call("/api/admin", { action: "transfer", ref: b.ref, decision: "reject", reason: "No llegó ningún ingreso por ese valor" });
+  assert.equal(no.status, 200, no.text);
+  o = (await C.call(`/api/orders/${b.code}`)).json.order;
+  assert.equal(o.payment, "failed");
+  assert.equal(o.attempts[0].rejection, "No llegó ningún ingreso por ese valor");
+  // Un pedido sin avisar todavía se puede cancelar.
+  const c = await order();
+  assert.equal((await C.call(`/api/orders/${c.code}/cancel`, {})).status, 200);
+});

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { audit, mutateDb, readDb, type GiftingStatus, type Product } from "./store.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { DomainError } from "./errors.ts";
-import { publicOrder, sweepExpired } from "./checkout.ts";
+import { openTransfers, publicOrder, sweepExpired } from "./checkout.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
 import { costRobux } from "./catalog.ts";
 
@@ -34,6 +34,7 @@ export async function getAdminData() {
     audit: db.audit.slice(0, 80),
     webhooks: db.webhooks.slice(0, 30),
     gateways: gatewayStatus(),
+    transfers: openTransfers(db),
     conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
     games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),
     products: db.products.map((p) => ({
@@ -231,6 +232,28 @@ export async function updateSettings(input: z.infer<typeof settingsSchema>, acto
     for (const p of db.paymentMethods) if (input.paymentMethods && p.id in input.paymentMethods) p.enabled = !!input.paymentMethods[p.id];
     for (const m of db.deliveryMethods) if (input.deliveryMethods && m.id in input.deliveryMethods) m.enabled = !!input.deliveryMethods[m.id];
     audit(db, actor, "settings.update", JSON.stringify(input));
+  });
+}
+
+export const transferAccountsSchema = z.object({
+  accounts: z
+    .array(
+      z.object({
+        bank: z.string().trim().min(2).max(30),
+        kind: z.string().trim().min(2).max(30),
+        number: z.string().trim().min(4).max(40),
+        holder: z.string().trim().min(3).max(60),
+      }),
+    )
+    .max(4),
+  payHours: z.number().int().min(1).max(48),
+});
+
+/** Cuentas que ve el cliente al pagar por transferencia directa. */
+export async function updateTransferAccounts(input: z.infer<typeof transferAccountsSchema>, actor: string) {
+  return mutateDb((db) => {
+    db.settings.manualTransfer = { accounts: input.accounts, payHours: input.payHours };
+    audit(db, actor, "transfer.accounts", `${input.accounts.length} cuentas, ${input.payHours} h`);
   });
 }
 

@@ -11,6 +11,8 @@ import {
   reviewModerationSchema,
   rewardsSchema,
   settingsSchema,
+  transferAccountsSchema,
+  updateTransferAccounts,
   updateFaqs,
   updateGame,
   updateItemRate,
@@ -19,7 +21,7 @@ import {
   updateSettings,
   upsertPrice,
 } from "@/server/admin";
-import { fulfillmentAction, fulfillmentActionSchema, refundOrder, refundSchema } from "@/server/checkout";
+import { fulfillmentAction, fulfillmentActionSchema, refundOrder, refundSchema, reviewTransfer, transferReviewSchema } from "@/server/checkout";
 import { agentReply } from "@/server/assistant";
 import { errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
 
@@ -42,6 +44,8 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("review"), id: z.string(), ...reviewModerationSchema.shape }),
   z.object({ action: z.literal("settings"), settings: settingsSchema }),
   z.object({ action: z.literal("faqs"), ...faqSchema.shape }),
+  z.object({ action: z.literal("transfer"), ...transferReviewSchema.shape }),
+  z.object({ action: z.literal("transferAccounts"), ...transferAccountsSchema.shape }),
 ]);
 
 export async function POST(req: Request) {
@@ -82,6 +86,12 @@ export async function POST(req: Request) {
         break;
       case "faqs":
         await updateFaqs({ faqs: a.faqs }, "admin");
+        break;
+      case "transfer":
+        result = await reviewTransfer("admin", { ref: a.ref, decision: a.decision, reason: a.reason });
+        break;
+      case "transferAccounts":
+        await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, "admin");
         break;
     }
     return NextResponse.json({ result, data: await getAdminData() });

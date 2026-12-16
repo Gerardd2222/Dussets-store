@@ -320,7 +320,16 @@ async function startAttempt(orderId: string, origin: string) {
   const provider = providerForMethod(order.accepted.paymentMethod);
   if (!canCharge(provider)) throw new DomainError("paymentMethod", "Ese método de pago no está disponible ahora. Elige otro.", 409);
   const attemptId = newId("pa_");
-  const expiresAt = new Date(Math.min(Date.parse(order.paymentExpiresAt), Date.now() + db.settings.paymentTtlMinutes * 60_000)).toISOString();
+  // Transferencia directa: el cliente necesita más tiempo (abrir su app, transferir y avisar).
+  const manual = provider.id === "manual";
+  const ttlMs = manual ? (db.settings.manualTransfer?.payHours ?? 6) * 3_600_000 : db.settings.paymentTtlMinutes * 60_000;
+  if (manual) {
+    await mutateDb((d) => {
+      const o = d.orders.find((x) => x.id === orderId)!;
+      o.paymentExpiresAt = new Date(Date.now() + ttlMs).toISOString();
+    });
+  }
+  const expiresAt = new Date(manual ? Date.now() + ttlMs : Math.min(Date.parse(order.paymentExpiresAt), Date.now() + ttlMs)).toISOString();
   const user = db.users.find((u) => u.id === order.userId);
   let created;
   try {
@@ -749,7 +758,11 @@ export async function cancelOrder(userId: string, code: string) {
     if (o.cancelledAt) return { code: o.code, cancelled: true };
     if (!["pending", "failed", "expired"].includes(o.payment)) throw new DomainError("payment", "Este pedido ya está pagado: no se puede cancelar desde aquí. Escríbenos si necesitas un reembolso.", 409);
     const open = db.attempts.filter((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
-    if (open.some((a) => a.provider !== "test")) {
+    // Una transferencia directa que el cliente aún no avisó se puede cancelar; una avisada la revisa el equipo.
+    if (open.some((a) => a.provider === "manual" && a.claim)) {
+      throw new DomainError("open_payment", "Ya avisaste que transferiste: el equipo lo está revisando. Si te equivocaste, escríbenos en soporte.", 409);
+    }
+    if (open.some((a) => a.provider !== "test" && a.provider !== "manual")) {
       throw new DomainError("open_payment", "Tu pago sigue abierto en la pasarela. Si no lo completas, vence solo en unos minutos y entonces podrás cancelarlo.", 409);
     }
     for (const a of open) if (canAttempt(a.status, "cancelled")) a.status = "cancelled";
@@ -764,7 +777,9 @@ export async function cancelOrder(userId: string, code: string) {
 }
 
 export function publicOrder(o: Order, db: Db) {
-  const attempts = db.attempts.filter((a) => a.orderId === o.id).map((a) => ({ id: a.id, status: a.status, createdAt: a.createdAt, expiresAt: a.expiresAt, amountMinor: a.amountMinor, method: a.method }));
+  const attempts = db.attempts.filter((a) => a.orderId === o.id).map((a) => ({ id: a.id, status: a.status, createdAt: a.createdAt, expiresAt: a.expiresAt, amountMinor: a.amountMinor, method: a.method, claimedAt: a.claim?.at ?? null, rejection: a.rejection ?? null }));
+  // Transferencia avisada por el cliente y aún sin revisar: el pedido no se muestra como "falta tu pago".
+  const transferInReview = db.attempts.some((a) => a.orderId === o.id && a.provider === "manual" && a.status === "pending" && !!a.claim);
   return {
     code: o.code,
     createdAt: o.createdAt,
@@ -777,6 +792,7 @@ export function publicOrder(o: Order, db: Db) {
     paymentExpiresAt: o.paymentExpiresAt,
     status: o.cancelledAt ? ("cancelled" as const) : overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
     cancelledAt: o.cancelledAt ?? null,
+    transferInReview,
     history: o.history,
     attempts,
     rewards: db.ledger.filter((e) => e.orderId === o.id).map((e) => ({ kind: e.kind, unit: e.unit, amount: e.amount, status: e.status, note: e.note })),
@@ -798,4 +814,96 @@ export async function listOrdersForUser(userId: string) {
   await sweepExpired();
   const db = await readDb();
   return db.orders.filter((o) => o.userId === userId).map((o) => publicOrder(o, db));
+}
+
+// ---------- Transferencia directa ----------
+
+export const transferClaimSchema = z.object({
+  reference: z.string().trim().min(3, "Escribe la referencia o el número de comprobante.").max(60),
+  payer: z.string().trim().min(2, "Escribe el nombre o el número desde el que transferiste.").max(80),
+  bank: z.string().trim().min(2).max(40),
+});
+
+/** Datos de una transferencia directa para la página de pago del cliente (solo su propio pedido). */
+export async function transferForUser(userId: string, ref: string) {
+  await sweepExpired();
+  const db = await readDb();
+  const a = db.attempts.find((x) => x.providerRef === ref && x.provider === "manual");
+  const o = a ? db.orders.find((x) => x.id === a.orderId) : undefined;
+  if (!a || !o || o.userId !== userId) return null;
+  return {
+    ref,
+    code: o.code,
+    demo: o.demo,
+    amountMinor: a.amountMinor,
+    currency: a.currency,
+    status: a.status,
+    expiresAt: a.expiresAt,
+    claim: a.claim ?? null,
+    rejection: a.rejection ?? null,
+    lines: o.lines.map((l) => ({ name: l.name, quantity: l.quantity, recipient: l.recipient.username })),
+    payment: o.payment,
+  };
+}
+
+/** El cliente avisa que ya transfirió. Queda en revisión (con más plazo) hasta que una persona lo apruebe. */
+export async function claimTransfer(userId: string, ref: string, input: z.infer<typeof transferClaimSchema>) {
+  return mutateDb((db) => {
+    const a = db.attempts.find((x) => x.providerRef === ref && x.provider === "manual");
+    const o = a ? db.orders.find((x) => x.id === a.orderId) : undefined;
+    if (!a || !o || o.userId !== userId) throw new DomainError("not_found", "Pago no encontrado.", 404);
+    if (a.status !== "pending") throw new DomainError("attempt", "Este pago ya no está abierto. Revisa tu pedido.", 409);
+    if (a.claim) return { ref, claimedAt: a.claim.at };
+    a.claim = { at: now(), reference: input.reference, payer: input.payer, bank: input.bank };
+    a.rejection = null;
+    // Plazo para que el equipo lo revise: 72 horas desde el aviso.
+    const until = new Date(Date.now() + 72 * 3_600_000).toISOString();
+    a.expiresAt = until;
+    o.paymentExpiresAt = until;
+    a.updatedAt = now();
+    event(o, { area: "payment", status: "transfer_claimed", actor: "customer", note: `${input.bank} · ref. ${input.reference}` });
+    audit(db, userId, "transfer.claim", `${o.code} ${a.amountMinor} ${a.currency} ref ${input.reference}`);
+    return { ref, claimedAt: a.claim.at };
+  });
+}
+
+export const transferReviewSchema = z.object({
+  ref: z.string().min(3).max(80),
+  decision: z.enum(["approve", "reject"]),
+  reason: z.string().trim().max(200).optional(),
+});
+
+/**
+ * Una persona del equipo aprueba o rechaza una transferencia después de verla en su app del banco.
+ * Usa el mismo camino que los avisos de una pasarela (importe, idempotencia, cola de entrega).
+ */
+export async function reviewTransfer(actor: string, input: z.infer<typeof transferReviewSchema>) {
+  const db = await readDb();
+  const a = db.attempts.find((x) => x.providerRef === input.ref && x.provider === "manual");
+  if (!a) throw new DomainError("not_found", "Transferencia no encontrada.", 404);
+  if (a.status !== "pending") throw new DomainError("attempt", "Esta transferencia ya se revisó.", 409);
+  if (input.decision === "reject" && !input.reason) throw new DomainError("reason", "Escribe el motivo del rechazo (lo verá el cliente).", 422);
+  await mutateDb((d) => {
+    const x = d.attempts.find((y) => y.id === a.id)!;
+    if (input.decision === "reject") x.rejection = input.reason!;
+    audit(d, actor, `transfer.${input.decision}`, `${input.ref}${input.reason ? `: ${input.reason}` : ""}`);
+  });
+  const r = await processProviderEvent(
+    { id: `manual:${input.ref}:${input.decision}`, type: input.decision === "approve" ? "payment.succeeded" : "payment.failed", providerRef: input.ref, amountMinor: a.amountMinor, currency: a.currency, createdAt: now() },
+    "manual",
+  );
+  if (r.outcome !== "applied" && r.outcome !== "duplicate") throw new DomainError("attempt", r.detail, 409);
+  return { ref: input.ref, decision: input.decision };
+}
+
+/** Transferencias abiertas para /admin: primero las que el cliente ya avisó. */
+export function openTransfers(db: Db) {
+  return db.attempts
+    .filter((a) => a.provider === "manual" && a.status === "pending")
+    .map((a) => {
+      const o = db.orders.find((x) => x.id === a.orderId)!;
+      const u = db.users.find((x) => x.id === o.userId);
+      return { ref: a.providerRef, code: o.code, demo: o.demo, amountMinor: a.amountMinor, currency: a.currency, createdAt: a.createdAt, expiresAt: a.expiresAt, claim: a.claim ?? null, customer: u?.username ? `@${u.username}` : (u?.email ?? "—") };
+    })
+    .sort((x, y) => Number(!!y.claim) - Number(!!x.claim) || y.createdAt.localeCompare(x.createdAt));
 }

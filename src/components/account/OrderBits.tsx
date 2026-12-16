@@ -17,13 +17,15 @@ const TONE: Record<OverallStatus, "ok" | "warn" | "bad" | "info"> = {
   cancelled: "bad",
 };
 
-export function StatusBadge({ status }: { status: OverallStatus }) {
+export function StatusBadge({ status, review = false }: { status: OverallStatus; review?: boolean }) {
+  // Transferencia directa avisada por el cliente: ya no "falta su pago", está en revisión.
+  if (review && status === "awaiting_payment") return <span className="sbadge sbadge--info">Pago en revisión</span>;
   return <span className={`sbadge sbadge--${TONE[status]}`}>{OVERALL_LABEL[status]}</span>;
 }
 
 export function nextAction(o: PublicOrderV2): string {
   switch (o.status) {
-    case "awaiting_payment": return "Completa el pago";
+    case "awaiting_payment": return o.transferInReview ? "Transferencia en revisión" : "Completa el pago";
     case "payment_failed":
     case "payment_expired": return "Reintenta el pago (mismo pedido)";
     case "requires_action": return "Revisa lo que falta";
@@ -43,7 +45,7 @@ export function OrderRow({ o }: { o: PublicOrderV2 }) {
         <strong>{o.code}</strong>
         <small className="muted">{new Date(o.createdAt).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })} · {o.lines.length === 1 ? o.lines[0]!.name : `${o.lines.length} productos`}</small>
       </span>
-      <StatusBadge status={o.status} />
+      <StatusBadge status={o.status} review={o.transferInReview} />
       <span className="orow__next muted">{nextAction(o)}</span>
       <strong className="orow__total"><Money minor={o.accepted.totalMinor} currency={o.currency} /></strong>
     </Link>

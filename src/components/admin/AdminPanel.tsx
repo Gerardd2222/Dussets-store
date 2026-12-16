@@ -25,6 +25,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   queue: QueueItem[];
   webhooks: WebhookEvent[];
   gateways?: Array<{ id: string; configured: boolean; realMoney: boolean; canCharge: boolean }>;
+  transfers: TransferItem[];
   conversations: Conversation[];
   games: Array<Game & { products: number }>;
   products: AdminProduct[];
@@ -59,8 +60,9 @@ export function AdminLogin() {
   );
 }
 
-const TABS = ["Cola de entrega", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
+const TABS = ["Cola de entrega", "Transferencias", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
 type Act = (body: unknown, ok?: string) => Promise<boolean>;
+type TransferItem = { ref: string; code: string; demo: boolean; amountMinor: number; currency: CurrencyCode; createdAt: string; expiresAt: string; claim: { at: string; reference: string; payer: string; bank: string } | null; customer: string };
 
 export function AdminPanel() {
   const [data, setData] = useState<AdminData | null>(null);
@@ -110,6 +112,7 @@ export function AdminPanel() {
         <p className="muted" role="status" aria-live="polite">{msg}</p>
       </div>
       {tab === "Cola de entrega" && <QueueTab data={data} act={act} />}
+      {tab === "Transferencias" && <TransfersTab data={data} act={act} />}
       {tab === "Pedidos" && <OrdersTab data={data} act={act} />}
       {tab === "Catálogo" && <CatalogTab data={data} act={act} />}
       {tab === "Juegos" && <GamesTab data={data} act={act} />}
@@ -457,6 +460,69 @@ function PriceCell({ data, amount, method, currency, act }: { data: AdminData; a
   );
 }
 
+/** Transferencias directas: el equipo compara la referencia y el importe en su app del banco y aprueba o rechaza. */
+function TransfersTab({ data, act }: { data: AdminData; act: Act }) {
+  const [reason, setReason] = useState<Record<string, string>>({});
+  const blank = { bank: "", kind: "", number: "", holder: "" };
+  const [accounts, setAccounts] = useState(data.settings.manualTransfer?.accounts?.length ? data.settings.manualTransfer.accounts : [{ bank: "Nequi", kind: "Celular", number: "", holder: "" }]);
+  const [hours, setHours] = useState(String(data.settings.manualTransfer?.payHours ?? 6));
+  const money = (t: TransferItem) => formatMoney(t.amountMinor, t.currency);
+  return (
+    <div className="admin-transfers">
+      <section className="card panel">
+        <h3>Por revisar ({data.transfers.length})</h3>
+        <p className="field__hint">Abre tu app (Nequi o Bancolombia) y busca un ingreso por el <strong>importe exacto</strong> con la referencia que escribió el cliente. Si está, aprueba: el pedido pasa a la cola de entrega. Nunca apruebes solo por una captura de pantalla.</p>
+        {data.transfers.length === 0 && <p className="muted">No hay transferencias abiertas.</p>}
+        <ul className="transfer-list">
+          {data.transfers.map((t) => (
+            <li key={t.ref} className={`transfer ${t.claim ? "transfer--claimed" : ""}`}>
+              <div className="transfer__top">
+                <strong>{t.code}</strong>
+                <span className="transfer__amount">{money(t)}</span>
+                {t.demo && <span className="tag tag--demo">Demo</span>}
+                <span className={`tr-badge ${t.claim ? "tr-badge--warn" : ""}`}>{t.claim ? "El cliente avisó que pagó" : "Esperando transferencia"}</span>
+              </div>
+              <p className="muted">{t.customer} · pedido {new Date(t.createdAt).toLocaleString("es-CO")} · vence {new Date(t.expiresAt).toLocaleString("es-CO")}</p>
+              {t.claim && <p>Desde <strong>{t.claim.payer}</strong> por {t.claim.bank} · referencia <strong>{t.claim.reference}</strong> · avisó {new Date(t.claim.at).toLocaleString("es-CO")}</p>}
+              <div className="transfer__actions">
+                <button className="mini-btn mini-btn--ok" onClick={() => { if (confirm(`¿Confirmas que recibiste ${money(t)} para ${t.code}?`)) void act({ action: "transfer", ref: t.ref, decision: "approve" }, "Pago aprobado: el pedido pasó a la cola de entrega"); }}>Aprobar: recibí {money(t)}</button>
+                <input value={reason[t.ref] ?? ""} onChange={(e) => setReason({ ...reason, [t.ref]: e.target.value })} placeholder="Motivo del rechazo (lo ve el cliente)" aria-label={`Motivo del rechazo de ${t.code}`} />
+                <button className="mini-btn" disabled={(reason[t.ref] ?? "").trim().length < 3} onClick={() => void act({ action: "transfer", ref: t.ref, decision: "reject", reason: reason[t.ref] }, "Transferencia rechazada")}>Rechazar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <form
+        className="card panel"
+        style={{ maxWidth: 720 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void act({ action: "transferAccounts", accounts: accounts.filter((a) => a.number.trim()), payHours: Number(hours) || 6 }, "Cuentas guardadas");
+        }}
+      >
+        <h3>Tus cuentas para recibir</h3>
+        <p className="field__hint">Las ve el cliente al elegir «Transferencia directa». Sin cuentas, el método no aparece. En la demostración se muestran cuentas de ejemplo.</p>
+        {accounts.map((a, i) => (
+          <div key={i} className="transfer-acc">
+            <input value={a.bank} onChange={(e) => setAccounts(accounts.map((x, j) => (j === i ? { ...x, bank: e.target.value } : x)))} placeholder="Nequi, Bancolombia…" aria-label="Banco o app" />
+            <input value={a.kind} onChange={(e) => setAccounts(accounts.map((x, j) => (j === i ? { ...x, kind: e.target.value } : x)))} placeholder="Celular, Ahorros, Llave…" aria-label="Tipo" />
+            <input value={a.number} onChange={(e) => setAccounts(accounts.map((x, j) => (j === i ? { ...x, number: e.target.value } : x)))} placeholder="Número o llave" aria-label="Número" />
+            <input value={a.holder} onChange={(e) => setAccounts(accounts.map((x, j) => (j === i ? { ...x, holder: e.target.value } : x)))} placeholder="Titular" aria-label="Titular" />
+            <button type="button" className="mini-btn" onClick={() => setAccounts(accounts.filter((_, j) => j !== i))} aria-label="Quitar cuenta">Quitar</button>
+          </div>
+        ))}
+        {accounts.length < 4 && <button type="button" className="mini-btn" onClick={() => setAccounts([...accounts, blank])}>+ Agregar cuenta</button>}
+        <div className="field" style={{ marginTop: 14 }}>
+          <label htmlFor="tr-hours">Horas para transferir y avisar</label>
+          <input id="tr-hours" type="number" min={1} max={48} value={hours} onChange={(e) => setHours(e.target.value)} />
+        </div>
+        <button type="submit" className="btn btn--primary">Guardar cuentas</button>
+      </form>
+    </div>
+  );
+}
+
 function SettingsTab({ data, act }: { data: AdminData; act: Act }) {
   const [hours, setHours] = useState(data.settings.supportHours);
   const [claim, setClaim] = useState(data.settings.deliveredRobuxClaim ?? "");
@@ -483,7 +549,7 @@ function SettingsTab({ data, act }: { data: AdminData; act: Act }) {
       <fieldset className="field" style={{ border: 0, padding: 0 }}>
         <legend>Métodos de pago visibles</legend>
         {data.paymentMethods.map((p) => {
-          const g = data.gateways?.find((x) => x.id === p.id);
+          const g = data.gateways?.find((x) => x.id === (p.id === "transferencia" ? "manual" : p.id));
           const status = !g ? "simulado" : !g.configured ? "sin credenciales" : !g.canCharge ? "claves de producción bloqueadas (modo demo)" : g.realMoney ? "producción" : "sandbox";
           return (
             <label key={p.id} className="check"><input type="checkbox" checked={!!pm[p.id]} onChange={(e) => setPm({ ...pm, [p.id]: e.target.checked })} /> {p.name} <span className="field__hint">· {status}</span></label>

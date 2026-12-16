@@ -54,7 +54,7 @@ export async function accountSummary(user: User) {
     },
     recent: orders.slice(0, 5),
     // Por pagar: el más reciente que aún se puede pagar (24 h).
-    toPay: orders.filter((o) => o.status === "awaiting_payment" && Date.now() - Date.parse(o.createdAt) < 86_400_000).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null,
+    toPay: orders.filter((o) => o.status === "awaiting_payment" && !o.transferInReview && Date.now() - Date.parse(o.createdAt) < 86_400_000).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null,
     stats: (() => {
       const done = orders.filter((o) => o.status === "delivered" || o.status === "partially_delivered");
       const robux = done.flatMap((o) => o.lines).filter((l) => l.kind === "robux" && l.fulfillment === "delivered").reduce((n, l) => n + (l.robux?.net ?? 0), 0);
@@ -102,7 +102,10 @@ export async function notificationsFor(user: User): Promise<Notification[]> {
     const st = overallStatus(o.payment, o.lines.map((l) => l.fulfillment));
     const what = o.lines.length === 1 ? o.lines[0]!.name : `${o.lines.length} productos`;
     const href = `/cuenta/pedidos/${o.code}`;
-    if (st === "awaiting_payment" || st === "payment_failed" || st === "payment_expired") {
+    const inReview = db.attempts.some((a) => a.orderId === o.id && a.provider === "manual" && a.status === "pending" && !!a.claim);
+    if (inReview) {
+      out.push({ id: `${o.code}:review`, kind: "payment", title: what, body: `Transferencia en revisión · ${o.code}`, at: o.updatedAt, href, cta: null, unread: false });
+    } else if (st === "awaiting_payment" || st === "payment_failed" || st === "payment_expired") {
       out.push({ id: `${o.code}:pay`, kind: "payment", title: what, body: `${OVERALL_LABEL[st]} · ${o.code}`, at: o.updatedAt, href, cta: "Pagar", unread: Date.parse(o.updatedAt) > seen });
     } else if (st === "requires_action") {
       out.push({ id: `${o.code}:act`, kind: "action", title: what, body: `Requiere tu acción · ${o.code}`, at: o.updatedAt, href, cta: "Revisar", unread: Date.parse(o.updatedAt) > seen });
