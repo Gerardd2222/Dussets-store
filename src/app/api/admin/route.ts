@@ -23,7 +23,7 @@ import {
 } from "@/server/admin";
 import { fulfillmentAction, fulfillmentActionSchema, refundOrder, refundSchema, reviewTransfer, transferReviewSchema } from "@/server/checkout";
 import { agentReply } from "@/server/assistant";
-import { errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
+import { currentAdmin, errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
 
 export const dynamic = "force-dynamic";
 
@@ -49,49 +49,52 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: Request) {
-  if (!(await sameOrigin()) || !(await isAdmin())) return forbidden();
+  const adm = (await sameOrigin()) ? await currentAdmin() : null;
+  if (!adm) return forbidden();
+  // Cada acción queda registrada con la cuenta que la hizo.
+  const actor = adm.actor;
   try {
     const a = actionSchema.parse(await req.json());
     let result: unknown = null;
     switch (a.action) {
       case "fulfillment":
-        result = await fulfillmentAction("admin", a.code, a.lineId, { action: a.step, note: a.note });
+        result = await fulfillmentAction(actor, a.code, a.lineId, { action: a.step, note: a.note });
         break;
       case "refund":
-        result = await refundOrder("admin", a.code, a.reason, new URL(req.url).origin);
+        result = await refundOrder(actor, a.code, a.reason, new URL(req.url).origin);
         break;
       case "product":
-        result = await updateProduct(a.product, "admin");
+        result = await updateProduct(a.product, actor);
         break;
       case "game":
-        await updateGame(a.game, "admin");
+        await updateGame(a.game, actor);
         break;
       case "rate":
-        await updateItemRate(a.rate, "admin");
+        await updateItemRate(a.rate, actor);
         break;
       case "rewards":
-        await updateRewards(a.rewards, "admin");
+        await updateRewards(a.rewards, actor);
         break;
       case "reply":
-        await agentReply("admin", a.conversationId, a.text);
+        await agentReply(actor, a.conversationId, a.text);
         break;
       case "price":
-        await upsertPrice(a.price, "admin");
+        await upsertPrice(a.price, actor);
         break;
       case "review":
-        await moderateReview(a.id, a.status, "admin");
+        await moderateReview(a.id, a.status, actor);
         break;
       case "settings":
-        await updateSettings(a.settings, "admin");
+        await updateSettings(a.settings, actor);
         break;
       case "faqs":
-        await updateFaqs({ faqs: a.faqs }, "admin");
+        await updateFaqs({ faqs: a.faqs }, actor);
         break;
       case "transfer":
-        result = await reviewTransfer("admin", { ref: a.ref, decision: a.decision, reason: a.reason });
+        result = await reviewTransfer(actor, { ref: a.ref, decision: a.decision, reason: a.reason });
         break;
       case "transferAccounts":
-        await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, "admin");
+        await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, actor);
         break;
     }
     return NextResponse.json({ result, data: await getAdminData() });

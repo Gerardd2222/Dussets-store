@@ -10,6 +10,7 @@
 
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { ADMIN_EMAILS, adminSignIn, signInAccount } from "./adminLogin.mjs";
 import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
@@ -56,7 +57,7 @@ before(async () => {
   assert.ok(r?.ok, `El servidor no responde en ${BASE}`);
   await A.login(`a-${uid}@test.dev`);
   await B.login(`b-${uid}@test.dev`);
-  const s = await admin.call("/api/admin/session", { token: ADMIN_TOKEN });
+  const s = await adminSignIn(admin, ADMIN_TOKEN);
   assert.equal(s.status, 200, "login admin");
   const probe = await A.call("/api/robux/recipient", { username: "demo_cliente" });
   assert.equal(probe.status, 200, "Arranca el servidor con ROBLOX_GATEWAY=mock");

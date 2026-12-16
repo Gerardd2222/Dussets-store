@@ -1,6 +1,7 @@
 // Referidos, membresía y reseñas contra el servidor en marcha (ROBLOX_GATEWAY=mock npm run dev).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { ADMIN_EMAILS, adminSignIn, signInAccount } from "./adminLogin.mjs";
 import { readFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
@@ -52,7 +53,7 @@ async function deliverAll(code) {
 }
 
 before(async () => {
-  const s = await admin.call("/api/admin/session", { token: ADMIN_TOKEN });
+  const s = await adminSignIn(admin, ADMIN_TOKEN);
   assert.equal(s.status, 200, "login admin");
 });
 

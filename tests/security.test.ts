@@ -21,3 +21,14 @@ test("contraseñas: parámetros OWASP, rehash de hashes antiguos y hashes manipu
   assert.equal(verifyPassword("x", "scrypt$1099511627776$8$1$AAAAAAAAAAAAAAAAAAAAAA$" + "A".repeat(86)), false);
   assert.equal(verifyPassword("x", "scrypt$abc$8$1$AAAA$BBBB"), false);
 });
+
+test("cuentas de administración: máximo 2, sin duplicados; si no cumple, nadie es admin", async () => {
+  const { parseAdminEmails } = await import("../src/server/domain/adminList.ts");
+  assert.deepEqual(parseAdminEmails(undefined), { emails: [], problem: null });
+  assert.deepEqual(parseAdminEmails(" Dueno@Gmail.com , socio@gmail.com ").emails, ["dueno@gmail.com", "socio@gmail.com"]);
+  assert.deepEqual(parseAdminEmails("a@x.co,A@x.co").emails, ["a@x.co"], "duplicados cuentan una vez");
+  const three = parseAdminEmails("a@x.co,b@x.co,c@x.co");
+  assert.deepEqual(three.emails, [], "con 3 correos el panel queda cerrado");
+  assert.match(three.problem!, /máximo es 2/);
+  assert.deepEqual(parseAdminEmails("a@x.co,no-es-correo").emails, [], "un correo inválido cierra el panel");
+});

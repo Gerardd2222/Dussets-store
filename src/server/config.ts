@@ -1,4 +1,5 @@
 import "server-only";
+import { parseAdminEmails } from "./domain/adminList.ts";
 
 // Secretos del servidor. En producción, un secreto vacío, corto o igual al valor de ejemplo de
 // .env.example detiene la operación (falla cerrado): con el de ejemplo, cualquiera que lea el
@@ -32,6 +33,12 @@ export function adminToken(): string | null {
   }
 }
 
+/**
+ * Correos de las cuentas que pueden entrar al panel (ADMIN_EMAILS, separados por coma). Se fija en el servidor:
+ * nadie puede hacerse administrador desde la página. Con más de MAX_ADMINS correos, el panel queda cerrado.
+ */
+export const adminEmails = () => parseAdminEmails(process.env.ADMIN_EMAILS);
+
 /** Lista legible de problemas de configuración (para el arranque y el informe). Nunca incluye valores. */
 export function configProblems(): string[] {
   const out: string[] = [];
@@ -42,5 +49,8 @@ export function configProblems(): string[] {
       out.push((e as Error).message);
     }
   }
+  const a = adminEmails();
+  if (a.problem) out.push(a.problem);
+  else if (isProd() && !a.emails.length) out.push("Falta ADMIN_EMAILS: sin cuentas de administración el panel queda cerrado.");
   return out;
 }

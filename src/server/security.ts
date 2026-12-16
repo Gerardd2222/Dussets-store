@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { DomainError } from "./errors.ts";
-import { adminToken } from "./config.ts";
+import { adminEmails, adminToken } from "./config.ts";
+import { readDb, type User } from "./store.ts";
 import { cookieName, cookieOptions, createSession, readSession, revokeSession } from "./sessions.ts";
 
 // ---------- IP del cliente ----------
@@ -99,8 +100,30 @@ export function checkAdminToken(token: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export async function startAdminSession(): Promise<void> {
-  const token = await createSession("admin", "admin", ADMIN_MAX_AGE);
+/**
+ * ¿El panel exige una cuenta de administración? Siempre en producción, y en desarrollo si ADMIN_EMAILS tiene
+ * correos. Solo en desarrollo sin ADMIN_EMAILS basta la clave (para probar en local).
+ */
+export function adminAccountRequired(): boolean {
+  const { emails, problem } = adminEmails();
+  return process.env.NODE_ENV === "production" || emails.length > 0 || !!problem;
+}
+
+/** La cuenta está en ADMIN_EMAILS (máximo 2). */
+export function isAdminAccount(u: Pick<User, "email"> | null | undefined): boolean {
+  return !!u && adminEmails().emails.includes(u.email.toLowerCase());
+}
+
+/** Cuenta con la que la persona navega ahora (sesión normal), sin depender de auth.ts. */
+export async function sessionUser(): Promise<User | null> {
+  const ses = await readSession("user", (await cookies()).get(cookieName("user"))?.value);
+  if (!ses) return null;
+  return (await readDb()).users.find((u) => u.id === ses.subject) ?? null;
+}
+
+/** La sesión de administración queda atada a la cuenta que entró (subject = id de la cuenta). */
+export async function startAdminSession(subject: string): Promise<void> {
+  const token = await createSession("admin", subject, ADMIN_MAX_AGE);
   (await cookies()).set(cookieName("admin"), token, cookieOptions("admin", ADMIN_MAX_AGE));
 }
 
@@ -110,8 +133,20 @@ export async function endAdminSession(): Promise<void> {
   jar.delete(cookieName("admin"));
 }
 
+/** Quién administra ahora, o null. Se comprueba en cada petición: sacar un correo de ADMIN_EMAILS quita el acceso al momento. */
+export async function currentAdmin(): Promise<{ actor: string } | null> {
+  const ses = await readSession("admin", (await cookies()).get(cookieName("admin"))?.value);
+  if (!ses) return null;
+  if (!adminAccountRequired()) return { actor: "admin" };
+  if (ses.subject === "admin") return null; // sesión antigua solo con clave: ya no vale
+  // Debe seguir con la misma cuenta abierta y esa cuenta debe seguir autorizada.
+  const u = await sessionUser();
+  if (!u || u.id !== ses.subject || !isAdminAccount(u)) return null;
+  return { actor: `admin:${u.username ? `@${u.username}` : u.email}` };
+}
+
 export async function isAdmin(): Promise<boolean> {
-  return !!(await readSession("admin", (await cookies()).get(cookieName("admin"))?.value));
+  return !!(await currentAdmin());
 }
 
 // ---------- Respuestas de error uniformes ----------

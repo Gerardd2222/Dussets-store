@@ -3,6 +3,7 @@
 // Wompi en el entorno del servidor (WOMPI_PUBLIC_KEY=pub_test_x, etc.); si no están, ese caso se omite.
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
+import { ADMIN_EMAILS, adminSignIn, signInAccount } from "./adminLogin.mjs";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -42,7 +43,7 @@ const admin = client();
 before(async () => {
   assert.equal((await A.call("/api/auth/register", { email: `sa-${uid}@test.dev`, username: `sa_${uid}`, password: PASS, acceptTerms: true })).status, 200);
   assert.equal((await B.call("/api/auth/register", { email: `sb-${uid}@test.dev`, username: `sb_${uid}`, password: PASS, acceptTerms: true })).status, 200);
-  assert.equal((await admin.call("/api/admin/session", { token: ADMIN_TOKEN })).status, 200);
+  assert.equal((await adminSignIn(admin, ADMIN_TOKEN)).status, 200);
 });
 
 test("CSRF: escrituras sin origen o desde otro sitio se rechazan", async () => {
@@ -80,17 +81,37 @@ test("panel de administración: sin sesión no hay datos; clave mala no entra", 
   assert.equal((await client().call("/api/admin")).status, 403);
   assert.equal((await client().call("/api/admin", { action: "refund", code: "DS-AAAAAA", reason: "probando" })).status, 403);
   assert.equal((await A.call("/api/admin")).status, 403, "un cliente con sesión tampoco");
-  const bad = await client().call("/api/admin/session", { token: "clave-incorrecta-de-prueba" });
-  assert.equal(bad.status, 401);
+  // Sin cuenta, o con una cuenta normal, ni siquiera se prueba la clave (aunque sea la correcta).
+  assert.equal((await client().call("/api/admin/session", { token: ADMIN_TOKEN })).status, 403, "sin cuenta no entra ni con la clave correcta");
+  assert.equal((await A.call("/api/admin/session", { token: ADMIN_TOKEN })).status, 403, "una cuenta de cliente no entra ni con la clave correcta");
+  // Cuenta autorizada con clave mala: 401 y queda registrado.
+  const bad = client();
+  await signInAccount(bad, ADMIN_EMAILS[0]);
+  assert.equal((await bad.call("/api/admin/session", { token: "clave-incorrecta-de-prueba" })).status, 401);
   const audit = (await admin.call("/api/admin")).json.audit;
   assert.ok(audit.some((a) => a.action === "security.admin_login_failed"), "el intento fallido queda registrado");
   // Cerrar la sesión de administración la revoca de verdad.
   const tmp = client();
-  await tmp.call("/api/admin/session", { token: ADMIN_TOKEN });
+  assert.equal((await adminSignIn(tmp, ADMIN_TOKEN, ADMIN_EMAILS[1])).status, 200, "la segunda cuenta autorizada también entra");
   const copy = new Map(tmp.jar);
   await fetch(BASE + "/api/admin/session", { method: "DELETE", headers: { origin: BASE, cookie: [...copy].map(([k, v]) => `${k}=${v}`).join("; ") } });
   const again = await fetch(BASE + "/api/admin", { headers: { cookie: [...copy].map(([k, v]) => `${k}=${v}`).join("; ") } });
   assert.equal(again.status, 403);
+  // Cerrar la sesión de la cuenta también cierra el panel (la sesión de admin está atada a la cuenta).
+  const tmp2 = client();
+  assert.equal((await adminSignIn(tmp2, ADMIN_TOKEN)).status, 200);
+  assert.equal((await tmp2.call("/api/admin")).status, 200);
+  await tmp2.call("/api/auth/logout", {});
+  assert.equal((await tmp2.call("/api/admin")).status, 403, "sin la cuenta abierta, el panel se cierra");
+});
+
+test("nadie se vuelve admin desde la página: el registro ignora el rol y las cuentas nuevas son clientes", async () => {
+  const c = client();
+  const r = await c.call("/api/auth/register", { email: `rol-${uid}@test.dev`, username: `rol_${uid}`, password: PASS, acceptTerms: true, role: "admin" });
+  assert.equal(r.status, 200);
+  const me = (await c.call("/api/me")).json.user;
+  assert.equal(me.role, "customer");
+  assert.equal((await c.call("/api/admin/session", { token: ADMIN_TOKEN })).status, 403);
 });
 
 test("precios y cantidades: el navegador no decide nada", async () => {

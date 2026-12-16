@@ -32,7 +32,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
 };
 
-export function AdminLogin() {
+export function AdminLogin({ devMode = false }: { devMode?: boolean }) {
   const router = useRouter();
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
@@ -52,7 +52,7 @@ export function AdminLogin() {
       <div className="field">
         <label htmlFor="token">Clave de administración</label>
         <input id="token" type="password" autoComplete="current-password" value={token} onChange={(e) => setToken(e.target.value)} aria-invalid={!!error} aria-describedby={error ? "tk-err" : "tk-hint"} />
-        <p className="field__hint" id="tk-hint">Es el valor de ADMIN_TOKEN en .env.local.</p>
+        <p className="field__hint" id="tk-hint">Es el valor de ADMIN_TOKEN en .env.local.{devMode ? " Modo local: sin ADMIN_EMAILS basta la clave; en producción se exige además una cuenta de administración." : ""}</p>
         {error && <p className="field__error" id="tk-err">{error}</p>}
       </div>
       <button type="submit" className="btn btn--primary" style={{ marginTop: 20 }}>Entrar al panel</button>

@@ -94,6 +94,16 @@ Pruebas al cerrar: 36/36 unitarias, 33/33 de recorridos (24 funcionales y 9 de s
 ### B8 · Baja · Enlace de recuperación construido con la cabecera Host
 - Al añadir el envío real del correo, el enlace se armaba con el dominio de la petición: un atacante podía pedir la recuperación de otra persona con una cabecera Host falsa y hacer que el correo apuntara a su sitio. Ahora el enlace usa siempre `PUBLIC_URL`; en producción, sin `PUBLIC_URL`, la recuperación se niega (503). Verificado: el correo de prueba trae el dominio configurado, el enlace se usa una sola vez (segundo uso → 400).
 
+### B9 · Baja · El panel se abría solo con una clave compartida
+- Cualquiera que conociera `ADMIN_TOKEN` entraba al panel, sin saber quién hizo cada acción. Ahora el panel exige
+  **una de las cuentas de `ADMIN_EMAILS` (máximo 2)** con su sesión abierta **y** la clave del panel. La lista vive
+  en el servidor: nadie puede hacerse administrador desde la página (el registro ignora cualquier "rol").
+  Con más de 2 correos o uno inválido, el panel queda cerrado; en producción, sin `ADMIN_EMAILS`, también.
+  La sesión del panel queda atada a la cuenta: cerrar la sesión de la cuenta, o sacar su correo de la lista,
+  quita el acceso al momento. Cada acción queda en la auditoría con la cuenta que la hizo.
+  Verificado: sin cuenta o con una cuenta de cliente, la clave correcta da 403; las 2 cuentas autorizadas entran;
+  las 266 cuentas existentes son clientes.
+
 ## Revisado y correcto (sin cambios)
 
 | Control | Resultado |
