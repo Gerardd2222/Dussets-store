@@ -32,3 +32,32 @@ test("cuentas de administración: máximo 2, sin duplicados; si no cumple, nadie
   assert.match(three.problem!, /máximo es 2/);
   assert.deepEqual(parseAdminEmails("a@x.co,no-es-correo").emails, [], "un correo inválido cierra el panel");
 });
+
+test("2FA (TOTP): vectores oficiales RFC 6238, ventana de ±30 s y sin reutilizar códigos", async () => {
+  const { hotp, verifyTotp, base32Encode, base32Decode, totpStep } = await import("../src/server/domain/totp.ts");
+  const key = Buffer.from("12345678901234567890");
+  // RFC 6238, apéndice B (SHA-1), últimos 6 dígitos.
+  assert.equal(hotp(key, totpStep(59 * 1000)), "287082");
+  assert.equal(hotp(key, totpStep(1111111109 * 1000)), "081804");
+  assert.equal(hotp(key, totpStep(1234567890 * 1000)), "005924");
+  assert.deepEqual(base32Decode(base32Encode(key)), key);
+  const secret = base32Encode(key);
+  const at = 1234567890 * 1000;
+  const step = verifyTotp(secret, "005924", { atMs: at });
+  assert.equal(step, totpStep(at));
+  assert.equal(verifyTotp(secret, "005924", { atMs: at + 30_000 }), totpStep(at), "acepta el intervalo anterior");
+  assert.equal(verifyTotp(secret, "005924", { atMs: at + 90_000 }), null, "un código viejo no sirve");
+  assert.equal(verifyTotp(secret, "005924", { atMs: at, lastStep: step }), null, "un código ya usado no sirve otra vez");
+  assert.equal(verifyTotp(secret, "12345", { atMs: at }), null);
+});
+
+test("secretos cifrados: se recuperan con la clave correcta y fallan con otra o si los alteran", async () => {
+  const { seal, open } = await import("../src/server/domain/secretBox.ts");
+  const s = seal("JBSWY3DPEHPK3PXP", "clave-maestra-de-prueba-123456789", "totp");
+  assert.doesNotMatch(s, /JBSWY3DPEHPK3PXP/);
+  assert.equal(open(s, "clave-maestra-de-prueba-123456789", "totp"), "JBSWY3DPEHPK3PXP");
+  assert.throws(() => open(s, "otra-clave-maestra-de-prueba-12345", "totp"));
+  const parts = s.split(".");
+  parts[3] = parts[3]!.slice(0, -2) + (parts[3]!.endsWith("A") ? "BB" : "AA");
+  assert.throws(() => open(parts.join("."), "clave-maestra-de-prueba-123456789", "totp"), "detecta alteraciones");
+});

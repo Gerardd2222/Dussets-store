@@ -133,16 +133,29 @@ export async function endAdminSession(): Promise<void> {
   jar.delete(cookieName("admin"));
 }
 
+// Inactividad del panel: sin usarlo 30 minutos, hay que volver a entrar (además del máximo de 8 horas).
+const ADMIN_IDLE_MS = 30 * 60_000;
+const adminLastSeen = new Map<string, number>();
+
 /** Quién administra ahora, o null. Se comprueba en cada petición: sacar un correo de ADMIN_EMAILS quita el acceso al momento. */
-export async function currentAdmin(): Promise<{ actor: string } | null> {
+export async function currentAdmin(): Promise<{ actor: string; userId: string | null } | null> {
   const ses = await readSession("admin", (await cookies()).get(cookieName("admin"))?.value);
   if (!ses) return null;
-  if (!adminAccountRequired()) return { actor: "admin" };
+  const now = Date.now();
+  const seen = adminLastSeen.get(ses.idHash) ?? now;
+  if (now - seen > ADMIN_IDLE_MS) {
+    adminLastSeen.delete(ses.idHash);
+    await revokeSession((await cookies()).get(cookieName("admin"))?.value);
+    return null;
+  }
+  adminLastSeen.set(ses.idHash, now);
+  if (adminLastSeen.size > 1000) for (const [k, t] of adminLastSeen) if (now - t > ADMIN_IDLE_MS) adminLastSeen.delete(k);
+  if (!adminAccountRequired()) return { actor: "admin", userId: null };
   if (ses.subject === "admin") return null; // sesión antigua solo con clave: ya no vale
   // Debe seguir con la misma cuenta abierta y esa cuenta debe seguir autorizada.
   const u = await sessionUser();
   if (!u || u.id !== ses.subject || !isAdminAccount(u)) return null;
-  return { actor: `admin:${u.username ? `@${u.username}` : u.email}` };
+  return { actor: `admin:${u.username ? `@${u.username}` : u.email}`, userId: u.id };
 }
 
 export async function isAdmin(): Promise<boolean> {

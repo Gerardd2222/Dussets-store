@@ -120,3 +120,22 @@ export function loginCodeEmail(opts: { to: string; code: string; base: string; m
     }),
   };
 }
+
+/** Aviso de seguridad o de pagos a las cuentas de administración. `lines` son textos simples (se escapan). */
+export function alertEmail(opts: { to: string; base: string; title: string; lines: string[]; footer?: string }): Email {
+  const list = opts.lines.map((l) => `&bull; ${esc(l)}`).join("<br>");
+  return {
+    to: opts.to,
+    subject: `${opts.title} · Dussets Store`,
+    text: `${opts.title}\n\n${opts.lines.map((l) => `- ${l}`).join("\n")}\n\n${opts.footer ?? ""}`,
+    html: layout({
+      base: opts.base,
+      preheader: opts.lines[0] ?? opts.title,
+      icon: "lock",
+      title: opts.title,
+      intro: "Aviso automático de la tienda.",
+      body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;border:1px solid #262626;border-radius:14px;"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.7;color:#d4d4d8;">${list}</td></tr></table>`,
+      footer: esc(opts.footer ?? "Si no reconoces esta actividad, entra al panel, revisa la Auditoría y cambia tus claves."),
+    }),
+  };
+}

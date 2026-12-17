@@ -84,12 +84,19 @@ test("panel de administración: sin sesión no hay datos; clave mala no entra", 
   // Sin cuenta, o con una cuenta normal, ni siquiera se prueba la clave (aunque sea la correcta).
   assert.equal((await client().call("/api/admin/session", { token: ADMIN_TOKEN })).status, 403, "sin cuenta no entra ni con la clave correcta");
   assert.equal((await A.call("/api/admin/session", { token: ADMIN_TOKEN })).status, 403, "una cuenta de cliente no entra ni con la clave correcta");
-  // Cuenta autorizada con clave mala: 401 y queda registrado.
+  // Cuenta autorizada ya con 2FA: la clave sola no basta, y un código equivocado tampoco. Queda registrado.
   const bad = client();
   await signInAccount(bad, ADMIN_EMAILS[0]);
-  assert.equal((await bad.call("/api/admin/session", { token: "clave-incorrecta-de-prueba" })).status, 401);
+  assert.equal((await bad.call("/api/admin/session", { token: ADMIN_TOKEN })).status, 401, "con 2FA activo, la clave del panel sola no abre");
+  const wrong = String((Number(admin.otp()) + 1) % 1e6).padStart(6, "0");
+  assert.equal((await bad.call("/api/admin/session", { otp: wrong })).status, 401, "código equivocado");
+  assert.equal((await bad.call("/api/admin")).status, 403);
   const audit = (await admin.call("/api/admin")).json.audit;
-  assert.ok(audit.some((a) => a.action === "security.admin_login_failed"), "el intento fallido queda registrado");
+  assert.ok(audit.some((a) => a.action === "security.admin_2fa_failed"), "el intento fallido queda registrado");
+  // Acciones sensibles: sin el código de 6 dígitos se piden de nuevo (428); con un código equivocado también.
+  const raw = await fetch(BASE + "/api/admin", { method: "POST", headers: { origin: BASE, "content-type": "application/json", cookie: [...admin.jar].map(([k, v]) => `${k}=${v}`).join("; ") }, body: JSON.stringify({ action: "refund", code: "DS-AAAAAA", reason: "probando sin código" }) });
+  assert.equal(raw.status, 428, "un reembolso pide el código");
+  assert.equal((await admin.call("/api/admin", { action: "refund", code: "DS-AAAAAA", reason: "probando", otp: wrong })).status, 428);
   // Cerrar la sesión de administración la revoca de verdad.
   const tmp = client();
   assert.equal((await adminSignIn(tmp, ADMIN_TOKEN, ADMIN_EMAILS[1])).status, 200, "la segunda cuenta autorizada también entra");

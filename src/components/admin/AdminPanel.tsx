@@ -32,30 +32,65 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
 };
 
-export function AdminLogin({ devMode = false }: { devMode?: boolean }) {
+type LoginMode = "token" | "enroll" | "otp";
+
+export function AdminLogin({ mode }: { mode: LoginMode }) {
   const router = useRouter();
   const [token, setToken] = useState("");
+  const [otp, setOtp] = useState("");
+  const [enroll, setEnroll] = useState<{ secret: string; qrSvg: string } | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const step: "token" | "scan" | "otp" = mode === "token" ? "token" : mode === "enroll" && !enroll ? "token" : enroll ? "scan" : "otp";
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    const body = step === "token" ? { token } : { otp };
+    const r = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; enroll?: { secret: string; qrSvg: string }; message?: string; fields?: Record<string, string> };
+    setBusy(false);
+    if (r.ok && j.enroll) return setEnroll(j.enroll);
+    if (r.ok) return router.refresh();
+    setError(j.message ?? Object.values(j.fields ?? {})[0] ?? "No se pudo entrar");
+  };
+
   return (
-    <form
-      className="card panel"
-      style={{ maxWidth: 460 }}
-      noValidate
-      onSubmit={async (e) => {
-        e.preventDefault();
-        const r = await fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
-        if (r.ok) router.refresh();
-        else setError(((await r.json()) as { message?: string }).message ?? "No se pudo entrar");
-      }}
-    >
-      <h2>Entrar</h2>
-      <div className="field">
-        <label htmlFor="token">Clave de administración</label>
-        <input id="token" type="password" autoComplete="current-password" value={token} onChange={(e) => setToken(e.target.value)} aria-invalid={!!error} aria-describedby={error ? "tk-err" : "tk-hint"} />
-        <p className="field__hint" id="tk-hint">Es el valor de ADMIN_TOKEN en .env.local.{devMode ? " Modo local: sin ADMIN_EMAILS basta la clave; en producción se exige además una cuenta de administración." : ""}</p>
-        {error && <p className="field__error" id="tk-err">{error}</p>}
-      </div>
-      <button type="submit" className="btn btn--primary" style={{ marginTop: 20 }}>Entrar al panel</button>
+    <form className="card panel admin-login" style={{ maxWidth: 480 }} noValidate onSubmit={submit}>
+      {step === "token" && (
+        <>
+          <h2>{mode === "enroll" ? "Activa tu verificación en dos pasos" : "Entrar"}</h2>
+          {mode === "enroll" && <p className="muted">Es la primera vez que entras con esta cuenta. Escribe la clave del panel para registrar tu app de autenticación (Google Authenticator, Microsoft Authenticator o Authy). Solo se pide esta vez.</p>}
+          <div className="field">
+            <label htmlFor="token">Clave del panel</label>
+            <input id="token" type="password" autoComplete="current-password" value={token} onChange={(e) => setToken(e.target.value)} aria-invalid={!!error} aria-describedby={error ? "tk-err" : "tk-hint"} />
+            <p className="field__hint" id="tk-hint">Es el valor de ADMIN_TOKEN en .env.local.{mode === "token" ? " Modo local: sin ADMIN_EMAILS basta la clave; en producción se exige además tu cuenta y tu app de autenticación." : ""}</p>
+          </div>
+        </>
+      )}
+      {step === "scan" && enroll && (
+        <>
+          <h2>Escanea este código</h2>
+          <ol className="admin-steps">
+            <li>Abre tu app de autenticación y toca <strong>+</strong> → <strong>Escanear código QR</strong>.</li>
+            <li>Escanea el código. Aparecerá «Dussets Store» con 6 números que cambian cada 30 segundos.</li>
+            <li>Escribe aquí los 6 números para terminar.</li>
+          </ol>
+          <img className="admin-qr" alt="Código QR para tu app de autenticación" src={`data:image/svg+xml;base64,${typeof window === "undefined" ? "" : window.btoa(enroll.qrSvg)}`} width={200} height={200} />
+          <p className="field__hint">¿No puedes escanear? Escribe esta clave en la app: <code className="admin-secret">{enroll.secret.replace(/(.{4})/g, "$1 ").trim()}</code></p>
+        </>
+      )}
+      {step === "otp" && <h2>Verificación en dos pasos</h2>}
+      {step !== "token" && (
+        <div className="field">
+          <label htmlFor="otp">Código de 6 dígitos</label>
+          <input id="otp" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} aria-invalid={!!error} aria-describedby={error ? "tk-err" : undefined} />
+          {step === "otp" && <p className="field__hint">Ábrelo en tu app de autenticación (Dussets Store).</p>}
+        </div>
+      )}
+      {error && <p className="field__error" id="tk-err" role="alert">{error}</p>}
+      <button type="submit" className="btn btn--primary" style={{ marginTop: 20 }} disabled={busy}>{busy ? "Verificando…" : step === "token" ? (mode === "enroll" ? "Continuar" : "Entrar al panel") : "Entrar al panel"}</button>
     </form>
   );
 }
@@ -79,7 +114,22 @@ export function AdminPanel() {
 
   const act: Act = async (body, ok = "Guardado") => {
     setMsg("Guardando…");
-    const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const send = (extra: Record<string, unknown> = {}) => fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...(body as object), ...extra }) });
+    let r = await send();
+    // Acción sensible: pide el código de 6 dígitos de la app de autenticación y la repite.
+    if (r.status === 428) {
+      const otp = window.prompt("Acción sensible. Escribe el código de 6 dígitos de tu app de autenticación:")?.trim();
+      if (!otp) {
+        setMsg("Cancelado: la acción necesita tu código.");
+        return false;
+      }
+      r = await send({ otp });
+    }
+    if (r.status === 403) {
+      setMsg("Tu sesión del panel se cerró (30 minutos sin uso). Vuelve a entrar.");
+      setTimeout(() => window.location.reload(), 1500);
+      return false;
+    }
     const j = (await r.json()) as { data?: AdminData; result?: { status?: string; note?: string }; message?: string };
     if (r.ok && j.data) {
       setData(j.data);

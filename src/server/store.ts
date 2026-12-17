@@ -130,6 +130,10 @@ export interface User {
   passwordHash?: string;
   /** Sube al cambiar o restablecer la contraseña: invalida las sesiones abiertas. */
   sessionVersion?: number;
+  /** 2FA del panel (solo cuentas de ADMIN_EMAILS): secreto cifrado de la app de autenticación. */
+  adminTotp?: { secret: string; enabledAt: string; lastStep: number | null } | null;
+  /** Registro de 2FA en curso (tras validar la clave del panel); vence a los 15 minutos. */
+  adminTotpPending?: { secret: string; createdAt: string } | null;
   failedLogins?: number;
   lockedUntil?: string | null;
   /** Programa de referidos: código propio, quién lo invitó y cuándo. */

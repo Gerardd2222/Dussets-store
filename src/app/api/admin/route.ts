@@ -24,6 +24,8 @@ import {
 import { fulfillmentAction, fulfillmentActionSchema, refundOrder, refundSchema, reviewTransfer, transferReviewSchema } from "@/server/checkout";
 import { agentReply } from "@/server/assistant";
 import { currentAdmin, errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
+import { verifyAdminCode } from "@/server/adminAuth";
+import { alertAdmins } from "@/server/alerts";
 
 export const dynamic = "force-dynamic";
 
@@ -48,13 +50,24 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("transferAccounts"), ...transferAccountsSchema.shape }),
 ]);
 
+/** Reembolsos, cuentas que reciben transferencias, tarifas, precios, beneficios y ajustes de pagos. */
+const SENSITIVE = new Set(["refund", "transferAccounts", "rate", "price", "rewards", "settings", "payments"]);
+
 export async function POST(req: Request) {
   const adm = (await sameOrigin()) ? await currentAdmin() : null;
   if (!adm) return forbidden();
   // Cada acción queda registrada con la cuenta que la hizo.
   const actor = adm.actor;
   try {
-    const a = actionSchema.parse(await req.json());
+    const raw = (await req.json()) as Record<string, unknown>;
+    // Acciones que mueven dinero o cambian a dónde llega: piden de nuevo el código de 6 dígitos.
+    if (adm.userId && SENSITIVE.has(String(raw.action))) {
+      const otp = typeof raw.otp === "string" ? raw.otp : "";
+      if (!/^\d{6}$/.test(otp) || !(await verifyAdminCode(adm.userId, otp))) {
+        return NextResponse.json({ error: "step_up", message: "Confirma con el código de tu app de autenticación." }, { status: 428 });
+      }
+    }
+    const a = actionSchema.parse(raw);
     let result: unknown = null;
     switch (a.action) {
       case "fulfillment":
@@ -97,6 +110,7 @@ export async function POST(req: Request) {
         await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, actor);
         break;
     }
+    if (SENSITIVE.has(a.action)) await alertAdmins(`admin-action:${a.action}`, "Cambio sensible en el panel", [`Acción: ${a.action}`, `Hecha por: ${actor}`], { throttleMs: 0 });
     return NextResponse.json({ result, data: await getAdminData() });
   } catch (err) {
     return errorResponse(err);

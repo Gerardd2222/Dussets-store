@@ -1280,3 +1280,8 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .tr-badge--warn { border-color: rgba(245, 197, 66, .5); color: #f5c542; background: rgba(245, 197, 66, .08); }
 .transfer-acc > input { width: 100%; min-width: 0; }
 .transfer-acc { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.3fr) auto; }
+
+/* Panel: verificación en dos pasos */
+.admin-steps { margin: 8px 0 14px; padding-left: 20px; display: grid; gap: 6px; color: #d4d4d8; }
+.admin-qr { display: block; width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; margin: 8px 0 12px; }
+.admin-secret { font-size: 13px; letter-spacing: .05em; padding: 2px 6px; border-radius: 6px; background: var(--surface-3); word-break: break-all; }
