@@ -19,7 +19,8 @@ Archivos que usa esta guía (carpeta `deploy/`):
 | `setup-ubuntu.sh` | Prepara el servidor una sola vez (Node.js, Caddy, firewall, copias, etc.) |
 | `Caddyfile` | HTTPS automático y caché de imágenes |
 | `ecosystem.config.cjs` | Mantiene la tienda encendida y la reinicia si se cae |
-| `backup.sh` | Copia de seguridad diaria de la base (guarda 30 días) |
+| `backup.sh` | Copia de seguridad **cifrada** de la base cada 6 horas (guarda 30 días) |
+| `restore.sh` | Restaura una copia (o solo la prueba con `--probar`) |
 | `update.sh` | Publica una versión nueva con un solo comando |
 | `warm-cache.mjs` | Prepara todas las imágenes para que nadie las vea "cargando" |
 | `update-cloudflare-ips.sh` | Mantiene al día la lista de Cloudflare (para ver la IP real de cada visitante) |
@@ -86,7 +87,10 @@ bash /home/dussets/Dussets-store/deploy/setup-ubuntu.sh tudominio.com tucorreo@g
 ```
 
 Tarda unos minutos. Instala Node.js 22, PM2, Caddy, el firewall (solo deja entrar SSH, HTTP y HTTPS), las copias de
-seguridad diarias, las actualizaciones de seguridad automáticas y memoria de intercambio. Al final dice "Servidor listo".
+seguridad cifradas, las actualizaciones de seguridad automáticas y memoria de intercambio. Al final dice "Servidor listo".
+
+**Muy importante:** al terminar muestra la **clave de las copias de seguridad** (64 letras y números). Guárdala en tu gestor
+de contraseñas. Sin ella, si el servidor se daña, las copias no se pueden abrir.
 
 ## 5. Tus claves y la primera publicación
 
@@ -155,24 +159,33 @@ la petición viene de Cloudflare, así nadie puede falsificarla.
 | Reiniciar la tienda | `pm2 reload dussets` |
 | Hacer una copia de seguridad ya | `sudo /usr/local/bin/dussets-backup` |
 | Ver las copias (como root) | `ls -lh /var/backups/dussets` |
+| ¿La tienda responde? | `curl -s https://tudominio.com/api/health` |
 
 `update.sh` hace una copia antes de actualizar, compila, reinicia sin cortar las visitas y prepara las imágenes.
 
-**Copia fuera del servidor (recomendado cada semana):** desde PowerShell en tu PC:
+**Copia fuera del servidor (recomendado cada semana):** desde PowerShell en tu PC (las copias están cifradas: aunque
+alguien las vea, no puede leerlas sin la clave):
 
 ```bash
-scp root@123.45.67.89:/var/backups/dussets/*.tar.gz .
+scp root@123.45.67.89:/var/backups/dussets/*.enc .
 ```
 
-**Restaurar una copia** (si algo sale mal). Entra como root (`ssh root@IP`) y cambia la fecha por la de la copia:
+**Probar que una copia sirve** (sin tocar la tienda; también se hace solo el día 1 de cada mes), como root:
 
 ```bash
-su - dussets -c "pm2 stop dussets"
-cd /home/dussets/Dussets-store && mv .data .data-roto
-tar -xzf /var/backups/dussets/dussets-AAAA-MM-DD_HHMM.tar.gz -C /home/dussets/Dussets-store
-chown -R dussets:dussets /home/dussets/Dussets-store/.data
-su - dussets -c "pm2 start dussets"
+dussets-restore "$(ls -t /var/backups/dussets/*.enc | head -1)" --probar
 ```
+
+**Restaurar una copia** (si algo sale mal), como root. Te pide escribir RESTAURAR y guarda la base anterior por si acaso:
+
+```bash
+dussets-restore /var/backups/dussets/dussets-AAAA-MM-DD_HHMM.tar.gz.enc
+```
+
+En un servidor nuevo, primero pega la clave de las copias: `nano /root/.dussets-backup.key` y `chmod 600 /root/.dussets-backup.key`.
+
+**Objetivos de recuperación:** como máximo se pierden 6 horas de datos (RPO) y la tienda vuelve en menos de 1 hora (RTO)
+restaurando la última copia.
 
 ## 8. Antes de recibir dinero real
 

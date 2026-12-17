@@ -58,13 +58,21 @@ caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl enable caddy
 systemctl restart caddy
 
-echo "== 7/9 Copias de seguridad diarias"
+echo "== 7/9 Copias de seguridad cifradas cada 6 horas"
+if [ ! -s /root/.dussets-backup.key ]; then
+  umask 077
+  openssl rand -hex 32 > /root/.dussets-backup.key
+  NEW_BACKUP_KEY=1
+fi
+chmod 600 /root/.dussets-backup.key
 install -m 755 "$APP_DIR/deploy/backup.sh" /usr/local/bin/dussets-backup
+install -m 755 "$APP_DIR/deploy/restore.sh" /usr/local/bin/dussets-restore
 echo "$APP_USER ALL=(root) NOPASSWD: /usr/local/bin/dussets-backup" > /etc/sudoers.d/dussets-backup
 chmod 440 /etc/sudoers.d/dussets-backup
 cat > /etc/cron.d/dussets <<CRON
-# Copia de la base cada día a las 3:17 a. m.; lista de Cloudflare cada lunes.
-17 3 * * * root APP_DIR=$APP_DIR /usr/local/bin/dussets-backup >/var/log/dussets-backup.log 2>&1
+# Copia cifrada cada 6 horas; prueba de restauración el día 1 de cada mes; lista de Cloudflare cada lunes.
+17 */6 * * * root APP_DIR=$APP_DIR /usr/local/bin/dussets-backup >>/var/log/dussets-backup.log 2>&1
+45 5 1 * * root APP_DIR=$APP_DIR bash -c 'f=\$(ls -t /var/backups/dussets/*.enc | head -1); /usr/local/bin/dussets-restore "\$f" --probar' >>/var/log/dussets-restore-test.log 2>&1
 40 4 * * 1 root /usr/local/bin/dussets-cloudflare-ips >/dev/null 2>&1
 CRON
 
@@ -76,6 +84,14 @@ ufw --force enable
 
 echo "== 9/9 PM2 arranca la tienda al encender el servidor"
 env PATH="$PATH:/usr/bin" pm2 startup systemd -u "$APP_USER" --hp "/home/$APP_USER" >/dev/null
+
+if [ "${NEW_BACKUP_KEY:-0}" = "1" ]; then
+  echo
+  echo "IMPORTANTE: guarda esta clave de las copias de seguridad en tu gestor de contraseñas."
+  echo "Sin ella no se pueden abrir las copias si el servidor se daña:"
+  cat /root/.dussets-backup.key
+  echo
+fi
 
 cat <<MSG
 
