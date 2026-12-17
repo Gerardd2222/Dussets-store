@@ -49,6 +49,12 @@ export function configProblems(): string[] {
       out.push((e as Error).message);
     }
   }
+  if (!process.env.LEGAL_NAME || !process.env.LEGAL_ID || !process.env.LEGAL_EMAIL || !process.env.LEGAL_CITY) {
+    out.push("Faltan los datos legales del vendedor (LEGAL_NAME, LEGAL_ID, LEGAL_CITY, LEGAL_EMAIL): las páginas de privacidad y términos los muestran como pendientes.");
+  }
+  if (process.env.NODE_ENV === "production" && process.env.COMMERCE_ENABLED === "true" && !process.env.EMAIL_PROVIDER) {
+    out.push("Comercio activo sin correo: los clientes no reciben confirmaciones ni pueden recuperar su contraseña.");
+  }
   const a = adminEmails();
   if (a.problem) out.push(a.problem);
   else if (isProd() && !a.emails.length) out.push("Falta ADMIN_EMAILS: sin cuentas de administración el panel queda cerrado.");

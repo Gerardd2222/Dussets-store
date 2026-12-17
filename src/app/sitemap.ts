@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = await readDb();
   const games = db.games.filter((g) => g.status === "published");
   const live = new Set(games.map((g) => g.slug));
-  const main = ["", "/robux", "/juegos", "/plus", "/resenas", "/ayuda", "/soporte", "/terminos", "/privacidad"].map((p) => ({
+  const main = ["", "/robux", "/juegos", "/plus", "/resenas", "/ayuda", "/soporte", "/terminos", "/privacidad", "/reembolsos"].map((p) => ({
     url: `${base}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : p === "/robux" || p === "/juegos" ? 0.9 : 0.5,

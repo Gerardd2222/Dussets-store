@@ -253,7 +253,7 @@ export function CheckoutFlow() {
               <p className="muted co__hint">Destinatarios: {[...new Set(quote.lines.map((l) => "@" + l.recipient.username))].join(", ")}</p>
               <label className="check-row">
                 <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-                <span>Acepto los <Link href="/terminos" className="link" target="_blank">términos</Link> y entiendo que pagado no significa entregado: cada producto tiene su propio estado de entrega.</span>
+                <span>Acepto los <Link href="/terminos" className="link" target="_blank">términos</Link>, la <Link href="/reembolsos" className="link" target="_blank">política de reembolsos</Link> y el <Link href="/privacidad" className="link" target="_blank">tratamiento de mis datos</Link>, y entiendo que pagado no significa entregado: cada producto tiene su propio estado de entrega.</span>
               </label>
               {expired ? (
                 <button type="button" className="btn btn--secondary btn--block" onClick={requestQuote}><RefreshCw size={16} aria-hidden="true" /> Actualizar precios</button>

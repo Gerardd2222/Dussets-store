@@ -26,6 +26,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   webhooks: WebhookEvent[];
   gateways?: Array<{ id: string; configured: boolean; realMoney: boolean; canCharge: boolean }>;
   transfers: TransferItem[];
+  configWarnings?: string[];
   conversations: Conversation[];
   games: Array<Game & { products: number }>;
   products: AdminProduct[];
@@ -145,6 +146,12 @@ export function AdminPanel() {
 
   return (
     <div>
+      {!!data.configWarnings?.length && (
+        <div className="notice notice--warn admin-warn" role="status">
+          <strong>Pendiente de configurar antes de vender:</strong>
+          <ul>{data.configWarnings.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      )}
       <div className="admin-grid">
         <div className="card stat"><strong>{s.queue}</strong><span>En cola de entrega</span></div>
         <div className="card stat"><strong>{s.requiresAction}</strong><span>Requieren acción</span></div>

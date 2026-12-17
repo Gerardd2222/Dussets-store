@@ -1299,3 +1299,6 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .privacy__delete p { margin: 0; }
 .btn--ghost-danger { background: transparent; border: 1px solid rgba(239, 68, 68, .5); color: #fca5a5; }
 .btn--ghost-danger:hover { background: rgba(239, 68, 68, .08); }
+
+.admin-warn { margin-bottom: 16px; }
+.admin-warn ul { margin: 6px 0 0; padding-left: 18px; }
