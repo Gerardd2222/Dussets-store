@@ -1,4 +1,5 @@
 import "server-only";
+import { PWNED_MESSAGE, timesPwned } from "./pwned.ts";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -123,6 +124,7 @@ export const changePasswordSchema = z.object({ current: z.string().max(PASSWORD_
 export async function registerAccount(input: z.infer<typeof registerSchema>): Promise<User> {
   const problem = passwordProblem(input.password, { email: input.email, username: input.username });
   if (problem) throw new DomainError("password", problem, 422);
+  if ((await timesPwned(input.password)) > 0) throw new DomainError("password", PWNED_MESSAGE, 422);
   const passwordHash = hashPassword(input.password);
   const refCode = (await cookies()).get(REF_COOKIE)?.value ?? null;
   const user = await mutateDb((db) => {
@@ -230,6 +232,7 @@ export async function resetPassword(token: string, password: string): Promise<Us
   }
   const problem = passwordProblem(password, { email: owner.email, username: owner.username });
   if (problem) throw new DomainError("password", problem, 422);
+  if ((await timesPwned(password)) > 0) throw new DomainError("password", PWNED_MESSAGE, 422);
   const passwordHash = hashPassword(password);
   const user = await mutateDb((db) => {
     const entry = db.passwordResets.find((r) => r.tokenHash === th);
@@ -259,6 +262,7 @@ export async function changePassword(userId: string, current: string | undefined
   if (u0.passwordHash && !verifyPassword(current ?? "", u0.passwordHash)) throw new DomainError("current", "La contraseña actual no es correcta.", 400);
   const problem = passwordProblem(password, { email: u0.email, username: u0.username });
   if (problem) throw new DomainError("password", problem, 422);
+  if ((await timesPwned(password)) > 0) throw new DomainError("password", PWNED_MESSAGE, 422);
   const passwordHash = hashPassword(password);
   const keep = await currentToken();
   await mutateDb((db) => {

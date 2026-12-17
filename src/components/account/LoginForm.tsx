@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { HumanCheck, type HumanFields } from "./HumanCheck";
 import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, AtSign } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { safeNextPath } from "@/lib/safeNext";
@@ -62,6 +63,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
   const [codeStep, setCodeStep] = useState<"email" | "code">("email");
   const [code, setCode] = useState("");
   const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [human, setHuman] = useState<HumanFields>({ website: "", turnstileToken: "" });
   const [forgotSent, setForgotSent] = useState<{ demoLink: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,15 +101,15 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
     await finish();
   });
   const register = run(async () => {
-    await apiFetch("/api/auth/register", { email, username, password, acceptTerms: terms });
+    await apiFetch("/api/auth/register", { email, username, password, acceptTerms: terms, ...human });
     await finish();
   });
   const forgot = run(async () => {
-    const d = await apiFetch<{ demoLink: string | null }>("/api/auth/forgot", { email });
+    const d = await apiFetch<{ demoLink: string | null }>("/api/auth/forgot", { email, ...human });
     setForgotSent(d);
   });
   const sendCode = run(async () => {
-    const d = await apiFetch<{ demoCode: string | null }>("/api/auth/code", { email });
+    const d = await apiFetch<{ demoCode: string | null }>("/api/auth/code", { email, ...human });
     setDemoCode(d.demoCode);
     setCodeStep("code");
   });
@@ -182,8 +184,9 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
           <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" showMeter />
           <label className="check">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} required />
-            <span>Acepto los <Link href="/ayuda" className="link">términos y la política de privacidad</Link>.</span>
+            <span>Acepto los <Link href="/terminos" className="link" target="_blank">términos</Link> y la <Link href="/privacidad" className="link" target="_blank">política de privacidad y tratamiento de datos</Link>.</span>
           </label>
+          <HumanCheck value={human} onChange={setHuman} />
           {err}
           <button className="btn btn--primary btn--block" disabled={busy || !terms}>
             {busy ? "Creando…" : "Crear cuenta"} <ArrowRight size={16} className="arrow" aria-hidden="true" />
@@ -217,6 +220,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
                   <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" autoFocus />
                 </span>
               </label>
+              <HumanCheck value={human} onChange={setHuman} />
               {err}
               <button className="btn btn--primary btn--block" disabled={busy}>{busy ? "Enviando…" : "Enviarme el enlace"}</button>
             </form>
@@ -240,6 +244,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
                   <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" autoFocus />
                 </span>
               </label>
+              <HumanCheck value={human} onChange={setHuman} />
               {err}
               <button className="btn btn--primary btn--block" disabled={busy}>
                 {busy ? "Enviando…" : "Enviarme un código"} <ArrowRight size={16} className="arrow" aria-hidden="true" />

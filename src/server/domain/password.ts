@@ -9,6 +9,8 @@ const R = 8;
 const P = 1;
 const KEYLEN = 64;
 
+import { COMMON_PASSWORDS, WEAK_BASES } from "./commonPasswords.ts";
+
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 /** Usuario de la tienda: 3 a 20 letras, números, punto o guion bajo; empieza con letra o número. */
@@ -33,14 +35,18 @@ export function verifyPassword(password: string, stored: string | undefined | nu
 }
 
 // Contraseñas que aparecen primero en cualquier lista de filtraciones.
-const COMMON = new Set(["12345678", "123456789", "1234567890", "password", "password1", "contraseña", "contrasena", "qwertyui", "qwerty123", "11111111", "00000000", "iloveyou", "roblox123", "robux1234", "abcdefgh", "abc12345", "dussets123"]);
 
 /** Devuelve el problema de la contraseña, o null si sirve. */
 export function passwordProblem(password: string, ctx: { email?: string; username?: string } = {}): string | null {
   if (password.length < PASSWORD_MIN) return `Usa al menos ${PASSWORD_MIN} caracteres.`;
   if (password.length > PASSWORD_MAX) return `Usa como máximo ${PASSWORD_MAX} caracteres.`;
   const low = password.toLowerCase();
-  if (COMMON.has(low) || /^(.)\1+$/.test(password)) return "Esa contraseña es muy fácil de adivinar.";
+  if (COMMON_PASSWORDS.has(low) || /^(.)\1+$/.test(password)) return "Esa contraseña es muy fácil de adivinar.";
+  // Una palabra muy común con solo números o símbolos alrededor ("Roblox2026!", "123colombia").
+  const core = low.replace(/^[^a-zñ]+|[^a-zñ]+$/g, "");
+  if (core.length >= 4 && WEAK_BASES.has(core)) return "Esa contraseña es muy fácil de adivinar: evita palabras comunes con números al final.";
+  // Secuencias simples ("abcdefgh", "12345678" ya está, "98765432").
+  if (/^(?:0123456789|1234567890|9876543210|abcdefghijklmnopqrstuvwxyz)/.test(low) || "abcdefghijklmnopqrstuvwxyz".includes(low) || "01234567890".includes(low) || "9876543210".includes(low)) return "Esa contraseña es una secuencia muy fácil de adivinar.";
   const local = ctx.email?.split("@")[0]?.toLowerCase();
   if ((ctx.username && low.includes(ctx.username.toLowerCase())) || (local && local.length >= 4 && low.includes(local))) {
     return "No uses tu usuario ni tu correo dentro de la contraseña.";

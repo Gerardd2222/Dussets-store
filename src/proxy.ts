@@ -29,6 +29,8 @@ export function proxy(request: NextRequest) {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'",
+    // Cloudflare Turnstile (verificación anti-robots) se muestra en un marco de su dominio, solo si está configurado.
+    ...(process.env.TURNSTILE_SITE_KEY ? ["frame-src https://challenges.cloudflare.com"] : []),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

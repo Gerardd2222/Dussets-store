@@ -1,6 +1,7 @@
 import { pageUser } from "@/server/auth";
 import { SettingsForm } from "@/components/account/SettingsForm";
 import { SecurityForm } from "@/components/account/SecurityForm";
+import { PrivacyForm } from "@/components/account/PrivacyForm";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,10 @@ export default async function SettingsPage() {
       <section className="card acsec">
         <h2 className="acsec__title">Seguridad</h2>
         <SecurityForm username={u.username ?? null} hasPassword={!!u.passwordHash} />
+      </section>
+      <section className="card acsec">
+        <h2 className="acsec__title">Tus datos</h2>
+        <PrivacyForm hasPassword={!!u.passwordHash} />
       </section>
     </>
   );

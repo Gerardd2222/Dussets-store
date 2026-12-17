@@ -1289,3 +1289,13 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .queue__review { margin: 6px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(245, 197, 66, .45); background: rgba(245, 197, 66, .08); color: #fde68a; }
 .pay-safety--paused { border-color: rgba(239, 68, 68, .6); }
 .btn--danger { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 0; }
+
+/* Campo trampa anti-robots: fuera de la vista (no display:none, que algunos robots detectan). */
+.hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+.turnstile { min-height: 65px; margin: 4px 0; }
+
+.privacy { display: grid; gap: 12px; }
+.privacy__delete { display: grid; gap: 8px; padding: 16px; border-radius: 14px; border: 1px solid rgba(239, 68, 68, .45); background: rgba(239, 68, 68, .05); }
+.privacy__delete p { margin: 0; }
+.btn--ghost-danger { background: transparent; border: 1px solid rgba(239, 68, 68, .5); color: #fca5a5; }
+.btn--ghost-danger:hover { background: rgba(239, 68, 68, .08); }

@@ -200,3 +200,32 @@ test("cabeceras de seguridad en las páginas", async () => {
   const r2 = await fetch(BASE + "/");
   assert.notEqual(r2.headers.get("content-security-policy"), csp, "nonce distinto en cada petición");
 });
+
+test("anti-robots: si el campo trampa viene lleno, no se crea la cuenta ni se envía nada", async () => {
+  const c = client();
+  const r = await c.call("/api/auth/register", { email: `bot-${uid}@test.dev`, username: `bot_${uid}`, password: PASS, acceptTerms: true, website: "http://spam.example" });
+  assert.equal(r.status, 400);
+  assert.equal((await c.call("/api/me")).json.user, null, "no quedó con sesión");
+  assert.equal((await c.call("/api/auth/forgot", { email: `sa-${uid}@test.dev`, website: "x" })).status, 400);
+  const weak = await c.call("/api/auth/register", { email: `debil-${uid}@test.dev`, username: `debil_${uid}`, password: "Roblox2026!", acceptTerms: true });
+  assert.equal(weak.status, 422, "contraseña común con números al final");
+});
+
+test("datos personales: cada quien descarga solo lo suyo y puede eliminar su cuenta", async () => {
+  const c = client();
+  const email = `borrar-${uid}@test.dev`;
+  assert.equal((await c.call("/api/auth/register", { email, username: `borrar_${uid}`, password: PASS, acceptTerms: true })).status, 200);
+  const exp = await c.call("/api/me/export");
+  assert.equal(exp.status, 200);
+  assert.equal(exp.json.cuenta.correo, email);
+  assert.ok(!exp.text.includes("scrypt$"), "la descarga no incluye la huella de la contraseña");
+  assert.ok(!exp.text.includes(`sa-${uid}@test.dev`), "no trae datos de otras cuentas");
+  assert.equal((await client().call("/api/me/export")).status, 401, "sin sesión no hay descarga");
+  assert.equal((await c.call("/api/me/delete", { confirm: "ELIMINAR", password: "otra-clave-equivocada" })).status, 403, "pide la contraseña correcta");
+  assert.equal((await c.call("/api/me/delete", { confirm: "eliminar", password: PASS })).status, 422);
+  assert.equal((await c.call("/api/me/delete", { confirm: "ELIMINAR", password: PASS })).status, 200);
+  assert.equal((await c.call("/api/me")).json.user, null, "la sesión se cerró");
+  assert.equal((await client().call("/api/auth/login", { identifier: email, password: PASS })).status, 401, "ya no se puede entrar");
+  // El correo queda libre para una cuenta nueva.
+  assert.equal((await client().call("/api/auth/register", { email, username: `nuevo_${uid}`, password: PASS, acceptTerms: true })).status, 200);
+});

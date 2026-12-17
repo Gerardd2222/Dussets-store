@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { safeNextPath } from "../src/lib/safeNext.ts";
-import { hashPassword, needsRehash, verifyPassword } from "../src/server/domain/password.ts";
+import { hashPassword, needsRehash, passwordProblem, verifyPassword } from "../src/server/domain/password.ts";
 
 test("redirección después de entrar: solo rutas internas", () => {
   for (const ok of ["/cuenta", "/checkout", "/cuenta/pedidos/DS-ABC123", "/robux?net=2000&method=gamepass"]) assert.equal(safeNextPath(ok), ok, ok);
@@ -60,4 +60,11 @@ test("secretos cifrados: se recuperan con la clave correcta y fallan con otra o 
   const parts = s.split(".");
   parts[3] = parts[3]!.slice(0, -2) + (parts[3]!.endsWith("A") ? "BB" : "AA");
   assert.throws(() => open(parts.join("."), "clave-maestra-de-prueba-123456789", "totp"), "detecta alteraciones");
+});
+
+test("contraseñas: se rechazan las filtradas y las palabras comunes con números alrededor", () => {
+  for (const bad of ["Password123", "roblox1234", "Colombia2026!", "teamo123", "Roblox2026!", "123colombia", "qwertyuiop", "defghijk", "98765432"]) {
+    assert.ok(passwordProblem(bad), `debería rechazar ${bad}`);
+  }
+  for (const ok of ["Cielo-Azul-2026", "tortuga verde salta", "Mi gato come 3 arepas"]) assert.equal(passwordProblem(ok), null, ok);
 });

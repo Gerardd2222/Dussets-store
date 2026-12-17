@@ -143,6 +143,8 @@ export interface User {
   membership?: MembershipState | null;
   /** Si alguna vez fue miembro (el primer mes rebajado es solo una vez). */
   everMember?: boolean;
+  /** Cuenta eliminada por su titular: datos personales borrados, pedidos conservados (obligación contable). */
+  deletedAt?: string | null;
 }
 
 export interface PasswordReset {
