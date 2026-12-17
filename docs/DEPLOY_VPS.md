@@ -39,8 +39,10 @@ Archivos que usa esta guía (carpeta `deploy/`):
 
 Sirve igual que el VPS de Hostinger y no tiene costo mientras uses solo lo gratis (se permite uso comercial):
 
-1. Crea la cuenta en **cloud.oracle.com** → "Start for free". Elige como región principal **Brazil East (São Paulo)** o
-   **US East (Ashburn)** (no se puede cambiar después). Piden una tarjeta solo para verificar tu identidad.
+1. Crea la cuenta en **cloud.oracle.com** → "Start for free". En **País/Territorio** pon el tuyo (Colombia), igual que en tu
+   tarjeta. Como **región principal (Home Region)** elige **Colombia Central (Bogotá)**: queda cerca de tus clientes y los
+   datos no salen del país. Si no aparece, **Brazil East (São Paulo)** o **Mexico Central (Querétaro)**. No se puede cambiar
+   después. Piden una tarjeta solo para verificar tu identidad.
 2. Menú → **Compute → Instances → Create instance**:
    - Image: **Canonical Ubuntu 24.04**.
    - Shape: **Ampere → VM.Standard.A1.Flex**, 2 OCPU y 12 GB de memoria (dentro de lo gratis; dice "Always Free-eligible").
