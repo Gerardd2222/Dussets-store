@@ -35,7 +35,24 @@ Archivos que usa esta guía (carpeta `deploy/`):
 4. Pon una **contraseña de root larga** y guárdala en un lugar seguro (gestor de contraseñas). No la compartas por chat.
 5. Anota la **IP** del VPS (algo como `123.45.67.89`).
 
-## 2. Apuntar el dominio al VPS
+### Opción gratis: Oracle Cloud "Always Free"
+
+Sirve igual que el VPS de Hostinger y no tiene costo mientras uses solo lo gratis (se permite uso comercial):
+
+1. Crea la cuenta en **cloud.oracle.com** → "Start for free". Elige como región principal **Brazil East (São Paulo)** o
+   **US East (Ashburn)** (no se puede cambiar después). Piden una tarjeta solo para verificar tu identidad.
+2. Menú → **Compute → Instances → Create instance**:
+   - Image: **Canonical Ubuntu 24.04**.
+   - Shape: **Ampere → VM.Standard.A1.Flex**, 2 OCPU y 12 GB de memoria (dentro de lo gratis; dice "Always Free-eligible").
+   - SSH keys: "Generate a key pair" y **descarga la llave privada** (guárdala; sin ella no entras).
+   - Si dice "Out of capacity", vuelve a intentarlo más tarde o elige otra "availability domain".
+3. En la instancia → **Subnet → Security List → Add Ingress Rules**: origen `0.0.0.0/0`, protocolo TCP, puertos `80` y
+   luego `443`.
+4. Anota la **Public IP address**. Para entrar desde PowerShell:
+   `ssh -i C:\ruta\a\tu-llave.key ubuntu@LA-IP` y luego `sudo -i` para ser root.
+5. Sigue desde el paso 2 de esta guía. El script ya abre los puertos del firewall propio de Oracle.
+
+
 
 En Hostinger → **Dominios → tu dominio → DNS / Nameservers → Administrar registros DNS**:
 

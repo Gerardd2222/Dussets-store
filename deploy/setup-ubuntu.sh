@@ -77,10 +77,19 @@ cat > /etc/cron.d/dussets <<CRON
 CRON
 
 echo "== 8/9 Firewall: solo SSH, HTTP y HTTPS"
-ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw --force enable
+if [ -f /etc/iptables/rules.v4 ] && grep -q "REJECT" /etc/iptables/rules.v4; then
+  # Imágenes de Oracle Cloud: traen reglas iptables propias que rechazan todo salvo SSH (ufw no las reemplaza).
+  # Se abren 80 y 443 antes de esa regla y se guardan para que sobrevivan al reinicio.
+  for port in 80 443; do
+    iptables -C INPUT -p tcp --dport "$port" -m state --state NEW -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport "$port" -m state --state NEW -j ACCEPT
+  done
+  command -v netfilter-persistent >/dev/null && netfilter-persistent save
+else
+  ufw allow OpenSSH
+  ufw allow 80/tcp
+  ufw allow 443/tcp
+  ufw --force enable
+fi
 
 echo "== 9/9 PM2 arranca la tienda al encender el servidor"
 env PATH="$PATH:/usr/bin" pm2 startup systemd -u "$APP_USER" --hp "/home/$APP_USER" >/dev/null
