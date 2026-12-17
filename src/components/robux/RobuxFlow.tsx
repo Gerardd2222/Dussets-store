@@ -33,7 +33,7 @@ interface Storefront {
 type Saved = { userId: number; username: string; displayName: string; avatarUrl: string; lastUsed: string };
 
 const fmtInt = (s: string) => s.replace(/\D/g, "").slice(0, 9);
-const METHOD_ART: Record<Method, string> = { group: "/img/method-group.webp", gamepass: "/img/method-gamepass.png" };
+const METHOD_ART: Record<Method, string> = { group: "/img/method-group.webp", gamepass: "/img/method-gamepass.webp" };
 
 // Cantidad ⇄ presupuesto con cálculo en el servidor (el navegador nunca decide el precio).
 function useQuote(method: Method, currency: string, initial: number) {
@@ -169,7 +169,7 @@ export function RobuxFlow() {
             <li><Clock size={16} aria-hidden="true" /> Estado de tu pedido en tiempo real</li>
           </ul>
         </div>
-        <Image className="rb__art" src="/img/pack-stack.png" alt="" width={520} height={520} priority sizes="(max-width: 900px) 60vw, 420px" />
+        <Image className="rb__art" src="/img/pack-stack.webp" alt="" width={520} height={520} priority sizes="(max-width: 900px) 60vw, 420px" />
       </header>
 
       {store?.recent.length ? (

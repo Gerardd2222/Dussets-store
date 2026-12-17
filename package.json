@@ -12,6 +12,7 @@
     "test": "node --test tests/*.test.ts",
     "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
     "import:catalog": "node scripts/import-catalog.mjs",
+    "warm": "node deploy/warm-cache.mjs",
     "roblox:prices": "NODE_USE_ENV_PROXY=1 node scripts/fetch-roblox-prices.mjs"
   },
   "engines": {

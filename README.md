@@ -75,3 +75,8 @@ NODE_USE_ENV_PROXY=1 node scripts/update-roblox-catalog.mjs --fetch
 
 La tienda vuelve a sincronizar el catálogo sola al detectar el cambio. La tabla completa de precios por moneda
 está en `docs/precios-items.csv`, y el resumen de la última actualización en `data/catalog/roblox-update.json`.
+
+## Publicar en un servidor
+
+Guía paso a paso para un VPS de Hostinger (HTTPS, Cloudflare, copias de seguridad y actualizaciones):
+[`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md).

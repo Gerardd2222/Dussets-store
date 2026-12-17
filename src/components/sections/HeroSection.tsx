@@ -19,8 +19,8 @@ const COINS = [
 
 export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux, currencies }: { deliveredClaim: string | null; supportHours: string; fromPrices: Record<string, string>; minRobux: number; currencies: string[] }) {
   const common = { alt: "", sizes: "100vw", priority: true, quality: 85 };
-  const { props: { srcSet: desktop } } = getImageProps({ ...common, src: "/img/hero-desktop.png", width: 1536, height: 864 });
-  const { props: { srcSet: mobile, ...rest } } = getImageProps({ ...common, src: "/img/hero-mobile.png", width: 1024, height: 1536 });
+  const { props: { srcSet: desktop } } = getImageProps({ ...common, src: "/img/hero-desktop.webp", width: 1536, height: 864 });
+  const { props: { srcSet: mobile, ...rest } } = getImageProps({ ...common, src: "/img/hero-mobile.webp", width: 1024, height: 1536 });
 
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-title" data-enter data-ambient-scope data-hero>
@@ -68,7 +68,7 @@ export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux
                 style={{ ["--fd" as string]: `${c.d}s`, ["--fdl" as string]: `${-i * 1.7}s`, ["--fr" as string]: `${c.r}deg` }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/pack-coin.png" alt="" width={c.s} height={c.s} decoding="async" />
+                <img src="/img/pack-coin.webp" alt="" width={c.s} height={c.s} decoding="async" />
               </div>
             </div>
           </div>

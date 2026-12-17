@@ -46,7 +46,7 @@ export function RecentTransactions({ initial }: { initial: ActivityItem[] }) {
             {items.map((it, i) => (
               <li key={`${it.user}-${it.at}-${i}`} className="feed__item">
                 <span className="feed__img" aria-hidden="true">
-                  {it.image ? <Image src={it.image} alt="" width={56} height={56} /> : <Image src="/img/pack-coin.png" alt="" width={56} height={56} />}
+                  {it.image ? <Image src={it.image} alt="" width={56} height={56} /> : <Image src="/img/pack-coin.webp" alt="" width={56} height={56} />}
                 </span>
                 <span className="feed__main">
                   <strong>{it.method === "item" ? `${it.amount > 1 ? `${it.amount} × ` : ""}${it.label}` : `${formatRobux(it.amount)} Robux`}</strong>

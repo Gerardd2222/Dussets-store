@@ -15,7 +15,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Sin mapas de código fuente en producción (no se expone el código del servidor ni comentarios).
   productionBrowserSourceMaps: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    // Solo WebP: AVIF pesa un poco menos pero tarda mucho más en generarse, y la primera visita
+    // a cada imagen se quedaba "cargando" mientras se convertía.
+    formats: ["image/webp"],
+    // Las imágenes optimizadas se guardan 30 días (si cambia una imagen, cambia su nombre).
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

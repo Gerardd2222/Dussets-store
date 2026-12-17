@@ -20,7 +20,7 @@ export function GamesShowcase({ games, currency, popular = [] }: { games: Public
               <small className="muted">Por Grupo o Gamepass · pase verificado antes de pagar</small>
               <span className="cat-tile__cta">Comprar Robux <ArrowRight size={15} aria-hidden="true" /></span>
             </span>
-            <Image className="cat-tile__art" src="/img/pack-stack.png" alt="" width={420} height={420} sizes="(max-width: 640px) 40vw, 260px" />
+            <Image className="cat-tile__art" src="/img/pack-stack.webp" alt="" width={420} height={420} sizes="(max-width: 640px) 40vw, 260px" />
           </Link>
           <Link href="/juegos" className="cat-tile cat-tile--img">
             <span className="cat-tile__text">

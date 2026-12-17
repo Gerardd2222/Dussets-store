@@ -19,7 +19,7 @@ const COPY: Record<DeliveryMethodId, { img: string; badge: string; lead: string;
     icon: Users,
   },
   gamepass: {
-    img: "/img/method-gamepass.png",
+    img: "/img/method-gamepass.webp",
     badge: "Sin unirte a un grupo",
     lead: "Creas un Gamepass con el precio que te indicamos y lo compramos. Roblox cobra su 30 % y deja los Robux pendientes.",
     steps: ["Crea un Gamepass en tu experiencia.", "Ponle el precio que te damos.", "Lo compramos y Roblox lo acredita."],

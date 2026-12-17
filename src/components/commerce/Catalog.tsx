@@ -14,9 +14,9 @@ import { AnimatedCounter, MagneticButton, useSpotlight } from "@/components/moti
 import { TILT } from "@/lib/motion/tokens";
 
 function artFor(amount: number) {
-  if (amount <= 400) return "/img/pack-coin.png";
-  if (amount <= 1000) return "/img/pack-small.png";
-  return "/img/pack-stack.png";
+  if (amount <= 400) return "/img/pack-coin.webp";
+  if (amount <= 1000) return "/img/pack-small.webp";
+  return "/img/pack-stack.webp";
 }
 
 export function DeliveryMethodSelector() {

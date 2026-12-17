@@ -1,0 +1,34 @@
+# Caddy: HTTPS automático (Let's encrypt) delante de la tienda.
+# setup-ubuntu.sh copia este archivo a /etc/caddy/Caddyfile y cambia TU-DOMINIO.COM y TU-CORREO.
+{
+	email TU-CORREO
+	servers {
+		# Detrás de Cloudflare: la IP real del visitante llega en CF-Connecting-IP, pero solo se cree
+		# si la petición viene de una IP de Cloudflare (lista en este archivo, la genera update-cloudflare-ips.sh).
+		import /etc/caddy/cloudflare-ips.caddy
+	}
+}
+
+www.TU-DOMINIO.COM {
+	redir https://TU-DOMINIO.COM{uri} permanent
+}
+
+TU-DOMINIO.COM {
+	encode zstd gzip
+
+	# Imágenes y archivos de la compilación: caché larga (cambian de nombre en cada versión).
+	@static path /_next/static/* /catalog/* /img/* /email/* /icons/*
+	header @static Cache-Control "public, max-age=31536000, immutable"
+
+	reverse_proxy 127.0.0.1:3000 {
+		# La tienda usa X-Real-IP para los límites de intentos: Caddy la fija siempre (el visitante no puede inventarla).
+		header_up X-Real-IP {client_ip}
+	}
+
+	log {
+		output file /var/log/caddy/dussets.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}
