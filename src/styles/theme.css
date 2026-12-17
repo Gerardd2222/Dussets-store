@@ -1285,3 +1285,7 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .admin-steps { margin: 8px 0 14px; padding-left: 20px; display: grid; gap: 6px; color: #d4d4d8; }
 .admin-qr { display: block; width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; margin: 8px 0 12px; }
 .admin-secret { font-size: 13px; letter-spacing: .05em; padding: 2px 6px; border-radius: 6px; background: var(--surface-3); word-break: break-all; }
+
+.queue__review { margin: 6px 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(245, 197, 66, .45); background: rgba(245, 197, 66, .08); color: #fde68a; }
+.pay-safety--paused { border-color: rgba(239, 68, 68, .6); }
+.btn--danger { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 0; }

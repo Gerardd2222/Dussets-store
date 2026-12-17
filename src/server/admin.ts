@@ -235,6 +235,22 @@ export async function updateSettings(input: z.infer<typeof settingsSchema>, acto
   });
 }
 
+export const paymentSafetySchema = z.object({
+  paused: z.boolean(),
+  pausedReason: z.string().trim().max(160).nullable(),
+  reviewAboveRobux: z.number().int().min(1_000).max(1_000_000),
+  maxUnpaidPerDay: z.number().int().min(1).max(50),
+});
+
+/** Pausa de emergencia y reglas antifraude de los pagos. */
+export async function updatePaymentSafety(input: z.infer<typeof paymentSafetySchema>, actor: string) {
+  return mutateDb((db) => {
+    const was = db.settings.payments?.paused;
+    db.settings.payments = { ...input, pausedReason: input.pausedReason || null };
+    audit(db, actor, input.paused !== was ? (input.paused ? "payments.paused" : "payments.resumed") : "payments.rules", JSON.stringify(input));
+  });
+}
+
 export const transferAccountsSchema = z.object({
   accounts: z
     .array(

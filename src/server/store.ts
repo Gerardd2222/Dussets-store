@@ -330,6 +330,8 @@ export interface Fulfillment {
   updatedAt: string;
   /** Cliente con membresía: va primero en la cola de entregas. */
   priority?: boolean;
+  /** Motivo para revisar antes de entregar (p. ej. monto alto o cuenta nueva). */
+  review?: string | null;
 }
 
 // ---------- Soporte ----------
@@ -379,6 +381,8 @@ export interface FaqItem {
 
 export interface Settings {
   supportHours: string;
+  /** Pagos: pausa de emergencia y revisión de pedidos grandes antes de entregar. */
+  payments: PaymentSafety;
   /** Cuentas para la transferencia directa (se muestran al cliente al pagar). Vacío = método no disponible. */
   manualTransfer: ManualTransferSettings;
   /** Comunidad: enlace de invitación de Discord e Instagram (vacío = no se muestra). */
@@ -473,6 +477,17 @@ const DEMO_REVIEWS: Array<Pick<Review, "name" | "rating" | "comment" | "country"
   { name: "Ke***n", rating: 5, comment: "Nunca me pidieron la contraseña. Solo el usuario de Roblox.", country: "CO" },
 ];
 
+export interface PaymentSafety {
+  /** Pausa de emergencia: no se crean pedidos ni pagos nuevos (los avisos de pagos ya hechos sí se procesan). */
+  paused: boolean;
+  pausedReason: string | null;
+  /** Pedidos que valen más que esta cantidad de Robux (a precio de Grupo) quedan marcados para revisar antes de entregar. */
+  reviewAboveRobux: number;
+  /** Máximo de pedidos sin pagar por cuenta en 24 horas (frena compras automatizadas). */
+  maxUnpaidPerDay: number;
+}
+export const DEFAULT_PAYMENT_SAFETY: PaymentSafety = { paused: false, pausedReason: null, reviewAboveRobux: 20_000, maxUnpaidPerDay: 5 };
+
 export interface TransferAccount {
   /** Banco o app: "Nequi", "Bancolombia", "Llave Bre-B"… */
   bank: string;
@@ -505,6 +520,7 @@ export const DEFAULT_SETTINGS: Settings = {
   supportHours: SUPPORT_24H,
   community: DEFAULT_COMMUNITY,
   manualTransfer: DEFAULT_MANUAL_TRANSFER,
+  payments: DEFAULT_PAYMENT_SAFETY,
   supportTimezone: "America/Bogota",
   deliveredRobuxClaim: null,
   // 25 COP por Robux: la misma tarifa del paquete de 200 Robux por Grupo ($5.000).
@@ -710,6 +726,7 @@ async function load(): Promise<Db> {
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
     db.settings.manualTransfer ??= structuredClone(DEFAULT_MANUAL_TRANSFER);
+    db.settings.payments ??= structuredClone(DEFAULT_PAYMENT_SAFETY);
     // Catálogo actualizado en disco: precios y pases nuevos de Roblox entran sin borrar lo que administra Dussets.
     let changed = false;
     if (db.catalogFingerprint !== catalogFingerprint()) {
@@ -801,12 +818,32 @@ export async function readDb(): Promise<Db> {
   return current();
 }
 
+// Tareas que deben ocurrir SOLO si la escritura se guardó (correos al cliente, alertas). Si la función
+// lanza un error, se descartan junto con el borrador.
+let commitHooks: Array<() => unknown> = [];
+export function onCommit(fn: () => unknown): void {
+  commitHooks.push(fn);
+}
+
 /** Escritura serializada: la función recibe un borrador; si lanza un error no se guarda nada. */
 export function mutateDb<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   const run = queue.then(async () => {
+    commitHooks = [];
     const draft = structuredClone(await current()) as Db;
-    const result = await fn(draft);
+    let result: T;
+    try {
+      result = await fn(draft);
+    } catch (e) {
+      commitHooks = [];
+      throw e;
+    }
     await persist(draft);
+    const hooks = commitHooks;
+    commitHooks = [];
+    // Después de guardar y sin bloquear la respuesta: un correo lento o caído no deshace la operación.
+    setTimeout(() => {
+      for (const h of hooks) Promise.resolve().then(h).catch((err) => console.error("[después de guardar]", err instanceof Error ? err.message : "error"));
+    }, 0);
     memo = { stamp: await fileStamp(), catalog: catalogFingerprint(), db: deepFreeze(draft) };
     // Lo que devuelve la función se entrega como copia: quien lo reciba puede usarlo sin tocar la caché.
     return structuredClone(result);

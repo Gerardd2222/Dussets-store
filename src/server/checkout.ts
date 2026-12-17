@@ -1,8 +1,12 @@
 import { completedOrdersOf, quoteOptionsFor } from "./robuxStore.ts";
+import { notifyOrder } from "./notify.ts";
+import { alertAdmins } from "./alerts.ts";
+import { basePer1000 } from "./domain/robux.ts";
 import "server-only";
 import { z } from "zod";
 import {
   audit,
+  onCommit,
   mutateDb,
   newId,
   newOrderCode,
@@ -236,6 +240,11 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     if (existing.userId !== userId) throw new DomainError("forbidden", "No autorizado.", 403);
     return resumePayment(userId, existing.code, origin);
   }
+  assertPaymentsOpen(db0);
+  const unpaid = db0.orders.filter((o) => o.userId === userId && o.payment === "pending" && !o.cancelledAt && Date.now() - Date.parse(o.createdAt) < 86_400_000).length;
+  if (unpaid >= (db0.settings.payments?.maxUnpaidPerDay ?? 5)) {
+    throw new DomainError("too_many_unpaid", "Tienes varios pedidos sin pagar. Paga o cancela alguno en Mis pedidos antes de hacer otro.", 429);
+  }
   const quote = db0.quotes.find((q) => q.id === input.quoteId);
   if (!quote || quote.userId !== userId) throw new DomainError("quote", "La cotización no existe.", 404);
   if (Date.parse(quote.expiresAt) < Date.now()) throw new DomainError("quote_expired", "La cotización venció. Revisamos los precios de nuevo.", 409);
@@ -314,6 +323,13 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
   return startAttempt(result.order.id, origin);
 }
 
+/** Pausa de emergencia (panel → Ajustes): no se aceptan pedidos ni pagos nuevos. */
+function assertPaymentsOpen(db: Db) {
+  if (db.settings.payments?.paused) {
+    throw new DomainError("payments_paused", db.settings.payments.pausedReason || "Los pagos están en pausa por mantenimiento. Vuelve a intentarlo en un rato.", 503);
+  }
+}
+
 async function startAttempt(orderId: string, origin: string) {
   const db = await readDb();
   const order = db.orders.find((o) => o.id === orderId)!;
@@ -387,6 +403,7 @@ export async function resumePayment(userId: string, code: string, origin: string
   if (!o || o.userId !== userId) throw new DomainError("not_found", "Pedido no encontrado.", 404);
   if (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded") return { code, redirectUrl: `/cuenta/pedidos/${code}` };
   if (o.cancelledAt) throw new DomainError("cancelled", "Cancelaste este pedido. Haz uno nuevo para comprar.", 409);
+  assertPaymentsOpen(db);
   const active = db.attempts.find((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
   if (active) {
     // Mismo intento activo: se vuelve a la misma página de pago, sin crear otro cobro.
@@ -408,6 +425,21 @@ export async function resumePayment(userId: string, code: string, origin: string
 }
 
 // ---------- Resultado del pago (webhook firmado o consulta al proveedor) ----------
+
+/** Valor del pedido en Robux a precio de Grupo (igual para todas las monedas). */
+function robuxValue(db: Db, o: Order): number {
+  const p = db.settings.robuxPricing[o.currency];
+  const per1000 = p ? basePer1000("group", p) : 0;
+  return per1000 > 0 ? Math.round((o.accepted.totalMinor + o.accepted.balanceAppliedMinor) * 1000 / per1000) : 0;
+}
+
+function reviewReason(db: Db, o: Order, buyer: Db["users"][number] | undefined): string | null {
+  const rules = db.settings.payments;
+  const value = robuxValue(db, o);
+  if (rules?.reviewAboveRobux && value >= rules.reviewAboveRobux) return `Monto alto (equivale a ${value.toLocaleString("es-CO")} Robux)`;
+  if (buyer && Date.now() - Date.parse(buyer.createdAt) < 86_400_000 && value >= Math.min(5_000, rules?.reviewAboveRobux ?? 5_000)) return `Cuenta creada hace menos de 24 horas y pedido de ${value.toLocaleString("es-CO")} Robux`;
+  return null;
+}
 
 function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   if (!canPay(o.payment, "paid")) return;
@@ -455,6 +487,18 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
       db.fulfillments.push(f);
     }
     event(o, { area: "fulfillment", status: "queued", actor: "system", lineId: l.id });
+  }
+  // Revisión antes de entregar: pedidos grandes, o grandes en una cuenta recién creada (fraude típico).
+  const review = reviewReason(db, o, buyer);
+  if (review) {
+    for (const f of db.fulfillments) if (f.orderId === o.id && f.status === "queued") f.review = review;
+    event(o, { area: "fulfillment", status: "review", actor: "system", note: review });
+    const code = o.code;
+    onCommit(() => alertAdmins(`review:${code}`, "Pedido para revisar antes de entregar", [`Pedido: ${code}`, `Motivo: ${review}`, "Revísalo en el panel (Cola de entrega) antes de entregar."], { throttleMs: 0 }));
+  }
+  {
+    const code = o.code;
+    onCommit(() => notifyOrder(code, "paid"));
   }
   // Saldo usado: confirmado. Beneficios: quedan pendientes hasta la entrega completa.
   for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "available";
@@ -532,6 +576,10 @@ export async function processProviderEvent(ev: ProviderEvent, provider: string):
     if (ev.amountMinor !== attempt.amountMinor || ev.currency !== attempt.currency) {
       event(order, { area: "payment", status: "amount_mismatch", actor: "provider", note: `${ev.amountMinor} ${ev.currency}` });
       audit(db, "provider", "payment.mismatch", `${order.code} esperado ${attempt.amountMinor} ${attempt.currency}, recibido ${ev.amountMinor} ${ev.currency}`);
+      {
+        const code = order.code, want = `${attempt.amountMinor} ${attempt.currency}`, got = `${ev.amountMinor} ${ev.currency}`;
+        onCommit(() => alertAdmins(`mismatch:${code}`, "Pago con importe o moneda distintos", [`Pedido: ${code}`, `Esperado: ${want}`, `Recibido: ${got}`, "No se marcó como pagado. Revísalo en la pasarela."]));
+      }
       return record("rejected", "Importe o moneda no coinciden");
     }
     const to: AttemptStatus = ev.type === "payment.succeeded" ? "succeeded" : ev.type === "payment.failed" ? "failed" : "expired";
@@ -542,6 +590,10 @@ export async function processProviderEvent(ev: ProviderEvent, provider: string):
       // Un pago que llega después de otro intento ya pagado no paga dos veces: queda para reembolso manual.
       if (order.payment === "paid") {
         audit(db, "provider", "payment.double", `${order.code}: segundo intento pagado ${attempt.id}; requiere reembolso`);
+        {
+          const code = order.code;
+          onCommit(() => alertAdmins(`double:${code}`, "Pago doble: hay que reembolsar uno", [`Pedido: ${code}`, "Llegó un segundo pago para un pedido ya pagado. Reembólsalo desde la pasarela."]));
+        }
         event(order, { area: "payment", status: "duplicate_payment", actor: "provider", note: "Segundo pago recibido: se reembolsa" });
       } else markPaid(db, order, "provider");
     } else {
@@ -639,6 +691,10 @@ export async function fulfillmentAction(actor: string, code: string, lineId: str
     if (input.action === "deliver" && !input.note) throw new DomainError("evidence", "Describe la evidencia de la entrega.", 422);
     setLine(db, o, lineId, map[input.action], "admin", input.note);
     audit(db, actor, "fulfillment." + input.action, `${code}/${lineId}${input.note ? `: ${input.note}` : ""}`);
+    if (input.action === "deliver") {
+      for (const f of db.fulfillments) if (f.orderId === o.id && f.lineId === lineId) f.review = null;
+      if (o.lines.every((l) => l.fulfillment === "delivered")) onCommit(() => notifyOrder(code, "delivered"));
+    }
     return { status: map[input.action] };
   });
 }
@@ -677,6 +733,10 @@ function finishRefund(db: Db, o: Order, actor: OrderEvent["actor"]) {
   o.payment = "refunded";
   for (const l of o.lines) if (l.fulfillment !== "delivered" && canFulfill(l.fulfillment, "cancelled")) l.fulfillment = "cancelled";
   event(o, { area: "refund", status: "refunded", actor });
+  {
+    const code = o.code;
+    onCommit(() => notifyOrder(code, "refunded"));
+  }
   // Reverso auditable de beneficios y del saldo usado.
   for (const e of db.ledger.filter((x) => x.orderId === o.id && x.status !== "void" && !x.reversalOf && x.kind !== "reversal")) {
     const key = `reversal:${e.id}`;

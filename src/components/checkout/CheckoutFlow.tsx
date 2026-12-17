@@ -49,7 +49,8 @@ function FriendCode({ onApplied }: { onApplied: () => void }) {
 
 export function CheckoutFlow() {
   const router = useRouter();
-  const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready } = useStore();
+  const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready, catalog } = useStore();
+  const paused = catalog.settings.paymentsPaused;
   const hasItems = cart.some((l) => l.kind === "item");
   const [itemRecipientName, setItemRecipientName] = useState("");
   const [itemRecipient, setItemRecipient] = useState<Recipient | null>(null);
@@ -137,6 +138,16 @@ export function CheckoutFlow() {
         <h2>Entra para continuar</h2>
         <p className="muted">Tu carrito se conserva. Necesitamos una cuenta para guardar tu pedido y mostrarte su estado.</p>
         <LoginForm compact onDone={() => {}} />
+      </div>
+    );
+  }
+
+  if (paused) {
+    return (
+      <div className="empty-state" role="status">
+        <strong>Pagos en pausa</strong>
+        <p className="muted">{paused} Tu carrito queda guardado.</p>
+        <div className="btn-row"><Link href="/soporte" className="btn btn--secondary">Hablar con soporte</Link></div>
       </div>
     );
   }

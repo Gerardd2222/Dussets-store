@@ -195,7 +195,12 @@ export function AdminPanel() {
           </table>
         </div>
       )}
-      {tab === "Ajustes" && <SettingsTab data={data} act={act} />}
+      {tab === "Ajustes" && (
+        <>
+          <PaymentSafetyForm data={data} act={act} />
+          <SettingsTab data={data} act={act} />
+        </>
+      )}
       {tab === "Preguntas" && <FaqTab data={data} act={act} />}
       {tab === "Auditoría" && (
         <>
@@ -234,6 +239,7 @@ function QueueTab({ data, act }: { data: AdminData; act: Act }) {
             <span className={`fbadge fbadge--${q.status}`}>{FULFILLMENT_LABEL[q.status]}</span>
             <span className="muted">Pago: {PAYMENT_LABEL[q.payment as keyof typeof PAYMENT_LABEL] ?? q.payment} · intentos {q.attempts}</span>
           </div>
+          {q.review && <p className="queue__review" role="note">⚠ Revisar antes de entregar: {q.review}. Confirma el pago en la pasarela y que el comprador sea legítimo.</p>}
           <p><strong>{q.line.quantity > 1 ? `${q.line.quantity} × ` : ""}{q.line.name}</strong> → @{q.line.recipient.username} (id {q.line.recipient.userId})</p>
           <p className="muted">{q.instructions}</p>
           {q.evidence.length > 0 && <ul className="queue__ev">{q.evidence.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString("es-CO")} · {e.by}: {e.note}</li>)}</ul>}
@@ -570,6 +576,40 @@ function TransfersTab({ data, act }: { data: AdminData; act: Act }) {
         <button type="submit" className="btn btn--primary">Guardar cuentas</button>
       </form>
     </div>
+  );
+}
+
+function PaymentSafetyForm({ data, act }: { data: AdminData; act: Act }) {
+  const p = data.settings.payments ?? { paused: false, pausedReason: null, reviewAboveRobux: 20000, maxUnpaidPerDay: 5 };
+  const [reason, setReason] = useState(p.pausedReason ?? "");
+  const [review, setReview] = useState(String(p.reviewAboveRobux));
+  const [maxUnpaid, setMaxUnpaid] = useState(String(p.maxUnpaidPerDay));
+  const save = (paused: boolean) => act({ action: "payments", payments: { paused, pausedReason: reason.trim() || null, reviewAboveRobux: Number(review) || 20000, maxUnpaidPerDay: Number(maxUnpaid) || 5 } }, paused ? "Pagos pausados" : "Guardado");
+  return (
+    <section className={`card panel pay-safety ${p.paused ? "pay-safety--paused" : ""}`} style={{ maxWidth: 640, marginBottom: 16 }}>
+      <h3>Pagos: seguridad</h3>
+      <p className={p.paused ? "field__error" : "muted"}>{p.paused ? "Los pagos están EN PAUSA: nadie puede hacer pedidos ni pagar." : "Los pagos están activos."}</p>
+      <div className="field">
+        <label htmlFor="pay-reason">Mensaje para los clientes durante la pausa</label>
+        <input id="pay-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Los pagos están en pausa por mantenimiento. Vuelve a intentarlo en un rato." maxLength={160} />
+      </div>
+      <div className="field">
+        <label htmlFor="pay-review">Revisar antes de entregar pedidos desde (equivalente en Robux)</label>
+        <input id="pay-review" type="number" min={1000} value={review} onChange={(e) => setReview(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="pay-unpaid">Máximo de pedidos sin pagar por cuenta (24 h)</label>
+        <input id="pay-unpaid" type="number" min={1} max={50} value={maxUnpaid} onChange={(e) => setMaxUnpaid(e.target.value)} />
+      </div>
+      <div className="btn-row">
+        {p.paused ? (
+          <button type="button" className="btn btn--primary" onClick={() => void save(false)}>Reanudar pagos</button>
+        ) : (
+          <button type="button" className="btn btn--danger" onClick={() => { if (confirm("¿Pausar todos los pagos? Úsalo si sospechas un problema de seguridad.")) void save(true); }}>Pausar pagos (emergencia)</button>
+        )}
+        <button type="button" className="btn btn--secondary" onClick={() => void save(p.paused)}>Guardar reglas</button>
+      </div>
+    </section>
   );
 }
 

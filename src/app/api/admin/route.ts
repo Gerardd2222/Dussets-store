@@ -12,6 +12,8 @@ import {
   rewardsSchema,
   settingsSchema,
   transferAccountsSchema,
+  paymentSafetySchema,
+  updatePaymentSafety,
   updateTransferAccounts,
   updateFaqs,
   updateGame,
@@ -48,6 +50,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("faqs"), ...faqSchema.shape }),
   z.object({ action: z.literal("transfer"), ...transferReviewSchema.shape }),
   z.object({ action: z.literal("transferAccounts"), ...transferAccountsSchema.shape }),
+  z.object({ action: z.literal("payments"), payments: paymentSafetySchema }),
 ]);
 
 /** Reembolsos, cuentas que reciben transferencias, tarifas, precios, beneficios y ajustes de pagos. */
@@ -105,6 +108,9 @@ export async function POST(req: Request) {
         break;
       case "transfer":
         result = await reviewTransfer(actor, { ref: a.ref, decision: a.decision, reason: a.reason });
+        break;
+      case "payments":
+        await updatePaymentSafety(a.payments, actor);
         break;
       case "transferAccounts":
         await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, actor);

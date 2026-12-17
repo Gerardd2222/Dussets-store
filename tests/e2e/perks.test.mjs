@@ -209,3 +209,29 @@ test("transferencia directa: el cliente avisa, el equipo aprueba o rechaza; nadi
   const c = await order();
   assert.equal((await C.call(`/api/orders/${c.code}/cancel`, {})).status, 200);
 });
+
+test("pagos: pausa de emergencia, revisión de pedidos grandes y tope de pedidos sin pagar", async () => {
+  const rules = (await admin.call("/api/admin")).json.settings.payments;
+  const C = client();
+  assert.equal((await register(C, "segur")).status, 200);
+  const item = (key) => [{ kind: "item", productKey: key, quantity: 1 }];
+  const quote = async (key = "blox-fruits/fast-boats") => (await C.call("/api/checkout/quote", { currency: "COP", country: "CO", itemRecipient: "demo_listo", lines: item(key) })).json.quote;
+  const place = async (q) => C.call("/api/checkout/order", { quoteId: q.id, paymentMethod: "nequi", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+  // 1) Pausa: nadie puede hacer pedidos; al reanudar, sí.
+  assert.equal((await admin.call("/api/admin", { action: "payments", payments: { ...rules, paused: true, pausedReason: "Mantenimiento de prueba" } })).status, 200);
+  assert.equal((await C.call("/api/catalog")).json.settings.paymentsPaused, "Mantenimiento de prueba");
+  const blocked = await place(await quote());
+  assert.equal(blocked.status, 503);
+  assert.match(blocked.json.message, /Mantenimiento de prueba/);
+  assert.equal((await admin.call("/api/admin", { action: "payments", payments: { ...rules, paused: false } })).status, 200);
+  // 2) Pedido grande: queda marcado para revisar antes de entregar.
+  await admin.call("/api/admin", { action: "payments", payments: { ...rules, paused: false, reviewAboveRobux: 1000 } });
+  const big = await buy(C, item("blox-fruits/dragon"), { itemRecipient: "demo_listo" });
+  const q = (await admin.call("/api/admin")).json.queue.find((x) => x.code === big.code);
+  assert.match(q.review, /Monto alto/);
+  await admin.call("/api/admin", { action: "payments", payments: { ...rules, paused: false } });
+  // 3) Tope de pedidos sin pagar por cuenta.
+  for (let i = 0; i < rules.maxUnpaidPerDay; i++) assert.equal((await place(await quote())).status, 200);
+  const extra = await place(await quote());
+  assert.equal(extra.status, 429, "con demasiados pedidos sin pagar no se crean más");
+});
