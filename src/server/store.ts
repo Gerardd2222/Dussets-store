@@ -757,18 +757,55 @@ async function persist(db: Db): Promise<void> {
   await fs.rename(tmp, DATA_FILE);
 }
 
+// ---------- Caché en memoria ----------
+// Leer y decodificar el archivo completo en cada visita hacía que con 10 personas a la vez cada página
+// tardara ~2 s. Ahora la base se lee una vez y queda en memoria; se vuelve a leer solo si el archivo cambió
+// por fuera (fecha o tamaño) o cambió el catálogo en disco. La copia en memoria está congelada: nadie puede
+// modificarla sin pasar por mutateDb (que trabaja sobre un borrador y guarda todo o nada).
+
+let memo: { stamp: string; catalog: string; db: Db } | null = null;
+
+async function fileStamp(): Promise<string> {
+  try {
+    const st = await fs.stat(DATA_FILE);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return "";
+  }
+}
+
+function deepFreeze<T>(o: T): T {
+  if (o && typeof o === "object" && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o as Record<string, unknown>)) deepFreeze(v);
+  }
+  return o;
+}
+
+async function current(): Promise<Db> {
+  const stamp = await fileStamp();
+  const catalog = catalogFingerprint();
+  if (memo && stamp && memo.stamp === stamp && memo.catalog === catalog) return memo.db;
+  const db = await load();
+  memo = { stamp: await fileStamp(), catalog: catalogFingerprint(), db: deepFreeze(db) };
+  return memo.db;
+}
+
+/** Lectura (solo lectura: el objeto está congelado). Para cambiar algo, usa mutateDb. */
 export async function readDb(): Promise<Db> {
   await queue;
-  return load();
+  return current();
 }
 
 /** Escritura serializada: la función recibe un borrador; si lanza un error no se guarda nada. */
 export function mutateDb<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
   const run = queue.then(async () => {
-    const draft = await load();
+    const draft = structuredClone(await current()) as Db;
     const result = await fn(draft);
     await persist(draft);
-    return result;
+    memo = { stamp: await fileStamp(), catalog: catalogFingerprint(), db: deepFreeze(draft) };
+    // Lo que devuelve la función se entrega como copia: quien lo reciba puede usarlo sin tocar la caché.
+    return structuredClone(result);
   });
   queue = run.catch(() => undefined);
   return run;
