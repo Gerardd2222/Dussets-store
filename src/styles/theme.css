@@ -1302,3 +1302,4 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 
 .admin-warn { margin-bottom: 16px; }
 .admin-warn ul { margin: 6px 0 0; padding-left: 18px; }
+.other-devices { display: grid; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); justify-items: start; } .other-devices h3, .other-devices p { margin: 0; }

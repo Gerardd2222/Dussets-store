@@ -275,6 +275,17 @@ export async function changePassword(userId: string, current: string | undefined
   });
 }
 
+/** Cierra la cuenta en todos los demás dispositivos (esta sesión sigue abierta). */
+export async function signOutOtherDevices(userId: string): Promise<{ closed: number }> {
+  const keep = await currentToken();
+  return mutateDb((db) => {
+    const before = db.sessions.filter((x) => x.kind === "user" && x.subject === userId).length;
+    revokeAllIn(db, "user", userId, keep);
+    audit(db, `user:${userId}`, "user.sessions_revoked", "Cerró las demás sesiones");
+    return { closed: Math.max(0, before - 1) };
+  });
+}
+
 export const setUsernameSchema = z.object({ username: z.string().trim().regex(STORE_USERNAME, "Usuario de 3 a 20 caracteres: letras, números, punto o guion bajo.") });
 
 export async function setUsername(userId: string, username: string): Promise<void> {

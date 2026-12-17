@@ -75,6 +75,37 @@ export function SecurityForm({ username: initialUsername, hasPassword }: { usern
         {pMsg && <p className={pMsg.ok ? "field__ok" : "field__error"} role="status">{pMsg.ok && <CheckCircle2 size={14} aria-hidden="true" />} {pMsg.text}</p>}
         <button className="btn btn--primary" disabled={busy}>{busy ? "Guardando…" : "Guardar contraseña"}</button>
       </form>
+      <OtherDevices />
+    </div>
+  );
+}
+
+function OtherDevices() {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="other-devices">
+      <h3>Otros dispositivos</h3>
+      <p className="muted">¿Entraste en un computador ajeno o perdiste el celular? Cierra tu cuenta en todos los demás lugares; aquí sigues dentro.</p>
+      <button
+        type="button"
+        className="btn btn--secondary"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await apiFetch<{ closed: number }>("/api/me/sessions", {});
+            setMsg(r.closed ? `Listo: cerramos ${r.closed} ${r.closed === 1 ? "sesión" : "sesiones"}.` : "No había otras sesiones abiertas.");
+          } catch (e) {
+            setMsg((e as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        Cerrar sesión en los demás dispositivos
+      </button>
+      {msg && <p className="field__ok" role="status">{msg}</p>}
     </div>
   );
 }

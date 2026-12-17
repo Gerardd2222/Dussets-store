@@ -229,3 +229,16 @@ test("datos personales: cada quien descarga solo lo suyo y puede eliminar su cue
   // El correo queda libre para una cuenta nueva.
   assert.equal((await client().call("/api/auth/register", { email, username: `nuevo_${uid}`, password: PASS, acceptTerms: true })).status, 200);
 });
+
+test("cerrar sesión en los demás dispositivos: el otro queda fuera y este sigue dentro", async () => {
+  const email = `multi-${uid}@test.dev`;
+  const phone = client();
+  assert.equal((await phone.call("/api/auth/register", { email, username: `multi_${uid}`, password: PASS, acceptTerms: true })).status, 200);
+  const laptop = client();
+  assert.equal((await laptop.call("/api/auth/login", { identifier: email, password: PASS })).status, 200);
+  const r = await laptop.call("/api/me/sessions", {});
+  assert.equal(r.status, 200);
+  assert.ok(r.json.closed >= 1);
+  assert.equal((await phone.call("/api/me")).json.user, null, "el otro dispositivo quedó fuera");
+  assert.equal((await laptop.call("/api/me")).json.user.email, email, "este sigue dentro");
+});

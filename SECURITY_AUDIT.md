@@ -4,6 +4,9 @@ Fecha: 13 de diciembre de 2026 · Alcance: todo el repositorio (frontend Next.js
 
 Todas las pruebas se hicieron en local con datos inventados (correos `@test.dev`, usuarios de Roblox simulados) y claves generadas solo para la prueba. No se tocó producción ni se rotó ninguna credencial real.
 
+> Auditoría previa al lanzamiento (pagos, datos, panel, servidor, legal): ver [`docs/AUDITORIA_LANZAMIENTO.md`](docs/AUDITORIA_LANZAMIENTO.md)
+> y el plan de incidentes en [`docs/RESPUESTA_INCIDENTES.md`](docs/RESPUESTA_INCIDENTES.md).
+
 ## Resumen
 
 | Gravedad | Encontradas | Corregidas y verificadas |
