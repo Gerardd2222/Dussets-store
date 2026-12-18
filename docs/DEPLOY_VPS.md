@@ -115,31 +115,15 @@ de contraseñas. Sin ella, si el servidor se daña, las copias no se pueden abri
 
 ```bash
 su - dussets
-cd ~/Dussets-store
-cp .env.example .env.local
-chmod 600 .env.local
+cd ~/Dussents-store
+bash deploy/configurar.sh
 ```
 
-Genera dos secretos (ejecuta el comando **dos veces** y copia cada resultado):
+El script te pregunta tu dominio, los correos de los 2 administradores, tus datos legales y (si ya las tienes) las claves de
+Resend y Wompi. **Genera solo** las claves secretas, crea `.env.local` protegido y al final muestra la **clave del panel**:
+guárdala en tu gestor de contraseñas. Lo puedes volver a ejecutar cuando quieras (guarda una copia del anterior).
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Abre el archivo con `nano .env.local` y completa (las flechas mueven el cursor; **Ctrl+O, Enter** guarda; **Ctrl+X** sale):
-
-| Variable | Qué poner |
-|---|---|
-| `SESSION_SECRET` | el primer secreto generado |
-| `ADMIN_TOKEN` | el segundo secreto generado (es la clave del panel; guárdala en tu gestor de contraseñas) |
-| `ADMIN_EMAILS` | los correos de las 2 cuentas de administración, separados por coma |
-| `PUBLIC_URL` | `https://tudominio.com` |
-| `ROBLOX_GATEWAY` | `live` |
-| `COMMERCE_ENABLED` | `false` hasta que hayas probado los pagos (ver paso 8) |
-| `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` | los de Resend, para los correos de recuperación |
-| `WOMPI_*`, `MP_*` | las claves de prueba de cada pasarela |
-
-Nunca pegues estas claves en un chat ni las subas a GitHub (`.env.local` ya está excluido).
+Si prefieres hacerlo a mano: `cp .env.example .env.local && chmod 600 .env.local && nano .env.local`.
 
 Compila y enciende:
 
