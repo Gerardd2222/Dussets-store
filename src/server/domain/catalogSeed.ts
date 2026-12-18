@@ -9,8 +9,8 @@ export type DeliveryMethodId = "group" | "gamepass";
 /** Pasarelas reales (Wompi, Mercado Pago, dLocal Go) y métodos de la demostración (proveedor de prueba). */
 export type PaymentMethodId = "wompi" | "mercadopago" | "dlocalgo" | "transferencia" | "nequi" | "bancolombia" | "binance" | "paypal";
 export const PAYMENT_METHOD_IDS = ["wompi", "mercadopago", "dlocalgo", "transferencia", "nequi", "bancolombia", "binance", "paypal"] as const;
-/** Métodos que solo existen en la demostración: los atiende el proveedor de prueba. */
-export const DEMO_METHOD_IDS: readonly PaymentMethodId[] = ["nequi", "bancolombia", "binance", "paypal"];
+/** Métodos que solo existen en la demostración: los atiende el proveedor de prueba. Binance lo atiende el pago manual. */
+export const DEMO_METHOD_IDS: readonly PaymentMethodId[] = ["nequi", "bancolombia", "paypal"];
 
 export interface Country {
   code: CountryCode;
@@ -72,7 +72,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "dlocalgo", name: "dLocal Go · tarjeta o transferencia", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "USD"], live: true, enabled: true },
   { id: "nequi", name: "Nequi", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "bancolombia", name: "Bancolombia", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
-  { id: "binance", name: "Binance", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USDT"], live: false, enabled: true },
+  { id: "binance", name: "Binance Pay · USDT, sin comisión", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USDT"], live: true, enabled: true },
   { id: "paypal", name: "PayPal", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USD"], live: false, enabled: true },
 ];
 

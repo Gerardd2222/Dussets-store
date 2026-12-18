@@ -210,6 +210,36 @@ test("transferencia directa: el cliente avisa, el equipo aprueba o rechaza; nadi
   assert.equal((await C.call(`/api/orders/${c.code}/cancel`, {})).status, 200);
 });
 
+test("binance pay manual: en USDT, sin comisión; el cliente avisa con el ID de la orden y el equipo aprueba", async () => {
+  const C = client();
+  assert.equal((await register(C, "binan")).status, 200);
+  const usdt = await C.call("/api/checkout/quote", { currency: "USDT", country: "GL", lines: [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }] });
+  assert.equal(usdt.status, 200, usdt.text);
+  const methods = usdt.json.quote.methods.filter((x) => x.method === "binance");
+  assert.equal(methods.length, 1, "Binance aparece una sola vez (pago manual, no el simulado)");
+  assert.ok(methods[0].available, "en la demostración usa el Pay ID de ejemplo");
+  assert.equal(methods[0].feeMinor, 0, "sin comisión");
+  assert.ok(!usdt.json.quote.methods.some((x) => x.method === "transferencia"), "la transferencia en COP no aparece en USDT");
+  const cop = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", itemRecipient: "demo_listo", lines: [{ kind: "item", productKey: "blox-fruits/fast-boats", quantity: 1 }] });
+  assert.ok(!cop.json.quote.methods.some((x) => x.method === "binance"), "Binance no aparece en COP");
+
+  const o = await C.call("/api/checkout/order", { quoteId: usdt.json.quote.id, paymentMethod: "binance", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+  assert.equal(o.status, 200, o.text);
+  assert.match(o.json.redirectUrl, /^\/pago\/transferencia\/tr_/);
+  const ref = o.json.redirectUrl.split("/").pop();
+  const page = await C.call(o.json.redirectUrl);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Binance Pay/);
+  assert.doesNotMatch(page.text, /300 000 0000/, "no muestra las cuentas en pesos");
+  const claim = await C.call(`/api/transfers/${ref}`, { reference: "312345678901234567", payer: "User-1a2b3", bank: "Binance" });
+  assert.equal(claim.status, 200, claim.text);
+  const ok = await admin.call("/api/admin", { action: "transfer", ref, decision: "approve" });
+  assert.equal(ok.status, 200, ok.text);
+  const done = (await C.call(`/api/orders/${o.json.code}`)).json.order;
+  assert.equal(done.payment, "paid");
+  assert.equal(done.currency, "USDT");
+});
+
 test("pagos: pausa de emergencia, revisión de pedidos grandes y tope de pedidos sin pagar", async () => {
   const rules = (await admin.call("/api/admin")).json.settings.payments;
   const C = client();

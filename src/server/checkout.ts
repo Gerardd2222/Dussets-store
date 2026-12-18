@@ -895,6 +895,7 @@ export async function transferForUser(userId: string, ref: string) {
     ref,
     code: o.code,
     demo: o.demo,
+    method: (o.accepted.paymentMethod === "binance" ? "binance" : "transferencia") as "binance" | "transferencia",
     amountMinor: a.amountMinor,
     currency: a.currency,
     status: a.status,

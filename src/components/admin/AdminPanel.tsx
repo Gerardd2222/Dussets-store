@@ -534,7 +534,7 @@ function TransfersTab({ data, act }: { data: AdminData; act: Act }) {
     <div className="admin-transfers">
       <section className="card panel">
         <h3>Por revisar ({data.transfers.length})</h3>
-        <p className="field__hint">Abre tu app (Nequi o Bancolombia) y busca un ingreso por el <strong>importe exacto</strong> con la referencia que escribió el cliente. Si está, aprueba: el pedido pasa a la cola de entrega. Nunca apruebes solo por una captura de pantalla.</p>
+        <p className="field__hint">Abre tu app (Nequi, Bancolombia o Binance → Pay → Historial) y busca un ingreso por el <strong>importe exacto</strong> con la referencia que escribió el cliente. Si está, aprueba: el pedido pasa a la cola de entrega. Nunca apruebes solo por una captura de pantalla.</p>
         {data.transfers.length === 0 && <p className="muted">No hay transferencias abiertas.</p>}
         <ul className="transfer-list">
           {data.transfers.map((t) => (
@@ -565,7 +565,7 @@ function TransfersTab({ data, act }: { data: AdminData; act: Act }) {
         }}
       >
         <h3>Tus cuentas para recibir</h3>
-        <p className="field__hint">Las ve el cliente al elegir «Transferencia directa». Sin cuentas, el método no aparece. En la demostración se muestran cuentas de ejemplo.</p>
+        <p className="field__hint">Las ve el cliente al elegir «Transferencia directa» (en COP). Para cobrar en USDT agrega una fila con Banco o app <strong>Binance</strong>, Tipo <strong>Pay ID</strong> y tu Pay ID: aparece «Binance Pay» para quien pague en USDT. Sin cuentas, el método no aparece. En la demostración se muestran cuentas de ejemplo.</p>
         {accounts.map((a, i) => (
           <div key={i} className="transfer-acc">
             <input value={a.bank} onChange={(e) => setAccounts(accounts.map((x, j) => (j === i ? { ...x, bank: e.target.value } : x)))} placeholder="Nequi, Bancolombia…" aria-label="Banco o app" />

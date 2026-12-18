@@ -21,7 +21,7 @@ const DETAIL: Record<PaymentMethodId, string> = {
   transferencia: "Nequi o Bancolombia, sin comisión; lo confirmamos a mano",
   nequi: "Transferencia desde la app, en COP",
   bancolombia: "Transferencia o QR, en COP",
-  binance: "Pago en USDT",
+  binance: "USDT por Binance Pay, sin comisión; lo confirmamos a mano",
   paypal: "Pago en USD",
 };
 

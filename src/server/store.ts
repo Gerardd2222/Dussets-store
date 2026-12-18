@@ -754,6 +754,12 @@ async function load(): Promise<Db> {
       const cur = db.paymentMethods.find((x) => x.id === m.id);
       if (cur) for (const c of m.countries) if (!cur.countries.includes(c)) cur.countries.push(c);
       if (cur && m.id === "dlocalgo") for (const c of m.currencies) if (!cur.currencies.includes(c)) cur.currencies.push(c);
+      // Binance pasó de método simulado a pago manual real (USDT por Binance Pay, confirmado en /admin).
+      if (cur && m.id === "binance" && !cur.live) {
+        cur.live = true;
+        if (cur.name === "Binance") cur.name = m.name;
+        changed = true;
+      }
     }
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));

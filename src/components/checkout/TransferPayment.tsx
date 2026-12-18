@@ -2,16 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, Clock, Copy, Landmark, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowRight, Check, Clock, Copy, Landmark, ShieldCheck, TriangleAlert, Wallet } from "lucide-react";
 import { apiFetch } from "@/features/store/StoreProvider";
 import { Money } from "@/components/ui/Money";
-import type { CurrencyCode } from "@/server/domain/money";
+import { CURRENCY_EXPONENT, type CurrencyCode } from "@/server/domain/money";
 import type { TransferAccount } from "@/server/store";
 
 type Transfer = {
   ref: string;
   code: string;
   demo: boolean;
+  method: "transferencia" | "binance";
   amountMinor: number;
   currency: CurrencyCode;
   status: string;
@@ -43,20 +44,23 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
 
 export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { transfer: Transfer; accounts: TransferAccount[]; demoAccounts: boolean }) {
   const [t, setT] = useState(t0);
-  const [bank, setBank] = useState(accounts[0]?.bank ?? "Nequi");
+  const binance = t0.method === "binance";
+  const [bank, setBank] = useState(accounts[0]?.bank ?? (binance ? "Binance" : "Nequi"));
   const [reference, setReference] = useState("");
   const [payer, setPayer] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const deadline = new Date(t.expiresAt).toLocaleString("es-CO", { weekday: "long", hour: "numeric", minute: "2-digit" });
-  const amountPlain = String(t.amountMinor);
+  // Importe para copiar tal cual en la app: con decimales en USDT (12.50), entero en COP.
+  const exp = CURRENCY_EXPONENT[t.currency];
+  const amountPlain = exp ? (t.amountMinor / 10 ** exp).toFixed(exp) : String(t.amountMinor);
 
   if (t.payment === "paid" || t.status === "succeeded") {
     return (
       <section className="tp tp--done">
         <span className="tp__ok"><Check size={26} aria-hidden="true" /></span>
         <h1>Pago confirmado</h1>
-        <p className="muted">Recibimos tu transferencia para {t.code}. Tu pedido ya está en la cola de entrega.</p>
+        <p className="muted">Recibimos tu {binance ? "pago por Binance Pay" : "transferencia"} para {t.code}. Tu pedido ya está en la cola de entrega.</p>
         <Link href={`/cuenta/pedidos/${t.code}`} className="btn btn--primary">Ver mi pedido <ArrowRight size={16} aria-hidden="true" /></Link>
       </section>
     );
@@ -64,9 +68,9 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
   if (t.status !== "pending") {
     return (
       <section className="tp">
-        <h1>Esta transferencia ya no está abierta</h1>
+        <h1>{binance ? "Este pago ya no está abierto" : "Esta transferencia ya no está abierta"}</h1>
         {t.rejection && <p className="notice notice--warn">Motivo: {t.rejection}</p>}
-        <p className="muted">Si ya enviaste el dinero, escríbenos en soporte con la referencia de tu banco y el código {t.code}.</p>
+        <p className="muted">Si ya enviaste el dinero, escríbenos en soporte con {binance ? "el ID de la orden de Binance Pay" : "la referencia de tu banco"} y el código {t.code}.</p>
         <Link href={`/cuenta/pedidos/${t.code}`} className="btn btn--secondary">Ver mi pedido</Link>
       </section>
     );
@@ -89,9 +93,9 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
   return (
     <section className="tp">
       <header className="tp__head">
-        <span className="tp__icon"><Landmark size={22} aria-hidden="true" /></span>
+        <span className="tp__icon">{binance ? <Wallet size={22} aria-hidden="true" /> : <Landmark size={22} aria-hidden="true" />}</span>
         <div>
-          <h1>Transferencia directa</h1>
+          <h1>{binance ? "Pago con Binance Pay" : "Transferencia directa"}</h1>
           <p className="muted">Pedido {t.code} · sin comisión</p>
         </div>
       </header>
@@ -104,7 +108,7 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
         <div className="tp-review">
           <Clock size={20} aria-hidden="true" />
           <div>
-            <strong>Estamos revisando tu transferencia</strong>
+            <strong>{binance ? "Estamos revisando tu pago" : "Estamos revisando tu transferencia"}</strong>
             <p className="muted">Avisaste el pago con la referencia <strong>{t.claim.reference}</strong> desde {t.claim.payer} ({t.claim.bank}). Cuando lo veamos en nuestra cuenta, tu pedido pasa a entrega y te avisamos en tu panel.</p>
             <Link href={`/cuenta/pedidos/${t.code}`} className="link">Ver mi pedido</Link>
           </div>
@@ -112,7 +116,7 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
       ) : (
         <>
           <div className="tp-amount">
-            <small className="muted">Transfiere exactamente</small>
+            <small className="muted">{binance ? "Envía exactamente" : "Transfiere exactamente"}</small>
             <strong><Money minor={t.amountMinor} currency={t.currency} /></strong>
             <CopyBtn text={amountPlain} label="importe" />
           </div>
@@ -121,7 +125,7 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
             <li>
               <span>1</span>
               <div>
-                <strong>Envía el dinero a una de estas cuentas</strong>
+                <strong>{binance ? "En Binance, entra a Pay → Enviar y usa este Pay ID" : "Envía el dinero a una de estas cuentas"}</strong>
                 <ul className="tp-accounts">
                   {accounts.map((a) => (
                     <li key={`${a.bank}-${a.number}`}>
@@ -139,36 +143,38 @@ export function TransferPayment({ transfer: t0, accounts, demoAccounts }: { tran
             <li>
               <span>2</span>
               <div>
-                <strong>En la descripción o mensaje escribe tu código</strong>
+                <strong>{binance ? "En la nota del pago escribe tu código" : "En la descripción o mensaje escribe tu código"}</strong>
                 <p className="tp-code">{t.code} <CopyBtn text={t.code} label="código del pedido" /></p>
               </div>
             </li>
             <li>
               <span>3</span>
               <div>
-                <strong>Avísanos con la referencia de tu banco</strong>
+                <strong>{binance ? "Avísanos con el ID de la orden de Binance Pay" : "Avísanos con la referencia de tu banco"}</strong>
                 <form className="tp-form" onSubmit={claim}>
+                  {!binance && (
+                    <div className="field">
+                      <label htmlFor="tp-bank">¿Por dónde transferiste?</label>
+                      <select id="tp-bank" value={bank} onChange={(e) => setBank(e.target.value)}>
+                        {[...new Set([...accounts.map((a) => a.bank), "Otro banco"])].map((b) => <option key={b}>{b}</option>)}
+                      </select>
+                    </div>
+                  )}
                   <div className="field">
-                    <label htmlFor="tp-bank">¿Por dónde transferiste?</label>
-                    <select id="tp-bank" value={bank} onChange={(e) => setBank(e.target.value)}>
-                      {[...new Set([...accounts.map((a) => a.bank), "Otro banco"])].map((b) => <option key={b}>{b}</option>)}
-                    </select>
+                    <label htmlFor="tp-ref">{binance ? "ID de la orden (sale en el detalle del pago en Binance)" : "Referencia o número de comprobante"}</label>
+                    <input id="tp-ref" value={reference} onChange={(e) => setReference(e.target.value)} placeholder={binance ? "Ej.: 312345678901234567" : "Ej.: M1234567 o 0098765"} required minLength={3} maxLength={60} autoComplete="off" />
                   </div>
                   <div className="field">
-                    <label htmlFor="tp-ref">Referencia o número de comprobante</label>
-                    <input id="tp-ref" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="Ej.: M1234567 o 0098765" required minLength={3} maxLength={60} autoComplete="off" />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="tp-payer">Nombre o celular desde el que enviaste</label>
-                    <input id="tp-payer" value={payer} onChange={(e) => setPayer(e.target.value)} placeholder="Ej.: Laura Gómez o 310 *** 4567" required minLength={2} maxLength={80} autoComplete="off" />
+                    <label htmlFor="tp-payer">{binance ? "Tu usuario o Pay ID de Binance" : "Nombre o celular desde el que enviaste"}</label>
+                    <input id="tp-payer" value={payer} onChange={(e) => setPayer(e.target.value)} placeholder={binance ? "Ej.: User-1a2b3 o 123456789" : "Ej.: Laura Gómez o 310 *** 4567"} required minLength={2} maxLength={80} autoComplete="off" />
                   </div>
                   {err && <p className="field__error" role="alert">{err}</p>}
-                  <button className="btn btn--primary btn--block" disabled={busy}>{busy ? "Enviando…" : "Ya transferí, avisar"}</button>
+                  <button className="btn btn--primary btn--block" disabled={busy}>{busy ? "Enviando…" : binance ? "Ya pagué, avisar" : "Ya transferí, avisar"}</button>
                 </form>
               </div>
             </li>
           </ol>
-          <p className="tp-foot"><ShieldCheck size={15} aria-hidden="true" /> Revisamos cada transferencia en nuestra cuenta antes de entregar. Tienes hasta el {deadline} para transferir; después el pedido vence sin cobro.</p>
+          <p className="tp-foot"><ShieldCheck size={15} aria-hidden="true" /> Revisamos cada {binance ? "pago en nuestra cuenta de Binance" : "transferencia en nuestra cuenta"} antes de entregar. Tienes hasta el {deadline} para {binance ? "pagar" : "transferir"}; después el pedido vence sin cobro.</p>
         </>
       )}
     </section>
