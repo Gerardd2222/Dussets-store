@@ -112,6 +112,15 @@ function suggestCountry(): CountryCode {
   return "CO";
 }
 
+/**
+ * El país tiene que aceptar la moneda: de él dependen los medios de pago (Nequi, Wompi y la transferencia solo
+ * existen en Colombia con COP). Se conserva el país si acepta la moneda; si no, el primero que la usa.
+ */
+function countryForCurrency(countries: PublicCatalog["countries"], currency: CurrencyCode, current: CountryCode): CountryCode {
+  if (countries.find((c) => c.code === current)?.currencies.includes(currency)) return current;
+  return countries.find((c) => c.currencies.includes(currency))?.code ?? current;
+}
+
 function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -151,11 +160,13 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
     if (saved) {
       const country = catalog.countries.find((c) => c.code === saved.country);
       if (country) {
+        // La moneda es una preferencia propia: se respeta aunque el idioma o el país sugieran otra.
+        const currency = saved.currency && catalog.countries.some((c) => c.currencies.includes(saved.currency!)) ? saved.currency : country.currencies[0]!;
         setPrefs((p) => ({
           ...p,
-          country: country.code,
-          // La moneda es una preferencia propia: se respeta aunque el idioma o el país sugieran otra.
-          currency: saved.currency && catalog.countries.some((c) => c.currencies.includes(saved.currency!)) ? saved.currency : country.currencies[0]!,
+          // Arregla preferencias guardadas incoherentes (p. ej. país Brasil con moneda COP).
+          country: countryForCurrency(catalog.countries, currency, country.code),
+          currency,
           method: saved.method === "gamepass" ? "gamepass" : "group",
         }));
       }
@@ -281,7 +292,7 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
       catalog,
       ready,
       setCountry,
-      setCurrency: (currency) => setPrefs((p) => ({ ...p, currency, amount: null })),
+      setCurrency: (currency) => setPrefs((p) => ({ ...p, currency, country: countryForCurrency(catalog.countries, currency, p.country), amount: null })),
       setLanguage: (language) => setPrefs((p) => ({ ...p, language })),
       setMethod: (method) => {
         setPrefs((p) => ({ ...p, method }));
