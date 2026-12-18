@@ -24,16 +24,17 @@ const sora = Sora({ subsets: ["latin"], weight: ["400", "500", "600"], variable:
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Dussets Store: Robux por Grupo o Gamepass en pesos colombianos", template: "%s · Dussets Store" },
+  // Dirección pública para las vistas previas (Discord, WhatsApp…) y los buscadores: la misma que usa el resto de la tienda.
+  metadataBase: new URL(process.env.PUBLIC_URL || process.env.SITE_URL || "http://localhost:3000"),
+  title: { default: "Dussets Store · La mejor tienda de Robux global", template: "%s · Dussets Store" },
   description:
-    "Elige un paquete de 200 a 10.000 Robux, mira el precio en tu moneda antes de pedir nada y sigue tu pedido paso a paso.",
+    "Robux por Grupo o Gamepass desde 200 Robux. Mira el precio en tu moneda antes de pedir y sigue tu pedido paso a paso.",
   openGraph: {
-    title: "Dussets Store: Robux por Grupo o Gamepass",
-    description: "Paquetes desde 200 Robux por $5.000 COP. Paga con Nequi, Bancolombia, Binance o PayPal.",
+    title: "Dussets Store · La mejor tienda de Robux global",
+    description: "Robux por Grupo o Gamepass desde 200 Robux. Paga en tu moneda (COP, MXN, USD, USDT y más) con Nequi, Bancolombia, Binance Pay o tarjeta.",
     type: "website",
     locale: "es_CO",
-    images: [{ url: "/img/share.jpg", width: 1200, height: 630, alt: "Personaje de bloques con monedas cromadas sobre fondo negro" }],
+    images: [{ url: "/img/share.jpg", width: 1200, height: 630, alt: "Dussets Store, la mejor tienda de Robux global: personaje de bloques con monedas cromadas" }],
   },
   twitter: { card: "summary_large_image" },
   icons: { icon: "/favicon.svg" },
