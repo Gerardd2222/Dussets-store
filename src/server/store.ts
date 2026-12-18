@@ -516,7 +516,7 @@ export const DEFAULT_LEVELS: RewardRules["levels"] = [
   { name: "Diamante", minOrders: 30, cashbackBonusBps: 100 },
 ];
 
-export const DEFAULT_COMMUNITY = { discordUrl: "https://discord.gg/NdnP8KdWJ", instagramUrl: null as string | null };
+export const DEFAULT_COMMUNITY = { discordUrl: "https://discord.gg/AFpKUDbAJR", instagramUrl: null as string | null };
 
 export const DEFAULT_SETTINGS: Settings = {
   supportHours: SUPPORT_24H,
