@@ -1,5 +1,6 @@
 import { completedOrdersOf, quoteOptionsFor } from "./robuxStore.ts";
 import { notifyOrder } from "./notify.ts";
+import { announcePurchase } from "./discord.ts";
 import { alertAdmins } from "./alerts.ts";
 import { basePer1000 } from "./domain/robux.ts";
 import "server-only";
@@ -499,6 +500,7 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   {
     const code = o.code;
     onCommit(() => notifyOrder(code, "paid"));
+    onCommit(() => announcePurchase(code));
   }
   // Saldo usado: confirmado. Beneficios: quedan pendientes hasta la entrega completa.
   for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "available";

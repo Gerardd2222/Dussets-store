@@ -7,6 +7,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { DomainError } from "./errors.ts";
 import { openTransfers, publicOrder, sweepExpired } from "./checkout.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
+import { announceReview } from "./discord.ts";
 import { costRobux } from "./catalog.ts";
 
 export async function getAdminData() {
@@ -212,12 +213,16 @@ export async function upsertPrice(input: z.infer<typeof priceSchema>, actor: str
 export const reviewModerationSchema = z.object({ status: z.enum(["approved", "rejected"]) });
 
 export async function moderateReview(id: string, status: "approved" | "rejected", actor: string) {
-  return mutateDb((db) => {
+  const firstApproval = await mutateDb((db) => {
     const r = db.reviews.find((x) => x.id === id);
     if (!r) throw new DomainError("not_found", "Reseña no encontrada", 404);
+    const was = r.status;
     r.status = status;
     audit(db, actor, "review.moderate", `${id} -> ${status}`);
+    return status === "approved" && was !== "approved";
   });
+  // Al canal de vouches solo la primera vez que se aprueba (sin esperar a Discord).
+  if (firstApproval) void announceReview(id);
 }
 
 export const settingsSchema = z.object({
