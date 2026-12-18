@@ -1,6 +1,8 @@
 // Referidos y membresía: reglas puras (sin "server-only") para probarlas con node --test.
 // Todo el dinero en unidades mínimas enteras; los porcentajes en puntos básicos (100 = 1 %).
 
+import type { CurrencyCode } from "./money.ts";
+
 export interface ReferralRules {
   enabled: boolean;
   /** Lo que gana quien invita, sobre lo que paga su amigo (500 = 5 %). */
@@ -23,6 +25,35 @@ export interface MembershipRules {
   welcomeDiscountBps: number;
   /** Precio por volumen de Robux desde esta cantidad para miembros (los demás, desde el tramo normal). */
   wholesaleFromRobux: number;
+  /** Precios en otras monedas (COP usa los campos de arriba). Una moneda sin precio no ofrece la membresía. */
+  prices?: Partial<Record<CurrencyCode, MembershipPrices>>;
+}
+
+export interface MembershipPrices {
+  firstMonthMinor: number;
+  monthlyMinor: number;
+  annualMinor: number;
+}
+
+/**
+ * Precios fuera de Colombia (decisión de Dussets, 2026-12-18): proporcionales a los de COP según el precio de
+ * 1.000 Robux por Gamepass en cada moneda, redondeados.
+ */
+export const DEFAULT_MEMBERSHIP_PRICES: Partial<Record<CurrencyCode, MembershipPrices>> = {
+  MXN: { firstMonthMinor: 4_500, monthlyMinor: 8_500, annualMinor: 67_500 },
+  USD: { firstMonthMinor: 230, monthlyMinor: 430, annualMinor: 3_440 },
+  USDT: { firstMonthMinor: 230, monthlyMinor: 430, annualMinor: 3_440 },
+  PEN: { firstMonthMinor: 790, monthlyMinor: 1_480, annualMinor: 11_800 },
+  CLP: { firstMonthMinor: 2_350, monthlyMinor: 4_370, annualMinor: 34_900 },
+  ARS: { firstMonthMinor: 374_000, monthlyMinor: 696_500, annualMinor: 5_563_000 },
+  BRL: { firstMonthMinor: 1_300, monthlyMinor: 2_450, annualMinor: 19_500 },
+};
+
+/** Precios del plan en una moneda, o null si no se vende en esa moneda. */
+export function membershipPricesIn(r: MembershipRules, currency: CurrencyCode): MembershipPrices | null {
+  if (currency === "COP") return { firstMonthMinor: r.firstMonthMinor, monthlyMinor: r.monthlyMinor, annualMinor: r.annualMinor };
+  const p = r.prices?.[currency];
+  return p && p.firstMonthMinor > 0 && p.monthlyMinor > 0 && p.annualMinor > 0 ? p : null;
 }
 
 export interface MembershipState {
@@ -42,6 +73,7 @@ export const DEFAULT_MEMBERSHIP: MembershipRules = {
   cashbackBonusBps: 100,
   welcomeDiscountBps: 500,
   wholesaleFromRobux: 1_000,
+  prices: DEFAULT_MEMBERSHIP_PRICES,
 };
 
 export const bpsOf = (amountMinor: number, bps: number) => (amountMinor > 0 && bps > 0 ? Math.floor((amountMinor * bps) / 10_000) : 0);
@@ -67,7 +99,7 @@ export function isMember(m: MembershipState | null | undefined, at = Date.now())
 }
 
 /** Precio del plan: el primer mes rebajado solo si nunca fue miembro. */
-export function membershipPrice(plan: MembershipPlan, everMember: boolean, r: MembershipRules): number {
+export function membershipPrice(plan: MembershipPlan, everMember: boolean, r: MembershipPrices): number {
   if (plan === "annual") return r.annualMinor;
   return everMember ? r.monthlyMinor : r.firstMonthMinor;
 }
@@ -81,7 +113,7 @@ export function extendUntil(currentUntil: string | null | undefined, plan: Membe
 }
 
 /** Ahorro del plan anual frente a 12 meses al precio normal, en %. */
-export function annualSavingPct(r: MembershipRules): number {
+export function annualSavingPct(r: MembershipPrices): number {
   const full = r.monthlyMinor * 12;
   return full > 0 ? Math.round(((full - r.annualMinor) / full) * 100) : 0;
 }

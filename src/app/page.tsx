@@ -35,7 +35,7 @@ export default async function Home() {
       <DeliveryMethods />
       <Catalog />
       <PaymentMethods />
-      <PerksBanner referral={db.settings.referral} membership={db.settings.membership} />
+      <PerksBanner referral={db.settings.referral} membership={db.settings.membership} currency={currency} />
       <HowItWorks />
       <ReviewsMarquee reviews={reviews} />
       <FaqSection faqs={catalog.faqs} supportHours={catalog.settings.supportHours} />

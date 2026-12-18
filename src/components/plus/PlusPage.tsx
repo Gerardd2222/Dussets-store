@@ -8,10 +8,11 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Money } from "@/components/ui/Money";
 import { LoginForm } from "@/components/account/LoginForm";
 import { RobuxIcon } from "@/components/ui/RobuxIcon";
-import { formatRobux } from "@/server/domain/money";
+import { formatRobux, type CurrencyCode } from "@/server/domain/money";
 
 type Plan = "monthly" | "annual";
 interface Info {
+  currency: CurrencyCode;
   rules: { enabled: boolean; name: string; monthlyMinor: number; firstMonthMinor: number; annualMinor: number; cashbackBonusBps: number; welcomeDiscountBps: number; wholesaleFromRobux: number };
   prices: { monthly: number; monthlyRegular: number; annual: number; annualPerMonth: number; annualSavingPct: number; firstMonthApplies: boolean };
   state: { plan: Plan; since: string; until: string; welcomeUsed: boolean; active: boolean } | null;
@@ -36,10 +37,10 @@ function Subscribe({ open, onClose, plan, info }: { open: boolean; onClose: () =
     if (!open || !user) return;
     setErr(null);
     setQuote(null);
-    apiFetch<{ quote: { id: string; methods: QuoteMethod[]; subtotalMinor: number } }>("/api/checkout/quote", { currency: "COP", country, lines: [{ kind: "membership", plan }] })
+    apiFetch<{ quote: { id: string; methods: QuoteMethod[]; subtotalMinor: number } }>("/api/checkout/quote", { currency: info.currency, country, lines: [{ kind: "membership", plan }] })
       .then((d) => { setQuote(d.quote); setMethod(d.quote.methods.find((m) => m.available)?.method ?? null); })
       .catch((e) => setErr((e as Error).message));
-  }, [open, user, plan, country]);
+  }, [open, user, plan, country, info.currency]);
 
   const fee = quote?.methods.find((m) => m.method === method);
   return (
@@ -61,14 +62,14 @@ function Subscribe({ open, onClose, plan, info }: { open: boolean; onClose: () =
               {quote.methods.map((m) => (
                 <label key={m.method} className={`paym ${method === m.method ? "is-on" : ""} ${m.available ? "" : "is-off"}`}>
                   <input type="radio" name="sub-pm" disabled={!m.available} checked={method === m.method} onChange={() => setMethod(m.method)} />
-                  <span><strong>{m.name}</strong><small className="muted">{m.available ? (m.feeMinor ? <>Cargo <Money minor={m.feeMinor} currency="COP" /></> : "Sin cargo adicional") : m.reason}</small></span>
+                  <span><strong>{m.name}</strong><small className="muted">{m.available ? (m.feeMinor ? <>Cargo <Money minor={m.feeMinor} currency={info.currency} /></> : "Sin cargo adicional") : m.reason}</small></span>
                 </label>
               ))}
             </div>
             <dl className="sub__sum">
-              <div><dt>{plan === "annual" ? "12 meses" : "1 mes"}</dt><dd><Money minor={quote.subtotalMinor} currency="COP" /></dd></div>
-              {fee && fee.feeMinor > 0 && <div><dt>Cargo del método</dt><dd><Money minor={fee.feeMinor} currency="COP" /></dd></div>}
-              <div className="sub__total"><dt>Total</dt><dd><Money minor={fee?.totalMinor ?? quote.subtotalMinor} currency="COP" /></dd></div>
+              <div><dt>{plan === "annual" ? "12 meses" : "1 mes"}</dt><dd><Money minor={quote.subtotalMinor} currency={info.currency} /></dd></div>
+              {fee && fee.feeMinor > 0 && <div><dt>Cargo del método</dt><dd><Money minor={fee.feeMinor} currency={info.currency} /></dd></div>}
+              <div className="sub__total"><dt>Total</dt><dd><Money minor={fee?.totalMinor ?? quote.subtotalMinor} currency={info.currency} /></dd></div>
             </dl>
             <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /> <span>Acepto los términos. No se renueva sola: te avisamos antes de que venza.</span></label>
           </>
@@ -127,34 +128,34 @@ function Compare({ info }: { info: Info }) {
         <div className="pcmp__col">
           <span className="pcmp__tag">Sin Plus</span>
           <dl>
-            <div><dt>Pagas</dt><dd><Money minor={without} currency="COP" /></dd></div>
-            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWithout} currency="COP" /></dd></div>
+            <div><dt>Pagas</dt><dd><Money minor={without} currency={info.currency} /></dd></div>
+            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWithout} currency={info.currency} /></dd></div>
           </dl>
         </div>
         <div className="pcmp__col pcmp__col--plus">
           <span className="pcmp__tag"><Crown size={13} aria-hidden="true" /> Con Plus</span>
           <dl>
-            <div><dt>Pagas</dt><dd><Money minor={withPlus} currency="COP" /></dd></div>
-            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWith} currency="COP" /></dd></div>
-            <div><dt>Cupón (una sola vez)</dt><dd>−<Money minor={welcome} currency="COP" /></dd></div>
+            <div><dt>Pagas</dt><dd><Money minor={withPlus} currency={info.currency} /></dd></div>
+            <div><dt>Te devolvemos</dt><dd>+<Money minor={cbWith} currency={info.currency} /></dd></div>
+            <div><dt>Cupón (una sola vez)</dt><dd>−<Money minor={welcome} currency={info.currency} /></dd></div>
           </dl>
-          <p className="pcmp__diff">Cada mes te quedan <strong><Money minor={without - withPlus + cbWith - cbWithout} currency="COP" /></strong> más a favor{welcome ? <>, y una sola vez <Money minor={welcome} currency="COP" /> por el cupón de bienvenida</> : null}.</p>
+          <p className="pcmp__diff">Cada mes te quedan <strong><Money minor={without - withPlus + cbWith - cbWithout} currency={info.currency} /></strong> más a favor{welcome ? <>, y una sola vez <Money minor={welcome} currency={info.currency} /> por el cupón de bienvenida</> : null}.</p>
         </div>
       </div>
-      <p className="muted pcmp__fine">Compáralo con el precio del plan ({info.prices.firstMonthApplies ? <><Money minor={r.firstMonthMinor} currency="COP" /> el primer mes, luego </> : null}<Money minor={r.monthlyMinor} currency="COP" /> al mes). Rinde más si compras seguido o en cantidades de {formatRobux(r.wholesaleFromRobux)} a {formatRobux(info.robux.tierFrom - 1)} Robux.</p>
+      <p className="muted pcmp__fine">Compáralo con el precio del plan ({info.prices.firstMonthApplies ? <><Money minor={r.firstMonthMinor} currency={info.currency} /> el primer mes, luego </> : null}<Money minor={r.monthlyMinor} currency={info.currency} /> al mes). Rinde más si compras seguido o en cantidades de {formatRobux(r.wholesaleFromRobux)} a {formatRobux(info.robux.tierFrom - 1)} Robux.</p>
     </section>
   );
 }
 
 export function PlusPage() {
-  const { user } = useStore();
+  const { user, currency } = useStore();
   const [info, setInfo] = useState<Info | null>(null);
   const [plan, setPlan] = useState<Plan>("monthly");
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/membership").then((r) => r.json()).then(setInfo).catch(() => {});
-  }, [user]);
+    fetch(`/api/membership?currency=${currency}`).then((r) => r.json()).then(setInfo).catch(() => {});
+  }, [user, currency]);
 
   if (!info) return <p className="muted">Cargando…</p>;
   const r = info.rules;
@@ -167,7 +168,7 @@ export function PlusPage() {
         <div className="plus2__copy">
           <p className="eyebrow">{r.name}</p>
           <h1>Paga menos por tus Robux. <span className="chrome-text">Recupera más en cada compra.</span></h1>
-          <p className="muted">La membresía de Dussets para quienes compran seguido. {info.prices.firstMonthApplies ? <>Pruébala: el primer mes cuesta <strong><Money minor={r.firstMonthMinor} currency="COP" /></strong>.</> : null}</p>
+          <p className="muted">La membresía de Dussets para quienes compran seguido. {info.prices.firstMonthApplies ? <>Pruébala: el primer mes cuesta <strong><Money minor={r.firstMonthMinor} currency={info.currency} /></strong>.</> : null}</p>
           {active && <p className="plus2__active"><Check size={16} aria-hidden="true" /> Tu membresía está activa hasta el {fmtDate(info.state!.until)}.</p>}
         </div>
         <div className="mcard" aria-hidden="true">
@@ -183,18 +184,18 @@ export function PlusPage() {
         <article className="plan">
           <h2>Mensual</h2>
           {info.prices.firstMonthApplies ? (
-            <p className="plan__price"><strong><Money minor={r.firstMonthMinor} currency="COP" /></strong><span>primer mes</span></p>
+            <p className="plan__price"><strong><Money minor={r.firstMonthMinor} currency={info.currency} /></strong><span>primer mes</span></p>
           ) : (
-            <p className="plan__price"><strong><Money minor={r.monthlyMinor} currency="COP" /></strong><span>/ mes</span></p>
+            <p className="plan__price"><strong><Money minor={r.monthlyMinor} currency={info.currency} /></strong><span>/ mes</span></p>
           )}
-          <p className="muted">{info.prices.firstMonthApplies ? <>Después <Money minor={r.monthlyMinor} currency="COP" /> al mes, solo si renuevas.</> : "Renuevas cuando quieras. Nada se cobra solo."}</p>
+          <p className="muted">{info.prices.firstMonthApplies ? <>Después <Money minor={r.monthlyMinor} currency={info.currency} /> al mes, solo si renuevas.</> : "Renuevas cuando quieras. Nada se cobra solo."}</p>
           <button type="button" className="btn btn--secondary btn--block" onClick={() => buy("monthly")}>{active ? "Renovar un mes" : "Empezar"}</button>
         </article>
         <article className="plan plan--best">
-          <span className="plan__save">Ahorras <Money minor={r.monthlyMinor * 12 - r.annualMinor} currency="COP" /></span>
+          <span className="plan__save">Ahorras <Money minor={r.monthlyMinor * 12 - r.annualMinor} currency={info.currency} /></span>
           <h2>Anual</h2>
-          <p className="plan__price"><strong><Money minor={r.annualMinor} currency="COP" /></strong><span>/ año</span></p>
-          <p className="muted">Sale a <Money minor={info.prices.annualPerMonth} currency="COP" /> al mes: {info.prices.annualSavingPct} % menos que pagar mes a mes.</p>
+          <p className="plan__price"><strong><Money minor={r.annualMinor} currency={info.currency} /></strong><span>/ año</span></p>
+          <p className="muted">Sale a <Money minor={info.prices.annualPerMonth} currency={info.currency} /> al mes: {info.prices.annualSavingPct} % menos que pagar mes a mes.</p>
           <button type="button" className="btn btn--primary btn--block" onClick={() => buy("annual")}>{active ? "Renovar un año" : "Elegir anual"} <ArrowRight size={16} aria-hidden="true" /></button>
         </article>
       </section>
@@ -204,12 +205,12 @@ export function PlusPage() {
           <div>
             <span className="perk2__ico"><TrendingDown size={18} aria-hidden="true" /></span>
             <h3>Precio rebajado desde {formatRobux(r.wholesaleFromRobux)} Robux</h3>
-            <p className="muted">{info.robux ? <>Sin Plus, el precio de <Money minor={info.robux.tier1000} currency="COP" /> por 1.000 empieza en {formatRobux(info.robux.tierFrom)} Robux. Con Plus lo tienes desde {formatRobux(r.wholesaleFromRobux)}.</> : "Pagas el precio por volumen con menos Robux."}</p>
+            <p className="muted">{info.robux ? <>Sin Plus, el precio de <Money minor={info.robux.tier1000} currency={info.currency} /> por 1.000 empieza en {formatRobux(info.robux.tierFrom)} Robux. Con Plus lo tienes desde {formatRobux(r.wholesaleFromRobux)}.</> : "Pagas el precio por volumen con menos Robux."}</p>
           </div>
           {info.robux && (
             <div className="perk2__demo">
-              <div className="perk2__line"><span><RobuxIcon size={14} /> 1.000 Robux</span><s><Money minor={info.robux.normal1000} currency="COP" /></s></div>
-              <div className="perk2__line perk2__line--plus"><span><Crown size={14} /> Con Plus</span><strong><Money minor={info.robux.tier1000} currency="COP" /></strong></div>
+              <div className="perk2__line"><span><RobuxIcon size={14} /> 1.000 Robux</span><s><Money minor={info.robux.normal1000} currency={info.currency} /></s></div>
+              <div className="perk2__line perk2__line--plus"><span><Crown size={14} /> Con Plus</span><strong><Money minor={info.robux.tier1000} currency={info.currency} /></strong></div>
             </div>
           )}
         </article>

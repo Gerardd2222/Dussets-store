@@ -1,12 +1,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { annualSavingPct, bpsOf, DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, extendUntil, isMember, membershipPrice, normalizeCode, purchaseDiscount, REFERRAL_CODE, suggestCode } from "../src/server/domain/perks.ts";
+import { annualSavingPct, bpsOf, DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizeCode, purchaseDiscount, REFERRAL_CODE, suggestCode } from "../src/server/domain/perks.ts";
+import { ROBUX_PRICES } from "../src/server/domain/robuxPrices.ts";
 
 test("membresía: primer mes 8.000, luego 14.900; anual con ahorro", () => {
   assert.equal(membershipPrice("monthly", false, DEFAULT_MEMBERSHIP), 8_000);
   assert.equal(membershipPrice("monthly", true, DEFAULT_MEMBERSHIP), 14_900);
   assert.equal(membershipPrice("annual", false, DEFAULT_MEMBERSHIP), 119_000);
   assert.equal(annualSavingPct(DEFAULT_MEMBERSHIP), 33, "119.000 frente a 12 × 14.900 = 178.800");
+});
+
+test("membresía en otras monedas: cada moneda con precio propio; sin precio, no se vende", () => {
+  assert.deepEqual(membershipPricesIn(DEFAULT_MEMBERSHIP, "COP"), { firstMonthMinor: 8_000, monthlyMinor: 14_900, annualMinor: 119_000 });
+  for (const c of ["MXN", "USD", "USDT", "PEN", "CLP", "ARS", "BRL"] as const) {
+    const p = membershipPricesIn(DEFAULT_MEMBERSHIP, c);
+    assert.ok(p, `Plus tiene precio en ${c}`);
+    assert.ok(p.firstMonthMinor < p.monthlyMinor && p.monthlyMinor < p.annualMinor, `${c}: primer mes < mes < año`);
+    assert.ok(p.annualMinor < p.monthlyMinor * 12, `${c}: el anual ahorra frente a 12 meses`);
+  }
+  assert.equal(membershipPrice("monthly", false, membershipPricesIn(DEFAULT_MEMBERSHIP, "MXN")!), 4_500, "MXN 45,00 el primer mes");
+  assert.equal(membershipPricesIn({ ...DEFAULT_MEMBERSHIP, prices: {} }, "MXN"), null);
+});
+
+test("Robux en BRL: precios de Colombia con el dólar a 3.500 COP (27.000 → 43,90; 26.000 desde 2.000 → 42,20; Grupo 40,60)", () => {
+  const b = ROBUX_PRICES.BRL!;
+  assert.equal(b.minorPer1000?.gamepass, 4_390);
+  assert.equal(b.minorPer1000?.group, 4_060);
+  assert.deepEqual(b.tiers?.gamepass, [{ fromRobux: 2_000, minorPer1000: 4_220 }]);
 });
 
 test("membresía: el periodo se suma desde hoy o desde el vencimiento vigente", () => {

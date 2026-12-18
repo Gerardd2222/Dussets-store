@@ -32,7 +32,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { PASS_POLICY_2026, quoteRobux } from "./domain/robux.ts";
 import { PROBLEM_TEXT } from "./domain/passRules.ts";
 import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
-import { bpsOf, extendUntil, isMember, membershipPrice, purchaseDiscount } from "./domain/perks.ts";
+import { bpsOf, extendUntil, isMember, membershipPrice, membershipPricesIn, purchaseDiscount } from "./domain/perks.ts";
 import {
   canAttempt,
   canFulfill,
@@ -111,8 +111,9 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     if (l.kind === "membership") {
       const r = db.settings.membership;
       if (!r.enabled) throw new DomainError("membership", "La membresía no está disponible ahora.", 409);
-      if (currency !== "COP") throw new DomainError("currency", "La membresía se cobra en pesos colombianos (COP).", 409);
-      const price = membershipPrice(l.plan, !!buyer?.everMember, r);
+      const prices = membershipPricesIn(r, currency);
+      if (!prices) throw new DomainError("currency", `La membresía aún no tiene precio en ${currency}. Elige otra moneda.`, 409);
+      const price = membershipPrice(l.plan, !!buyer?.everMember, prices);
       lines.push({
         id: newId("ql_"),
         kind: "membership",

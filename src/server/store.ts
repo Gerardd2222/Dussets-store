@@ -740,6 +740,8 @@ async function load(): Promise<Db> {
     // Niveles por XP → niveles por pedidos completados.
     if (db.settings.rewards.levels.some((l) => typeof (l as { minOrders?: number }).minOrders !== "number")) db.settings.rewards.levels = structuredClone(DEFAULT_LEVELS);
     db.settings.membership.wholesaleFromRobux ??= DEFAULT_MEMBERSHIP.wholesaleFromRobux;
+    // Plus en otras monedas: se agregan las que falten sin tocar las que Dussets ya haya fijado.
+    db.settings.membership.prices = { ...DEFAULT_MEMBERSHIP.prices, ...db.settings.membership.prices };
     // El extra de Plus bajó de +2 % a +1 % (decisión de Dussets); solo se ajusta si seguía el valor anterior.
     if (db.settings.membership.cashbackBonusBps === 200) db.settings.membership.cashbackBonusBps = DEFAULT_MEMBERSHIP.cashbackBonusBps;
     // Precio por volumen de Gamepass (26 desde 2.000), si la base es anterior a este tramo.

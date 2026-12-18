@@ -13,5 +13,8 @@ export const ROBUX_PRICES: Partial<Record<CurrencyCode, RobuxPricing>> = {
     USD: { minorPerRobux: { group: 0, gamepass: 0 }, minorPer1000: { group: 722, gamepass: 780 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPer1000: 750 }] } },
     ARS: { minorPerRobux: { group: 0, gamepass: 0 }, minorPer1000: { group: 1_168_704, gamepass: 1_262_200 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPer1000: 1_215_500 }] } },
     PEN: { minorPerRobux: { group: 0, gamepass: 0 }, minorPer1000: { group: 2_482, gamepass: 2_681 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPer1000: 2_582 }] } },
+    // Brasil (decisión de Dussets, 2026-12-18): precios de Colombia con el dólar a 3.500 COP y 5,68 BRL por dólar.
+    // 27.000 → 43,90 (Gamepass), 26.000 desde 2.000 → 42,20, 25.000 → 40,60 (Grupo).
+    BRL: { minorPerRobux: { group: 0, gamepass: 0 }, minorPer1000: { group: 4_060, gamepass: 4_390 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPer1000: 4_220 }] } },
     CLP: { minorPerRobux: { group: 0, gamepass: 0 }, minorPer1000: { group: 7_328, gamepass: 7_914 }, min: 200, max: 100_000, volumeDiscounts: [], tiers: { gamepass: [{ fromRobux: 2_000, minorPer1000: 7_620 }] } },
 };
