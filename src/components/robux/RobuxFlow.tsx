@@ -10,7 +10,7 @@ import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { LoginForm } from "@/components/account/LoginForm";
 import { Money } from "@/components/ui/Money";
 import { Robux, RobuxIcon } from "@/components/ui/RobuxIcon";
-import { formatRobux } from "@/server/domain/money";
+import { CURRENCY_EXPONENT, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import type { RobuxQuote } from "@/server/domain/robux";
 import type { VerificationResult } from "@/server/robux";
 import { relativeTime } from "@/features/activity/useActivity";
@@ -33,10 +33,21 @@ interface Storefront {
 type Saved = { userId: number; username: string; displayName: string; avatarUrl: string; lastUsed: string };
 
 const fmtInt = (s: string) => s.replace(/\D/g, "").slice(0, 9);
+/** Presupuesto tal como lo escribe la persona, en unidades normales (153 o 153,50), con los decimales de su moneda. */
+function fmtBudget(s: string, exp: number): string {
+  if (!exp) return fmtInt(s);
+  const [int = "", ...rest] = s.replace(/[^\d.,]/g, "").split(/[.,]/);
+  return rest.length ? `${int.slice(0, 9)},${rest.join("").slice(0, exp)}` : int.slice(0, 9);
+}
+/** Presupuesto escrito → unidades mínimas (centavos) que espera el servidor. */
+const budgetToMinor = (s: string, exp: number) => Math.round(Number(s.replace(",", ".")) * 10 ** exp);
+/** Total del servidor (unidades mínimas) → texto para la casilla: 153 o 152,50. */
+const minorToBudget = (minor: number, exp: number) => (exp ? (minor / 10 ** exp).toFixed(exp).replace(/\.0+$/, "").replace(".", ",") : String(minor));
 const METHOD_ART: Record<Method, string> = { group: "/img/method-group.webp", gamepass: "/img/method-gamepass.webp" };
 
 // Cantidad ⇄ presupuesto con cálculo en el servidor (el navegador nunca decide el precio).
-function useQuote(method: Method, currency: string, initial: number) {
+function useQuote(method: Method, currency: CurrencyCode, initial: number) {
+  const exp = CURRENCY_EXPONENT[currency] ?? 0;
   const [robux, setRobux] = useState(String(initial));
   const [budget, setBudget] = useState("");
   const [last, setLast] = useState<"robux" | "budget">("robux");
@@ -45,7 +56,7 @@ function useQuote(method: Method, currency: string, initial: number) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const value = Number(last === "robux" ? robux : budget);
+    const value = last === "robux" ? Number(robux) : budgetToMinor(budget, exp);
     if (!value) {
       setQuote(null);
       return;
@@ -62,7 +73,7 @@ function useQuote(method: Method, currency: string, initial: number) {
         } else {
           setErr(null);
           setQuote(d.quote);
-          if (last === "robux") setBudget(String(d.quote.totalMinor));
+          if (last === "robux") setBudget(minorToBudget(d.quote.totalMinor, exp));
           else setRobux(String(d.quote.net));
         }
       } catch {
@@ -75,12 +86,12 @@ function useQuote(method: Method, currency: string, initial: number) {
       ctl.abort();
       window.clearTimeout(t);
     };
-  }, [robux, budget, last, method, currency]);
+  }, [robux, budget, last, method, currency, exp]);
 
   return {
     robux, budget, quote, err, loading, last,
     setRobux: (v: string) => { setRobux(fmtInt(v)); setLast("robux"); },
-    setBudget: (v: string) => { setBudget(fmtInt(v)); setLast("budget"); },
+    setBudget: (v: string) => { setBudget(fmtBudget(v, exp)); setLast("budget"); },
   };
 }
 
@@ -165,7 +176,7 @@ export function RobuxFlow() {
           <p className="muted">Arma tu pedido en cuatro pasos. Antes de cobrarte, leemos tu pase en Roblox y te decimos si el precio es el correcto.</p>
           <ul className="rb__facts">
             <li><BadgeCheck size={16} aria-hidden="true" /> Pase verificado antes de pagar</li>
-            <li><TrendingDown size={16} aria-hidden="true" /> {store?.tiers?.gamepass?.[0] ? <>Desde {formatRobux(store.tiers.gamepass[0].fromRobux)}: <Money minor={store.tiers.gamepass[0].perThousand} currency="COP" /> por 1.000</> : "Precio fijo por Robux"}</li>
+            <li><TrendingDown size={16} aria-hidden="true" /> {store?.tiers?.gamepass?.[0] ? <>Desde {formatRobux(store.tiers.gamepass[0].fromRobux)}: <Money minor={store.tiers.gamepass[0].perThousand} currency={currency} /> por 1.000</> : "Precio fijo por Robux"}</li>
             <li><Clock size={16} aria-hidden="true" /> Estado de tu pedido en tiempo real</li>
           </ul>
         </div>
@@ -212,21 +223,21 @@ export function RobuxFlow() {
                 {packs.map((p) => (
                   <button key={p.net} type="button" role="radio" aria-checked={quote?.net === p.net} className={`qpick ${quote?.net === p.net ? "is-on" : ""}`} onClick={() => q.setRobux(String(p.net))}>
                     <strong>{formatRobux(p.net)}</strong>
-                    <small><Money minor={p.totalMinor} currency="COP" /></small>
+                    <small><Money minor={p.totalMinor} currency={currency} /></small>
                     {p.discountMinor > 0 && <em>Precio rebajado</em>}
                   </button>
                 ))}
               </div>
               <label className="amount__budget">
                 <span>O dime cuánto quieres gastar</span>
-                <span className="amount__budget-in"><span className="muted">$</span><input inputMode="numeric" value={q.budget} onChange={(e) => q.setBudget(e.target.value)} aria-label={`Presupuesto en ${currency}`} /><span className="muted">{currency}</span></span>
+                <span className="amount__budget-in"><span className="muted">$</span><input inputMode={CURRENCY_EXPONENT[currency] ? "decimal" : "numeric"} value={q.budget} onChange={(e) => q.setBudget(e.target.value)} aria-label={`Presupuesto en ${currency}`} /><span className="muted">{currency}</span></span>
               </label>
               {q.err ? (
                 <p className="field__error" role="alert">{q.err}</p>
               ) : toTier > 0 && tier ? (
-                <p className="amount__hint"><Sparkles size={15} aria-hidden="true" /> Te faltan <strong>{formatRobux(toTier)} Robux</strong> para pagar <Money minor={tier.perThousand} currency="COP" /> por cada 1.000. <button type="button" className="link-btn" onClick={() => q.setRobux(String(tier.fromRobux))}>Subir a {formatRobux(tier.fromRobux)}</button></p>
+                <p className="amount__hint"><Sparkles size={15} aria-hidden="true" /> Te faltan <strong>{formatRobux(toTier)} Robux</strong> para pagar <Money minor={tier.perThousand} currency={currency} /> por cada 1.000. <button type="button" className="link-btn" onClick={() => q.setRobux(String(tier.fromRobux))}>Subir a {formatRobux(tier.fromRobux)}</button></p>
               ) : quote && quote.discountMinor > 0 ? (
-                <p className="amount__hint is-ok"><CheckCircle2 size={15} aria-hidden="true" /> Precio rebajado aplicado: ahorras <Money minor={quote.discountMinor} currency="COP" />.</p>
+                <p className="amount__hint is-ok"><CheckCircle2 size={15} aria-hidden="true" /> Precio rebajado aplicado: ahorras <Money minor={quote.discountMinor} currency={currency} />.</p>
               ) : null}
             </div>
           </Section>
@@ -241,8 +252,8 @@ export function RobuxFlow() {
                     <small>{m === "gamepass" ? "Creas un pase y lo compramos. Llegan como pendientes en unos días." : "Te unes a nuestro grupo. Entrega estimada de 14 a 15 días."}</small>
                     {store?.perThousand && (
                       <span className="way__price">
-                        <Money minor={store.perThousand[m]} currency="COP" /> por 1.000
-                        {store.tiers?.[m]?.[0] && <> · <Money minor={store.tiers[m][0].perThousand} currency="COP" /> desde {formatRobux(store.tiers[m][0].fromRobux)}</>}
+                        <Money minor={store.perThousand[m]} currency={currency} /> por 1.000
+                        {store.tiers?.[m]?.[0] && <> · <Money minor={store.tiers[m][0].perThousand} currency={currency} /> desde {formatRobux(store.tiers[m][0].fromRobux)}</>}
                       </span>
                     )}
                   </span>
