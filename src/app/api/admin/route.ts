@@ -28,6 +28,7 @@ import { agentReply } from "@/server/assistant";
 import { currentAdmin, errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
 import { verifyAdminCode } from "@/server/adminAuth";
 import { alertAdmins } from "@/server/alerts";
+import { financeSchema, updateFinance } from "@/server/finance";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("transfer"), ...transferReviewSchema.shape }),
   z.object({ action: z.literal("transferAccounts"), ...transferAccountsSchema.shape }),
   z.object({ action: z.literal("payments"), payments: paymentSafetySchema }),
+  z.object({ action: z.literal("finance"), finance: financeSchema }),
 ]);
 
 /** Reembolsos, cuentas que reciben transferencias, tarifas, precios, beneficios y ajustes de pagos. */
@@ -114,6 +116,9 @@ export async function POST(req: Request) {
         break;
       case "transferAccounts":
         await updateTransferAccounts({ accounts: a.accounts, payHours: a.payHours }, actor);
+        break;
+      case "finance":
+        await updateFinance(a.finance, actor);
         break;
     }
     if (SENSITIVE.has(a.action)) await alertAdmins(`admin-action:${a.action}`, "Cambio sensible en el panel", [`Acción: ${a.action}`, `Hecha por: ${actor}`], { throttleMs: 0 });

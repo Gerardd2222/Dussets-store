@@ -6,6 +6,7 @@ import type { Db, Product, Fulfillment, Conversation, WebhookEvent, Game } from 
 import type { PublicOrderV2 } from "@/server/checkout";
 import { OVERALL_LABEL, FULFILLMENT_LABEL, PAYMENT_LABEL, nextFulfillment, type FulfillmentStatus } from "@/server/domain/lifecycle";
 import { CURRENCY_EXPONENT, formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
+import { FinanceTab, type FinanceData } from "./FinanceTab";
 
 type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" | "commercialCategory" | "itemType" | "robloxKind" | "roblox" | "published" | "availability" | "featured" | "priceOverride" | "delivery"> & {
   image: string | null;
@@ -31,6 +32,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   games: Array<Game & { products: number }>;
   products: AdminProduct[];
   stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
+  finance: FinanceData;
 };
 
 type LoginMode = "token" | "enroll" | "otp";
@@ -96,7 +98,7 @@ export function AdminLogin({ mode }: { mode: LoginMode }) {
   );
 }
 
-const TABS = ["Cola de entrega", "Transferencias", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
+const TABS = ["Finanzas", "Cola de entrega", "Transferencias", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
 type Act = (body: unknown, ok?: string) => Promise<boolean>;
 type TransferItem = { ref: string; code: string; demo: boolean; amountMinor: number; currency: CurrencyCode; createdAt: string; expiresAt: string; claim: { at: string; reference: string; payer: string; bank: string } | null; customer: string };
 
@@ -168,6 +170,7 @@ export function AdminPanel() {
         </div>
         <p className="muted" role="status" aria-live="polite">{msg}</p>
       </div>
+      {tab === "Finanzas" && <FinanceTab key={JSON.stringify(data.finance.settings)} data={data.finance} act={act} />}
       {tab === "Cola de entrega" && <QueueTab data={data} act={act} />}
       {tab === "Transferencias" && <TransfersTab data={data} act={act} />}
       {tab === "Pedidos" && <OrdersTab data={data} act={act} />}

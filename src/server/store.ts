@@ -22,6 +22,7 @@ import type { AttemptStatus, FulfillmentStatus, PaymentStatus } from "./domain/l
 import type { LedgerEntry, RewardRules } from "./domain/ledger.ts";
 import type { ItemRates } from "./domain/itemPricing.ts";
 import type { RobuxPricing, RobuxMethod } from "./domain/robux.ts";
+import { DEFAULT_FINANCE, type FinanceSettings } from "./domain/finance.ts";
 
 // Almacén de la demo: un archivo JSON con escritura atómica y una cola para no pisar escrituras.
 // La interfaz (readDb / mutateDb) es la frontera que se cambia por PostgreSQL + Prisma en producción
@@ -403,6 +404,8 @@ export interface Settings {
   verificationTtlMinutes: number;
   referral: ReferralRules;
   membership: MembershipRules;
+  /** Finanzas internas de los socios (solo /admin → Finanzas). */
+  finance?: FinanceSettings;
 }
 
 export interface Db {
@@ -542,6 +545,7 @@ export const DEFAULT_SETTINGS: Settings = {
   verificationTtlMinutes: 20,
   referral: DEFAULT_REFERRAL,
   membership: DEFAULT_MEMBERSHIP,
+  finance: DEFAULT_FINANCE,
 };
 
 // ---------- Semilla del catálogo (data/catalog, generada por scripts/import-catalog.mjs) ----------
@@ -726,6 +730,8 @@ async function load(): Promise<Db> {
     db.sessions ??= [];
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
+    db.settings.finance ??= structuredClone(DEFAULT_FINANCE);
+    db.settings.finance.premiumDiscountBps ??= DEFAULT_FINANCE.premiumDiscountBps;
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
     db.settings.manualTransfer ??= structuredClone(DEFAULT_MANUAL_TRANSFER);
     db.settings.payments ??= structuredClone(DEFAULT_PAYMENT_SAFETY);

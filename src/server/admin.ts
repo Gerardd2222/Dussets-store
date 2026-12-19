@@ -9,6 +9,7 @@ import { openTransfers, publicOrder, sweepExpired } from "./checkout.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
 import { announceReview } from "./discord.ts";
 import { costRobux } from "./catalog.ts";
+import { financeData } from "./finance.ts";
 
 export async function getAdminData() {
   await sweepExpired();
@@ -37,6 +38,7 @@ export async function getAdminData() {
     webhooks: db.webhooks.slice(0, 30),
     gateways: gatewayStatus(),
     configWarnings: configProblems(),
+    finance: financeData(db),
     transfers: openTransfers(db),
     conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
     games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),
