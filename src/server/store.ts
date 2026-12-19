@@ -447,7 +447,7 @@ const DEFAULT_FAQS: FaqItem[] = [
   {
     id: "pagos",
     q: "¿Qué métodos de pago aceptan?",
-    a: "Los métodos y su cargo aparecen en el resumen antes de pagar, según tu país y moneda. En esta versión de demostración ningún pago es real.",
+    a: "Los métodos y su cargo aparecen en el resumen antes de pagar, según tu país y moneda.",
   },
   {
     id: "contrasena",
