@@ -60,6 +60,16 @@ export interface FinanceDebt {
   note: string;
 }
 
+/** Plata que entra (+) o sale (−) del efectivo de un socio, con su nota. */
+export interface CashMovement {
+  id: string;
+  partner: PartnerId;
+  /** COP; positivo entra, negativo sale. */
+  amount: number;
+  note: string;
+  date: string;
+}
+
 export interface FinanceSettings {
   /** Precio de venta de 1.000 Robux (lo que cobra la tienda), en COP. */
   valuePer1000: number;
@@ -75,6 +85,8 @@ export interface FinanceSettings {
   accounts: FinanceAccount[];
   expenses: FinanceExpense[];
   debts: FinanceDebt[];
+  /** Historial de efectivo; el efectivo de cada socio es su saldo inicial más estos movimientos. */
+  movements?: CashMovement[];
 }
 
 /** Datos que dio Dussets el 2026-12-19. Se editan desde /admin → Finanzas. */
@@ -102,6 +114,7 @@ export const DEFAULT_FINANCE: FinanceSettings = {
     { id: "exp-vps-renov", name: "VPS Hostinger KVM 1 · renovación (24 × 11,99 USD)", amount: 287.76, currency: "USD", period: "monthly", day: 17, date: null, from: "2028-12-17", everyMonths: 24, payer: "half" },
   ],
   debts: [{ id: "debt-1", from: "gerard", to: "gabo", amount: 75_000, note: "Préstamo" }],
+  movements: [],
 };
 
 const DAY = 86_400_000;
@@ -158,7 +171,10 @@ export interface PartnerSummary {
   robuxGross: number;
   /** Lo que realmente queda después del 30 % de Roblox. */
   robuxNet: number;
+  /** Efectivo total: saldo inicial + movimientos. */
   cash: number;
+  cashBase: number;
+  cashMoved: number;
   /** Positivo: le deben; negativo: debe. */
   debtsNet: number;
   expenses: number;
@@ -199,7 +215,9 @@ export function financeSummary(f: FinanceSettings, at = new Date()): { today: st
       return chargesUntil(e, today, until).map((date) => ({ name: e.name, date, cop: share }));
     });
     const expenses = expenseLines.reduce((s, x) => s + x.cop, 0);
-    const projected = p.cash + robuxNet + debtsNet - expenses;
+    const cashMoved = (f.movements ?? []).filter((m) => m.partner === p.id).reduce((s, m) => s + m.amount, 0);
+    const cash = p.cash + cashMoved;
+    const projected = cash + robuxNet + debtsNet - expenses;
     const missing = Math.max(0, p.goal - projected);
     return {
       id: p.id,
@@ -209,7 +227,9 @@ export function financeSummary(f: FinanceSettings, at = new Date()): { today: st
       robuxLate,
       robuxGross,
       robuxNet,
-      cash: p.cash,
+      cash,
+      cashBase: p.cash,
+      cashMoved,
       debtsNet,
       expenses,
       expenseLines: expenseLines.sort((a, b) => a.date.localeCompare(b.date)),

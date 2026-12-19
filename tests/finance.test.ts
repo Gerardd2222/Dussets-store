@@ -66,6 +66,20 @@ test("finanzas: el VPS se renueva cada 24 meses y no se resta antes de la meta",
   assert.equal(nextCharge(DEFAULT_FINANCE.expenses.find((e) => e.id === "exp-claude")!, "2026-12-19"), "2026-12-20");
 });
 
+test("finanzas: el efectivo suma los movimientos (entradas y salidas)", () => {
+  const f = structuredClone(DEFAULT_FINANCE);
+  f.movements = [
+    { id: "m1", partner: "gerard", amount: 54_000, note: "Venta 2.000 Robux", date: "2026-12-19" },
+    { id: "m2", partner: "gerard", amount: -20_000, note: "Retiro", date: "2026-12-19" },
+    { id: "m3", partner: "gabo", amount: 10_000, note: "Venta", date: "2026-12-19" },
+  ];
+  const [g, b] = [financeSummary(f, AT).partners[0]!, financeSummary(f, AT).partners[1]!];
+  assert.equal(g.cash, 34_000);
+  assert.equal(g.cashMoved, 34_000);
+  assert.equal(g.projected, 633_276 - 75_000 - 29_750 + 34_000);
+  assert.equal(b.cash, 68_470 + 10_000);
+});
+
 test("finanzas: los Robux que llegan después de la fecha límite no cuentan", () => {
   const f = structuredClone(DEFAULT_FINANCE);
   f.accounts[0]!.pendingAt = "2027-02-01";

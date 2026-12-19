@@ -732,6 +732,7 @@ async function load(): Promise<Db> {
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.finance ??= structuredClone(DEFAULT_FINANCE);
     db.settings.finance.premiumDiscountBps ??= DEFAULT_FINANCE.premiumDiscountBps;
+    db.settings.finance.movements ??= [];
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);
     db.settings.manualTransfer ??= structuredClone(DEFAULT_MANUAL_TRANSFER);
     db.settings.payments ??= structuredClone(DEFAULT_PAYMENT_SAFETY);

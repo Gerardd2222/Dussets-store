@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
+import { bogotaDate, financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
 import { formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import s from "./FinanceTab.module.css";
 
@@ -48,7 +48,7 @@ function Chart({ days }: { days: Array<{ date: string; cop: number }> }) {
   );
 }
 
-function PartnerCard({ p, gross }: { p: PartnerSummary; gross: boolean }) {
+function PartnerCard({ p, gross, valuePer1000 }: { p: PartnerSummary; gross: boolean; valuePer1000: number }) {
   const robuxValue = gross ? p.robuxGross : p.robuxNet;
   const projected = gross ? p.projected - p.robuxNet + p.robuxGross : p.projected;
   const pct = p.goal > 0 ? Math.max(0, Math.min(100, (projected / p.goal) * 100)) : 0;
@@ -61,16 +61,22 @@ function PartnerCard({ p, gross }: { p: PartnerSummary; gross: boolean }) {
       </header>
       <div className={s.bar} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`Avance de ${p.name}`}><span style={{ width: `${pct}%` }} /></div>
       <p className={s.muted}>Meta {cop(p.goal)} · {p.daysLeft} días</p>
+      {missing > 0 && (
+        <div className={s.need}>
+          <div><p className={s.label}>Robux por conseguir</p><p className={s.mid}>{formatRobux(gross ? Math.ceil((missing / valuePer1000) * 1_000) : p.robuxToSell)}</p></div>
+          <div><p className={s.label}>Vendidos a clientes</p><p className={s.mid}>{formatRobux(Math.ceil((missing / valuePer1000) * 1_000))}</p></div>
+        </div>
+      )}
       <dl className={s.rows}>
         <div><dt>Robux <small>{formatRobux(p.robuxAvailable)} hoy{p.robuxPending ? ` + ${formatRobux(p.robuxPending)} por llegar` : ""}</small></dt><dd>{cop(robuxValue)}</dd></div>
         {p.robuxLate > 0 && <div><dt>Llegan después de la meta <small>no cuentan</small></dt><dd className={s.muted}>{formatRobux(p.robuxLate)} R$</dd></div>}
-        <div><dt>Efectivo</dt><dd>{cop(p.cash)}</dd></div>
+        <div><dt>Efectivo{p.cashMoved ? <small>{cop(p.cashBase)} inicial {p.cashMoved >= 0 ? "+" : "−"} {cop(Math.abs(p.cashMoved))} en movimientos</small> : null}</dt><dd className={p.cash < 0 ? s.neg : undefined}>{cop(p.cash)}</dd></div>
         <div><dt>{p.debtsNet >= 0 ? "Le deben" : "Debe"}</dt><dd className={p.debtsNet < 0 ? s.neg : undefined}>{p.debtsNet < 0 ? "−" : ""}{cop(Math.abs(p.debtsNet))}</dd></div>
         <div><dt>Gastos hasta la meta</dt><dd className={p.expenses ? s.neg : undefined}>{p.expenses ? "−" : ""}{cop(p.expenses)}</dd></div>
       </dl>
       <footer className={s.cardFoot}>
         {missing > 0 ? (
-          <>Faltan <strong>{cop(missing)}</strong> · {cop(p.daysLeft ? Math.ceil(missing / p.daysLeft) : missing)} por día{!gross && p.robuxToSell ? <> · ≈ {formatRobux(p.robuxToSell)} Robux por vender</> : null}</>
+          <>Faltan <strong>{cop(missing)}</strong> · {cop(p.daysLeft ? Math.ceil(missing / p.daysLeft) : missing)} por día · {formatRobux(p.daysLeft ? Math.ceil((gross ? (missing / valuePer1000) * 1_000 : p.robuxToSell) / p.daysLeft) : 0)} Robux por día</>
         ) : (
           <strong>Meta alcanzada</strong>
         )}
@@ -83,6 +89,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
   const [draft, setDraft] = useState<FinanceSettings>(() => structuredClone(data.settings));
   const [gross, setGross] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [mv, setMv] = useState<{ partner: PartnerId; sign: 1 | -1; amount: string; note: string }>({ partner: "gerard", sign: 1, amount: "", note: "" });
   const dirty = JSON.stringify(draft) !== JSON.stringify(data.settings);
   const sum = useMemo(() => financeSummary(draft), [draft]);
   const names = Object.fromEntries(draft.partners.map((p) => [p.id, p.name])) as Record<PartnerId, string>;
@@ -91,6 +98,12 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
     setDraft((d) => ({ ...d, [k]: d[k].map((x, j) => (j === i ? { ...x, ...patch } : x)) }));
   const removeFrom = (k: "accounts" | "expenses" | "debts", i: number) => setDraft((d) => ({ ...d, [k]: d[k].filter((_, j) => j !== i) }));
   const sales = data.sales;
+  const save = async (next: FinanceSettings) => {
+    const clean = { ...next, accounts: next.accounts.filter((a) => a.username.trim()), expenses: next.expenses.filter((e) => e.name.trim()) };
+    const ok = await act({ action: "finance", finance: clean }, "Finanzas guardadas");
+    if (ok) setDraft(structuredClone(clean));
+    return ok;
+  };
   const netPer1000 = (premium: boolean) => Math.min(draft.valuePer1000, (draft.valuePer1000 * draft.keepBps) / 10_000 / (premium ? 1 - draft.premiumDiscountBps / 10_000 : 1));
   const total = sum.partners.reduce((t, p) => t + (gross ? p.projected - p.robuxNet + p.robuxGross : p.projected), 0);
 
@@ -112,7 +125,45 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
         </p>
       )}
 
-      <section className={s.cols2}>{sum.partners.map((p) => <PartnerCard key={p.id} p={p} gross={gross} />)}</section>
+      <section className={s.cols2}>{sum.partners.map((p) => <PartnerCard key={p.id} p={p} gross={gross} valuePer1000={draft.valuePer1000} />)}</section>
+
+      <section className={s.card}>
+        <header className={s.sectionHead}><h3>Efectivo</h3><span className={s.muted}>Registra la plata que entra o sale; se suma al efectivo de cada uno</span></header>
+        <form
+          className={s.inline}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const amount = intOf(mv.amount);
+            if (!amount) return;
+            const next = { ...draft, movements: [{ id: uid(), partner: mv.partner, amount: mv.sign * Math.abs(amount), note: mv.note.trim() || (mv.sign > 0 ? "Entrada" : "Salida"), date: bogotaDate(new Date()) }, ...(draft.movements ?? [])] };
+            setDraft(next);
+            setBusy(true);
+            if (await save(next)) setMv({ ...mv, amount: "", note: "" });
+            setBusy(false);
+          }}
+        >
+          <select className={s.in} value={mv.partner} onChange={(e) => setMv({ ...mv, partner: e.target.value as PartnerId })} aria-label="De quién">{draft.partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <select className={s.in} value={mv.sign} onChange={(e) => setMv({ ...mv, sign: Number(e.target.value) as 1 | -1 })} aria-label="Entra o sale"><option value={1}>Entra</option><option value={-1}>Sale</option></select>
+          <input className={`${s.in} ${s.numIn}`} inputMode="numeric" placeholder="Monto COP" value={mv.amount} onChange={(e) => setMv({ ...mv, amount: e.target.value.replace(/\D/g, "") })} aria-label="Monto en COP" />
+          <input className={s.in} placeholder="Nota (ej. venta 1.000 Robux)" value={mv.note} maxLength={80} onChange={(e) => setMv({ ...mv, note: e.target.value })} aria-label="Nota" />
+          <button type="submit" className={s.primary} disabled={busy || !intOf(mv.amount)}>Agregar</button>
+        </form>
+        {(draft.movements ?? []).length ? (
+          <ul className={s.list}>
+            {(draft.movements ?? []).slice(0, 30).map((m) => (
+              <li key={m.id}>
+                <div><strong>{m.note}</strong><small className={s.muted}>{names[m.partner]} · {fmtFull(m.date)}</small></div>
+                <span className={s.inline}>
+                  <span className={m.amount < 0 ? s.neg : s.pos}>{m.amount < 0 ? "−" : "+"}{cop(Math.abs(m.amount))}</span>
+                  <button type="button" className={s.x} onClick={() => setDraft({ ...draft, movements: (draft.movements ?? []).filter((x) => x.id !== m.id) })} aria-label={`Quitar ${m.note}`}>×</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={s.empty}>Aún no hay movimientos. Cuando entre plata de una venta (o la saquen), regístrala aquí.</p>
+        )}
+      </section>
 
       <section className={s.card}>
         <header className={s.sectionHead}><h3>Ventas reales de la tienda</h3><span className={s.muted}>Pedidos pagados, sin demostración</span></header>
@@ -209,7 +260,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
           {draft.partners.map((p, i) => (
             <div key={p.id} className={s.partnerEdit}>
               <label className={s.field}><span>Nombre</span><input className={s.in} value={p.name} onChange={(e) => set({ partners: draft.partners.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} /></label>
-              <label className={s.field}><span>Efectivo (COP)</span><input className={`${s.in} ${s.numIn}`} inputMode="numeric" value={p.cash} onChange={(e) => set({ partners: draft.partners.map((x, j) => (j === i ? { ...x, cash: intOf(e.target.value) } : x)) })} /></label>
+              <label className={s.field}><span>Efectivo inicial (COP)</span><input className={`${s.in} ${s.numIn}`} inputMode="numeric" value={p.cash} onChange={(e) => set({ partners: draft.partners.map((x, j) => (j === i ? { ...x, cash: intOf(e.target.value) } : x)) })} /></label>
               <label className={s.field}><span>Meta (COP)</span><input className={`${s.in} ${s.numIn}`} inputMode="numeric" value={p.goal} onChange={(e) => set({ partners: draft.partners.map((x, j) => (j === i ? { ...x, goal: Math.max(0, intOf(e.target.value)) } : x)) })} /></label>
             </div>
           ))}
@@ -247,8 +298,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
-                const clean = { ...draft, accounts: draft.accounts.filter((a) => a.username.trim()), expenses: draft.expenses.filter((e) => e.name.trim()) };
-                if (await act({ action: "finance", finance: clean }, "Finanzas guardadas")) setDraft(structuredClone(clean));
+                await save(draft);
                 setBusy(false);
               }}
             >

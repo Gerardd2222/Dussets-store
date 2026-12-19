@@ -50,6 +50,7 @@ export const financeSchema = z.object({
     )
     .max(40),
   debts: z.array(z.object({ id, from: partner, to: partner, amount: z.number().int().min(0).max(1_000_000_000), note: z.string().trim().max(80) })).max(20),
+  movements: z.array(z.object({ id, partner, amount: cop, note: z.string().trim().max(80), date: day })).max(500).optional(),
 });
 
 export async function updateFinance(input: z.infer<typeof financeSchema>, actor: string) {

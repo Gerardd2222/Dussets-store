@@ -51,6 +51,9 @@
 .rows dt small { display: block; color: var(--faint); font-size: 0.76rem; margin-top: 2px; }
 .rows dd { margin: 0; font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
 .neg { color: var(--neg); }
+.pos { color: var(--ok); font-weight: 600; }
+.need { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.need > div { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
 .cardFoot { font-size: 0.86rem; color: var(--soft); background: var(--bg); border-radius: 10px; padding: 10px 12px; }
 .cardFoot strong { color: var(--ink); }
 
