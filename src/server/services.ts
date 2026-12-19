@@ -90,6 +90,8 @@ export async function getActivity(limit = 8): Promise<ActivityItem[]> {
   const db = await readDb();
   const out: ActivityItem[] = [];
   for (const o of db.orders) {
+    // Con ventas reales, lo de la demostración no se muestra al público.
+    if (o.demo && commerceEnabled()) continue;
     if (overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) !== "delivered") continue;
     for (const l of o.lines) {
       out.push({
@@ -115,7 +117,7 @@ export type PublicReview = Omit<Review, "orderCode" | "status" | "userId">;
 
 export async function getApprovedReviews(): Promise<PublicReview[]> {
   const db = await readDb();
-  return db.reviews.filter((r) => r.status === "approved").map(({ orderCode: _c, status: _s, userId: _u, ...r }) => r);
+  return db.reviews.filter((r) => r.status === "approved" && !(r.demo && commerceEnabled())).map(({ orderCode: _c, status: _s, userId: _u, ...r }) => r);
 }
 
 export const reviewSchema = z.object({

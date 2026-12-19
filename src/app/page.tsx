@@ -29,7 +29,7 @@ export default async function Home() {
   const fromPrices = Object.fromEntries(priced.map(([c, p]) => [c, withCode(formatMoney(quoteRobux(Math.max(minRobux, p.min), "group", p).totalMinor, c), c)]));
   return (
     <>
-      <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} fromPrices={fromPrices} minRobux={minRobux} currencies={priced.map(([c]) => c)} />
+      <HeroSection deliveredClaim={catalog.settings.deliveredRobuxClaim} supportHours={catalog.settings.supportHours} fromPrices={fromPrices} minRobux={minRobux} currencies={priced.map(([c]) => c)} demo={!catalog.commerceEnabled} />
       <ActivityTicker initial={activity} />
       <GamesShowcase games={games} currency={currency} popular={popular} />
       <DeliveryMethods />

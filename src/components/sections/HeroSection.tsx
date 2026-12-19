@@ -17,7 +17,7 @@ const COINS = [
   { x: 70, y: 82, s: 64, depth: 0.85, d: 8.4, r: 22, mobile: false },
 ];
 
-export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux, currencies }: { deliveredClaim: string | null; supportHours: string; fromPrices: Record<string, string>; minRobux: number; currencies: string[] }) {
+export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux, currencies, demo = true }: { deliveredClaim: string | null; supportHours: string; fromPrices: Record<string, string>; minRobux: number; currencies: string[]; demo?: boolean }) {
   const common = { alt: "", sizes: "100vw", priority: true, quality: 85 };
   const { props: { srcSet: desktop } } = getImageProps({ ...common, src: "/img/hero-desktop.webp", width: 1536, height: 864 });
   const { props: { srcSet: mobile, ...rest } } = getImageProps({ ...common, src: "/img/hero-mobile.webp", width: 1024, height: 1536 });
@@ -78,7 +78,7 @@ export function HeroSection({ deliveredClaim, supportHours, fromPrices, minRobux
       <div className="wrap">
         <div className="hero__copy" data-hero-copy>
           <span className="pill" data-hero-fade>
-            <span className="tag tag--demo">Demo</span> Robux por Grupo o Gamepass · Colombia y Latinoamérica
+            {demo && <span className="tag tag--demo">Demo</span>} Robux por Grupo o Gamepass · Colombia y Latinoamérica
           </span>
           <h1 id="hero-title">
             <span className="line"><span className="line__in">Más Robux.</span></span>

@@ -6,6 +6,7 @@ import type { CurrencyCode } from "./domain/money.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus } from "./domain/lifecycle.ts";
 import { maskUser } from "./services.ts";
+import { commerceEnabled } from "./errors.ts";
 
 /** Paquetes que se muestran en la página de Robux (además de la cantidad personalizada). */
 export const ROBUX_PACKS = [200, 400, 500, 1_000, 2_000, 4_000, 10_000];
@@ -48,7 +49,7 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
     : null;
 
   // Pedidos de Robux entregados (los de demostración cuentan solo mientras la tienda está en demo).
-  const delivered = db.orders.filter((o) => overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered");
+  const delivered = db.orders.filter((o) => !(o.demo && commerceEnabled()) && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered");
   const robuxLines = delivered.flatMap((o) => o.lines.filter((l) => l.kind === "robux" && l.robux).map((l) => ({ o, l })));
   const counts = new Map<number, number>();
   for (const { l } of robuxLines) counts.set(l.robux!.net, (counts.get(l.robux!.net) ?? 0) + 1);
@@ -58,7 +59,7 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
     .slice(0, 6)
     .map(({ o, l }) => ({ name: maskUser(l.recipient.username), avatar: avatarPath(l.recipient.userId), net: l.robux!.net, method: l.robux!.method, at: o.updatedAt, demo: o.demo }));
 
-  const reviews = db.reviews.filter((r) => r.status === "approved");
+  const reviews = db.reviews.filter((r) => r.status === "approved" && !(r.demo && commerceEnabled()));
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
 
   let cashbackBps = db.settings.rewards.cashbackBps;
