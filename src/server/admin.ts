@@ -10,6 +10,7 @@ import { itemPriceMinor } from "./domain/itemPricing.ts";
 import { announceReview } from "./discord.ts";
 import { costRobux } from "./catalog.ts";
 import { financeData } from "./finance.ts";
+import { crmData } from "./crm.ts";
 
 export async function getAdminData() {
   await sweepExpired();
@@ -39,6 +40,7 @@ export async function getAdminData() {
     gateways: gatewayStatus(),
     configWarnings: configProblems(),
     finance: financeData(db),
+    crm: crmData(db),
     transfers: openTransfers(db),
     conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
     games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),

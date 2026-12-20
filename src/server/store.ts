@@ -23,6 +23,7 @@ import type { LedgerEntry, RewardRules } from "./domain/ledger.ts";
 import type { ItemRates } from "./domain/itemPricing.ts";
 import type { RobuxPricing, RobuxMethod } from "./domain/robux.ts";
 import { DEFAULT_FINANCE, type FinanceSettings } from "./domain/finance.ts";
+import type { CrmNote } from "./domain/crm.ts";
 
 // Almacén de la demo: un archivo JSON con escritura atómica y una cola para no pisar escrituras.
 // La interfaz (readDb / mutateDb) es la frontera que se cambia por PostgreSQL + Prisma en producción
@@ -434,6 +435,8 @@ export interface Db {
   faqs: FaqItem[];
   audit: AuditLog[];
   settings: Settings;
+  /** CRM: notas y etiquetas del equipo por cliente (solo /admin). */
+  crm?: Record<string, CrmNote>;
 }
 
 const DEFAULT_FAQS: FaqItem[] = [
