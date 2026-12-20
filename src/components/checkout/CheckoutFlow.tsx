@@ -47,6 +47,27 @@ function FriendCode({ onApplied }: { onApplied: () => void }) {
   );
 }
 
+/** Código promocional (p. ej. DUSSETSCHRISTMAS): se manda con la cotización y el servidor lo valida. */
+function PromoCode({ applied, error, onApply, onRemove }: { applied: string | null; error: string | null; onApply: (code: string) => void; onRemove: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  if (applied) {
+    return (
+      <p className="co__code-link">
+        Código <strong>{applied}</strong> aplicado · <button type="button" className="link-btn" onClick={onRemove}>Quitar</button>
+      </p>
+    );
+  }
+  if (!open && !error) return <button type="button" className="link-btn co__code-link" onClick={() => setOpen(true)}>¿Tienes un código de descuento?</button>;
+  return (
+    <form className="co__code" onSubmit={(e) => { e.preventDefault(); if (code.trim()) onApply(code.trim().toUpperCase()); }}>
+      <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ""))} placeholder="CÓDIGO" maxLength={30} required aria-label="Código de descuento" />
+      <button className="btn btn--secondary btn--sm">Aplicar</button>
+      {error && <p className="field__error" role="alert">{error}</p>}
+    </form>
+  );
+}
+
 export function CheckoutFlow() {
   const router = useRouter();
   const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready, catalog } = useStore();
@@ -65,6 +86,8 @@ export function CheckoutFlow() {
   const [now, setNow] = useState(() => Date.now());
   // Una clave por cotización: reintentar el botón no crea otro pedido.
   const idem = useRef<string>("");
+  const [promo, setPromo] = useState<string | null>(null);
+  const [promoErr, setPromoErr] = useState<string | null>(null);
 
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
@@ -79,19 +102,25 @@ export function CheckoutFlow() {
     setLoadingQuote(true);
     setQuoteErr(null);
     try {
-      const d = await apiFetch<{ quote: Quote }>("/api/checkout/quote", { currency, country, itemRecipient: itemRecipient?.username ?? null, lines });
+      const d = await apiFetch<{ quote: Quote }>("/api/checkout/quote", { currency, country, itemRecipient: itemRecipient?.username ?? null, lines, promoCode: promo });
       setQuote(d.quote);
       idem.current = crypto.randomUUID();
       const firstAvailable = d.quote.methods.find((m) => m.available);
       setMethod((m) => (m && d.quote.methods.some((x) => x.method === m && x.available) ? m : (firstAvailable?.method ?? null)));
     } catch (e) {
       const data = (e as Error & { data?: { error?: string; productKey?: string } }).data;
+      // Un código no válido no bloquea la compra: se avisa y se cotiza sin él.
+      if (data?.error === "promoCode" && promo) {
+        setPromoErr((e as Error).message);
+        setPromo(null);
+        return;
+      }
       setQuote(null);
       setQuoteErr({ message: (e as Error).message, lineKey: data?.productKey, verification: data?.error?.startsWith("verification") });
     } finally {
       setLoadingQuote(false);
     }
-  }, [canQuote, currency, country, itemRecipient, lines]);
+  }, [canQuote, currency, country, itemRecipient, lines, promo]);
 
   useEffect(() => {
     void requestQuote();
@@ -236,9 +265,11 @@ export function CheckoutFlow() {
           {quote ? (
             <>
               {!quote.discountMinor && <FriendCode onApplied={requestQuote} />}
+              <PromoCode applied={quote.promoCode ?? null} error={promoErr} onApply={(c) => { setPromoErr(null); setPromo(c); }} onRemove={() => { setPromo(null); setPromoErr(null); }} />
+              {promo && quote.discountReason && quote.discountReason !== "promo" && <p className="muted co__hint">Ya tienes un descuento igual o mayor; el código queda para otra compra.</p>}
               <dl>
                 <div><dt>Subtotal</dt><dd><Money minor={quote.subtotalMinor} currency={quote.currency} /></dd></div>
-                <div><dt>Descuento{quote.discountReason === "referral" ? " de amigo" : quote.discountReason === "member_welcome" ? " de bienvenida Plus" : ""}</dt><dd>{quote.discountMinor ? <>−<Money minor={quote.discountMinor} currency={quote.currency} /></> : "—"}</dd></div>
+                <div><dt>Descuento{quote.discountReason === "referral" ? " de amigo" : quote.discountReason === "member_welcome" ? " de bienvenida Plus" : quote.discountReason === "promo" ? ` (${quote.promoCode})` : ""}</dt><dd>{quote.discountMinor ? <>−<Money minor={quote.discountMinor} currency={quote.currency} /></> : "—"}</dd></div>
                 <div><dt>Cargo del método</dt><dd>{fee ? <Money minor={fee.feeMinor} currency={quote.currency} /> : "—"}</dd></div>
                 {quote.balanceAvailableMinor > 0 && (
                   <div className="co__balance">

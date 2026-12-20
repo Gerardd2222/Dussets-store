@@ -1,6 +1,6 @@
 import type { Session } from "./sessions.ts";
 import { ROBUX_PRICES } from "./domain/robuxPrices.ts";
-import { DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, type MembershipPlan, type MembershipRules, type MembershipState, type ReferralRules } from "./domain/perks.ts";
+import { DEFAULT_MEMBERSHIP, DEFAULT_PROMOS, DEFAULT_REFERRAL, type DiscountReason, type MembershipPlan, type MembershipRules, type MembershipState, type PromoCode, type ReferralRules } from "./domain/perks.ts";
 import "server-only";
 import { promises as fs, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -145,6 +145,8 @@ export interface User {
   membership?: MembershipState | null;
   /** Si alguna vez fue miembro (el primer mes rebajado es solo una vez). */
   everMember?: boolean;
+  /** Códigos promocionales ya usados en una compra pagada. */
+  promosUsed?: string[];
   /** Cuenta eliminada por su titular: datos personales borrados, pedidos conservados (obligación contable). */
   deletedAt?: string | null;
 }
@@ -236,7 +238,9 @@ export interface Quote {
   lines: QuoteLine[];
   subtotalMinor: number;
   discountMinor: number;
-  discountReason?: "referral" | "member_welcome" | null;
+  discountReason?: DiscountReason | null;
+  /** Código promocional aplicado en esta cotización. */
+  promoCode?: string | null;
   balanceAvailableMinor: number;
   methods: FeeOption[];
 }
@@ -270,7 +274,8 @@ export interface Order {
     lines: QuoteLine[];
     subtotalMinor: number;
     discountMinor: number;
-    discountReason?: "referral" | "member_welcome" | null;
+    discountReason?: DiscountReason | null;
+    promoCode?: string | null;
     feeMinor: number;
     balanceAppliedMinor: number;
     totalMinor: number;
@@ -407,6 +412,8 @@ export interface Settings {
   membership: MembershipRules;
   /** Finanzas internas de los socios (solo /admin → Finanzas). */
   finance?: FinanceSettings;
+  /** Códigos promocionales que el cliente escribe al pagar. */
+  promos?: PromoCode[];
 }
 
 export interface Db {
@@ -549,6 +556,7 @@ export const DEFAULT_SETTINGS: Settings = {
   referral: DEFAULT_REFERRAL,
   membership: DEFAULT_MEMBERSHIP,
   finance: DEFAULT_FINANCE,
+  promos: DEFAULT_PROMOS,
 };
 
 // ---------- Semilla del catálogo (data/catalog, generada por scripts/import-catalog.mjs) ----------
@@ -734,6 +742,9 @@ async function load(): Promise<Db> {
     db.settings.referral ??= DEFAULT_REFERRAL;
     db.settings.membership ??= DEFAULT_MEMBERSHIP;
     db.settings.finance ??= structuredClone(DEFAULT_FINANCE);
+    // Códigos promocionales nuevos: se agregan sin tocar los que Dussets ya haya cambiado.
+    db.settings.promos ??= [];
+    for (const p of DEFAULT_PROMOS) if (!db.settings.promos.some((x) => x.code === p.code)) db.settings.promos.push(structuredClone(p));
     db.settings.finance.premiumDiscountBps ??= DEFAULT_FINANCE.premiumDiscountBps;
     db.settings.finance.movements ??= [];
     db.settings.community ??= structuredClone(DEFAULT_COMMUNITY);

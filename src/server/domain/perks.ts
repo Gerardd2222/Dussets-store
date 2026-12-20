@@ -122,9 +122,52 @@ export function annualSavingPct(r: MembershipPrices): number {
  * Descuento de una compra: el mayor entre el de primera compra por referido y el cupón de bienvenida
  * de la membresía (no se suman). La membresía misma nunca lleva descuento.
  */
-export function purchaseDiscount(baseMinor: number, opts: { referralFirstPurchase: boolean; memberWelcome: boolean }, ref: ReferralRules, mem: MembershipRules): { discountMinor: number; reason: "referral" | "member_welcome" | null } {
+export type DiscountReason = "referral" | "member_welcome" | "promo";
+
+export function purchaseDiscount(
+  baseMinor: number,
+  opts: { referralFirstPurchase: boolean; memberWelcome: boolean; promoBps?: number },
+  ref: ReferralRules,
+  mem: MembershipRules,
+): { discountMinor: number; reason: DiscountReason | null } {
   const a = opts.referralFirstPurchase && ref.enabled ? bpsOf(baseMinor, ref.friendDiscountBps) : 0;
   const b = opts.memberWelcome && mem.enabled ? bpsOf(baseMinor, mem.welcomeDiscountBps) : 0;
-  if (a === 0 && b === 0) return { discountMinor: 0, reason: null };
+  const c = opts.promoBps ? bpsOf(baseMinor, opts.promoBps) : 0;
+  if (a === 0 && b === 0 && c === 0) return { discountMinor: 0, reason: null };
+  // El mayor; a igualdad, el código promocional se guarda para otra compra (no se gasta).
+  if (c > a && c > b) return { discountMinor: c, reason: "promo" };
   return a >= b ? { discountMinor: a, reason: "referral" } : { discountMinor: b, reason: "member_welcome" };
+}
+
+// ---------- Códigos promocionales ----------
+
+export interface PromoCode {
+  /** En mayúsculas, sin espacios. */
+  code: string;
+  /** Descuento en puntos básicos (500 = 5 %). */
+  bps: number;
+  startsAt: string | null;
+  /** Vence en este instante (exclusivo). */
+  endsAt: string;
+  active: boolean;
+  /** Cada cliente lo usa una sola vez (en una compra pagada). */
+  onePerCustomer: boolean;
+  note: string;
+}
+
+/** Navidad 2026 (decisión de Dussets, 2026-12-20): 5 % en una compra, hasta el 1 de enero inclusive en Colombia. */
+export const DEFAULT_PROMOS: PromoCode[] = [
+  { code: "DUSSETSCHRISTMAS", bps: 500, startsAt: null, endsAt: "2027-01-02T05:00:00.000Z", active: true, onePerCustomer: true, note: "Navidad: 5 % en una compra, hasta el 1 de enero" },
+];
+
+export const normalizePromo = (code: string) => code.trim().toUpperCase().replace(/\s+/g, "");
+
+/** Valida un código para un cliente. Devuelve el descuento o el motivo en español. */
+export function checkPromo(promos: PromoCode[], code: string, used: readonly string[], at = Date.now()): { ok: true; promo: PromoCode } | { ok: false; message: string } {
+  const p = promos.find((x) => x.code === normalizePromo(code));
+  if (!p || !p.active) return { ok: false, message: "Ese código no existe." };
+  if (p.startsAt && Date.parse(p.startsAt) > at) return { ok: false, message: "Ese código todavía no está activo." };
+  if (Date.parse(p.endsAt) <= at) return { ok: false, message: "Ese código ya venció." };
+  if (p.onePerCustomer && used.includes(p.code)) return { ok: false, message: "Ya usaste este código en una compra anterior." };
+  return { ok: true, promo: p };
 }

@@ -240,6 +240,24 @@ test("binance pay manual: en USDT, sin comisión; el cliente avisa con el ID de 
   assert.equal(done.currency, "USDT");
 });
 
+test("código DUSSETSCHRISTMAS: 5 % en una compra; no se repite ni aplica a la membresía", async () => {
+  const C = client();
+  assert.equal((await register(C, "navid")).status, 200);
+  const lines = [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }];
+  const bad = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", lines, promoCode: "NOEXISTE" });
+  assert.equal(bad.status, 422);
+  assert.equal(bad.json.error, "promoCode");
+  const plus = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "membership", plan: "monthly" }], promoCode: "DUSSETSCHRISTMAS" });
+  assert.equal(plus.status, 422, "la membresía no lleva el código");
+  const first = await buy(C, lines, { promoCode: "dussetschristmas" });
+  assert.equal(first.quote.discountReason, "promo");
+  assert.equal(first.quote.promoCode, "DUSSETSCHRISTMAS");
+  assert.equal(first.quote.discountMinor, Math.floor(first.quote.subtotalMinor * 0.05));
+  const again = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", lines, promoCode: "DUSSETSCHRISTMAS" });
+  assert.equal(again.status, 422, again.text);
+  assert.match(again.json.message, /Ya usaste/);
+});
+
 test("pagos: pausa de emergencia, revisión de pedidos grandes y tope de pedidos sin pagar", async () => {
   const rules = (await admin.call("/api/admin")).json.settings.payments;
   const C = client();

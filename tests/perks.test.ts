@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { annualSavingPct, bpsOf, DEFAULT_MEMBERSHIP, DEFAULT_REFERRAL, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizeCode, purchaseDiscount, REFERRAL_CODE, suggestCode } from "../src/server/domain/perks.ts";
+import { annualSavingPct, bpsOf, checkPromo, DEFAULT_MEMBERSHIP, DEFAULT_PROMOS, DEFAULT_REFERRAL, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizeCode, purchaseDiscount, REFERRAL_CODE, suggestCode } from "../src/server/domain/perks.ts";
 import { ROBUX_PRICES } from "../src/server/domain/robuxPrices.ts";
 
 test("membresía: primer mes 8.000, luego 14.900; anual con ahorro", () => {
@@ -27,6 +27,21 @@ test("Robux en BRL: precios de Colombia con el dólar a 3.500 COP (27.000 → 43
   assert.equal(b.minorPer1000?.gamepass, 4_390);
   assert.equal(b.minorPer1000?.group, 4_060);
   assert.deepEqual(b.tiers?.gamepass, [{ fromRobux: 2_000, minorPer1000: 4_220 }]);
+});
+
+test("código DUSSETSCHRISTMAS: 5 %, hasta el 1 de enero en Colombia y una vez por cliente", () => {
+  const at = (iso: string) => Date.parse(iso);
+  const ok = checkPromo(DEFAULT_PROMOS, " dussetschristmas ", [], at("2026-12-20T12:00:00Z"));
+  assert.ok(ok.ok && ok.promo.bps === 500, "acepta minúsculas y espacios");
+  assert.ok(checkPromo(DEFAULT_PROMOS, "DUSSETSCHRISTMAS", [], at("2027-01-02T04:59:00Z")).ok, "11:59 p. m. del 1 de enero en Colombia todavía vale");
+  const late = checkPromo(DEFAULT_PROMOS, "DUSSETSCHRISTMAS", [], at("2027-01-02T05:00:00Z"));
+  assert.ok(!late.ok && /venció/.test(late.message));
+  const used = checkPromo(DEFAULT_PROMOS, "DUSSETSCHRISTMAS", ["DUSSETSCHRISTMAS"], at("2026-12-20T12:00:00Z"));
+  assert.ok(!used.ok && /Ya usaste/.test(used.message));
+  assert.ok(!checkPromo(DEFAULT_PROMOS, "OTRO", [], at("2026-12-20T12:00:00Z")).ok);
+  // No se suma: el mayor gana; a igualdad con el de amigo, el código no se gasta.
+  assert.deepEqual(purchaseDiscount(100_000, { referralFirstPurchase: false, memberWelcome: false, promoBps: 500 }, DEFAULT_REFERRAL, DEFAULT_MEMBERSHIP), { discountMinor: 5_000, reason: "promo" });
+  assert.equal(purchaseDiscount(100_000, { referralFirstPurchase: true, memberWelcome: false, promoBps: 500 }, DEFAULT_REFERRAL, DEFAULT_MEMBERSHIP).reason, "referral");
 });
 
 test("membresía: el periodo se suma desde hoy o desde el vencimiento vigente", () => {

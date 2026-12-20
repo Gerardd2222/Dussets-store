@@ -32,7 +32,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { PASS_POLICY_2026, quoteRobux } from "./domain/robux.ts";
 import { PROBLEM_TEXT } from "./domain/passRules.ts";
 import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
-import { bpsOf, extendUntil, isMember, membershipPrice, membershipPricesIn, purchaseDiscount } from "./domain/perks.ts";
+import { bpsOf, checkPromo, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizePromo, purchaseDiscount } from "./domain/perks.ts";
 import {
   canAttempt,
   canFulfill,
@@ -72,6 +72,8 @@ export const quoteSchema = z.object({
   /** Destinatario de Roblox para los ítems de juego (los Robux llevan el suyo en cada línea). */
   itemRecipient: z.string().trim().min(3).max(20).nullable().optional(),
   lines: z.array(lineSchema).min(1).max(30),
+  /** Código promocional que escribió el cliente (opcional). */
+  promoCode: z.string().trim().max(30).nullable().optional(),
 });
 
 export type QuoteInput = z.infer<typeof quoteSchema>;
@@ -186,9 +188,16 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
   // Descuentos: primera compra por referido o cupón de bienvenida de la membresía (el mayor, no se suman).
   const goods = lines.filter((l) => l.kind !== "membership").reduce((s, l) => s + l.totalMinor, 0);
   const hasPaidBefore = db.orders.some((o) => o.userId === userId && (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded"));
+  let promo: { code: string; bps: number } | null = null;
+  if (input.promoCode && normalizePromo(input.promoCode)) {
+    const r = checkPromo(db.settings.promos ?? [], input.promoCode, buyer?.promosUsed ?? []);
+    if (!r.ok) throw new DomainError("promoCode", r.message, 422);
+    if (goods <= 0) throw new DomainError("promoCode", "El código aplica a Robux e ítems, no a la membresía.", 422);
+    promo = { code: r.promo.code, bps: r.promo.bps };
+  }
   const { discountMinor: discount, reason: discountReason } = purchaseDiscount(
     goods,
-    { referralFirstPurchase: !!buyer?.referredBy && !hasPaidBefore, memberWelcome: isMember(buyer?.membership) && !buyer?.membership?.welcomeUsed },
+    { referralFirstPurchase: !!buyer?.referredBy && !hasPaidBefore, memberWelcome: isMember(buyer?.membership) && !buyer?.membership?.welcomeUsed, promoBps: promo?.bps },
     db.settings.referral,
     db.settings.membership,
   );
@@ -203,6 +212,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     subtotalMinor: subtotal,
     discountMinor: discount,
     discountReason,
+    promoCode: discountReason === "promo" ? promo!.code : null,
     balanceAvailableMinor: availableIn(db.ledger, userId, currency),
     methods: await feeOptions(db, input.country, currency, subtotal - discount),
   };
@@ -252,6 +262,11 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
   if (Date.parse(quote.expiresAt) < Date.now()) throw new DomainError("quote_expired", "La cotización venció. Revisamos los precios de nuevo.", 409);
   const fee = quote.methods.find((m) => m.method === input.paymentMethod);
   if (!fee || !fee.available) throw new DomainError("paymentMethod", fee?.reason ?? "Ese método no está disponible.", 409);
+  // El código se revisa otra vez al pedir: pudo vencer o usarse en otra compra desde la cotización.
+  if (quote.promoCode) {
+    const r = checkPromo(db0.settings.promos ?? [], quote.promoCode, db0.users.find((u) => u.id === userId)?.promosUsed ?? []);
+    if (!r.ok) throw new DomainError("promoCode", r.message, 409);
+  }
 
   await recheckGamepassLines(quote.lines);
 
@@ -292,6 +307,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
         subtotalMinor: quote.subtotalMinor,
         discountMinor: quote.discountMinor,
         discountReason: quote.discountReason ?? null,
+        promoCode: quote.promoCode ?? null,
         feeMinor: fee.feeMinor,
         balanceAppliedMinor: balanceApplied,
         totalMinor: total,
@@ -506,6 +522,8 @@ function markPaid(db: Db, o: Order, actor: OrderEvent["actor"], note?: string) {
   // Saldo usado: confirmado. Beneficios: quedan pendientes hasta la entrega completa.
   for (const e of db.ledger) if (e.orderId === o.id && e.kind === "balance_spend" && e.status === "pending") e.status = "available";
   if (o.accepted.discountReason === "member_welcome" && buyer?.membership) buyer.membership.welcomeUsed = true;
+  // El código promocional queda usado con el primer pago (una vez por cliente).
+  if (o.accepted.promoCode && buyer) buyer.promosUsed = [...new Set([...(buyer.promosUsed ?? []), o.accepted.promoCode])];
   // Beneficios sobre lo pagado por productos (la membresía no genera cashback ni comisión).
   const membershipPart = o.lines.filter((l) => l.kind === "membership").reduce((s, l) => s + l.totalMinor, 0);
   const paid = Math.max(0, o.accepted.totalMinor - membershipPart);
