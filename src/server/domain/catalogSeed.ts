@@ -61,7 +61,7 @@ export const COUNTRIES: Country[] = [
 ];
 
 export const DELIVERY_METHODS: DeliveryMethod[] = [
-  { id: "group", name: "Robux por Grupo", short: "Grupo", timing: "Entrega estimada: 14 a 15 días", enabled: true },
+  { id: "group", name: "Robux por Grupo", short: "Grupo", timing: "Requiere 14 días en el grupo", enabled: true },
   { id: "gamepass", name: "Robux por Gamepass", short: "Gamepass", timing: "Roblox los muestra como pendientes 5 días", enabled: true },
 ];
 

@@ -25,6 +25,7 @@ import {
 import { DomainError, commerceEnabled } from "./errors.ts";
 import { toPublicProduct } from "./catalog.ts";
 import { assertVerificationUsable, lookupRecipient, recheckPass } from "./robux.ts";
+import { assertGroupReady } from "./groups.ts";
 import { listAllMethods, providerById, providerForMethod, canCharge } from "./payments/registry.ts";
 import { GatewayError } from "./payments/gateways/common.ts";
 import type { ProviderEvent } from "./payments/provider.ts";
@@ -170,6 +171,9 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
         );
         passId = v.passId;
         verificationId = v.id;
+      } else {
+        // Por Grupo: sin los 14 días dentro, Roblox no deja entregar. Se corta antes de cobrar.
+        await assertGroupReady(r.userId, r.username);
       }
       lines.push({
         id: newId("ql_"),
@@ -234,8 +238,10 @@ export const placeOrderSchema = z.object({
 });
 
 /** Vuelve a leer en Roblox cada pase de las líneas Gamepass. Si algo cambió, no se cobra. */
-async function recheckGamepassLines(lines: QuoteLine[]): Promise<void> {
+async function recheckRobuxLines(lines: QuoteLine[]): Promise<void> {
   for (const l of lines) {
+    // Pudo salir del grupo desde la cotización.
+    if (l.kind === "robux" && l.robux?.method === "group") await assertGroupReady(l.recipient.userId, l.recipient.username);
     if (l.kind !== "robux" || l.robux?.method !== "gamepass" || !l.robux.passId) continue;
     const r = await recheckPass(l.recipient.userId, l.robux.passId, l.robux.net);
     if (!r.ok) {
@@ -268,7 +274,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     if (!r.ok) throw new DomainError("promoCode", r.message, 409);
   }
 
-  await recheckGamepassLines(quote.lines);
+  await recheckRobuxLines(quote.lines);
 
   const result = await mutateDb((db) => {
     if (db.orders.some((o) => o.idempotencyKey === input.idempotencyKey)) return { retry: true as const };
@@ -428,7 +434,7 @@ export async function resumePayment(userId: string, code: string, origin: string
     return { code, redirectUrl: active.redirectUrl ?? `/cuenta/pedidos/${code}` };
   }
   if (Date.now() - Date.parse(o.createdAt) > 24 * 3_600_000) throw new DomainError("too_old", "Este pedido ya no se puede pagar. Haz uno nuevo para cotizar de nuevo.", 409);
-  await recheckGamepassLines(o.lines);
+  await recheckRobuxLines(o.lines);
   await mutateDb((d) => {
     const x = d.orders.find((y) => y.id === o.id)!;
     if (x.payment !== "pending") {

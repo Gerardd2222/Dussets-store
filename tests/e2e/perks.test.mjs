@@ -240,6 +240,26 @@ test("binance pay manual: en USDT, sin comisión; el cliente avisa con el ID de 
   assert.equal(done.currency, "USDT");
 });
 
+test("compra por Grupo: solo con 14 días en el grupo; Gamepass no lo exige", async () => {
+  const C = client();
+  assert.equal((await C.call("/api/robux/group", { userId: 9000002 })).status, 401, "consultar exige sesión");
+  assert.equal((await register(C, "grupo")).status, 200);
+  const quote = (recipientUsername) => C.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 200, method: "group", recipientUsername }] });
+  const nuevo = await quote("demo_cliente"); // entró hace 3 días
+  assert.equal(nuevo.status, 409, nuevo.text);
+  assert.equal(nuevo.json.error, "group_wait");
+  assert.match(nuevo.json.message, /14 días/);
+  const fuera = await quote("demo_sinpase"); // no está en el grupo
+  assert.equal(fuera.json.error, "group_join", fuera.text);
+  const caido = await quote("demo_caido");
+  assert.equal(caido.status, 503, "si Roblox no responde, no se vende");
+  assert.equal((await quote("demo_listo")).status, 200, "con 30 días sí puede");
+  const est = async (userId) => (await C.call("/api/robux/group", { userId })).json.group;
+  assert.equal((await est(9000002)).status, "ready");
+  assert.equal((await est(9000001)).daysLeft, 11);
+  assert.equal((await est(9000003)).status, "not_member");
+});
+
 test("código DUSSETSCHRISTMAS: 5 % en una compra; no se repite ni aplica a la membresía", async () => {
   const C = client();
   assert.equal((await register(C, "navid")).status, 200);

@@ -15,6 +15,7 @@ import type { RobuxQuote } from "@/server/domain/robux";
 import type { VerificationResult } from "@/server/robux";
 import { relativeTime } from "@/features/activity/useActivity";
 import { PassChecker, PassIcon } from "./PassChecker";
+import { GroupGate, useGroupCheck } from "./GroupGate";
 
 type Recipient = RobloxRecipient;
 type Method = "group" | "gamepass";
@@ -144,8 +145,10 @@ export function RobuxFlow() {
   const tier = store?.tiers?.[method]?.[0] ?? null;
   const toTier = tier && quote && quote.net < tier.fromRobux ? tier.fromRobux - quote.net : 0;
   const cashback = quote && store ? Math.floor((quote.totalMinor * store.cashbackBps) / 10_000) : 0;
-  const ready = !!quote && !!recipient && (method === "group" || !!verification);
-  const step = !quote ? 1 : !recipient ? 3 : method === "gamepass" && !verification ? 4 : 5;
+  const group = useGroupCheck(method === "group" && user && recipient ? recipient.userId : null);
+  const groupReady = group.data?.status === "ready";
+  const ready = !!quote && !!recipient && (method === "group" ? groupReady : !!verification);
+  const step = !quote ? 1 : !recipient ? 3 : (method === "gamepass" ? !verification : !groupReady) ? 4 : 5;
 
   const addLine = () => {
     if (!quote || !recipient) return;
@@ -249,7 +252,7 @@ export function RobuxFlow() {
                   <Image src={METHOD_ART[m]} alt="" width={320} height={170} className="way__art" sizes="(max-width: 700px) 90vw, 300px" />
                   <span className="way__body">
                     <strong>{m === "gamepass" ? "Gamepass" : "Grupo"} {method === m && <Check size={16} aria-hidden="true" />}</strong>
-                    <small>{m === "gamepass" ? "Creas un pase y lo compramos. Llegan como pendientes en unos días." : "Te unes a nuestro grupo. Entrega estimada de 14 a 15 días."}</small>
+                    <small>{m === "gamepass" ? "Creas un pase y lo compramos. Llegan como pendientes en unos días." : "Para cuentas con 14 días o más en nuestro grupo de Roblox. Si acabas de entrar, elige Gamepass."}</small>
                     {store?.perThousand && (
                       <span className="way__price">
                         <Money minor={store.perThousand[m]} currency={currency} /> por 1.000
@@ -315,8 +318,8 @@ export function RobuxFlow() {
               )}
             </Section>
           ) : (
-            <Section n={4} title="Únete al grupo" done={!!recipient} locked={!recipient}>
-              <p className="muted">Con @{recipient?.username ?? "tu cuenta"} únete al grupo de Dussets en Roblox (el enlace queda en tu pedido). Roblox pide un tiempo dentro del grupo antes de recibir pagos; no salgas hasta recibir tus Robux.</p>
+            <Section n={4} title="14 días en el grupo" done={groupReady}>
+              <GroupGate username={recipient?.username ?? null} check={group} onUseGamepass={() => setMethod("gamepass")} />
             </Section>
           )}
         </div>
@@ -336,6 +339,7 @@ export function RobuxFlow() {
               <div><dt>Entrega</dt><dd>{method === "gamepass" ? "Gamepass" : "Grupo"}</dd></div>
               {quote?.gross != null && <div><dt>Precio del pase</dt><dd><Robux amount={quote.gross} size={12} /></dd></div>}
               <div><dt>Cuenta</dt><dd>{recipient ? `@${recipient.username}` : <span className="muted">Por elegir</span>}</dd></div>
+              {method === "group" && <div><dt>Grupo</dt><dd>{groupReady ? <span className="is-ok"><Check size={13} aria-hidden="true" /> 14 días cumplidos</span> : <span className="muted">{group.data?.status === "waiting" ? `Faltan ${group.data.daysLeft} días` : "Por revisar"}</span>}</dd></div>}
               {method === "gamepass" && <div><dt>Pase</dt><dd>{verification ? <span className="is-ok"><Check size={13} aria-hidden="true" /> Verificado</span> : <span className="muted">Por verificar</span>}</dd></div>}
             </dl>
             <div className="receipt__cut" aria-hidden="true" />

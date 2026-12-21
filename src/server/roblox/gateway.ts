@@ -10,6 +10,10 @@ import type { PassFacts } from "../domain/passRules.ts";
 //   GET  apis.roblox.com/game-passes/v1/universes/{u}/game-passes?passView=Full -> pases (paginado por token)
 //   GET  apis.roblox.com/game-passes/v1/game-passes/{id}/product-info -> tipo, dueño, precio, venta
 //   GET  thumbnails.roblox.com/v1/game-passes             -> icono del pase
+//   GET  groups.roblox.com/v2/users/{id}/groups/roles     -> grupos de una persona (sin fecha de ingreso)
+//   GET  groups.roblox.com/v1/groups/{id}/users           -> miembros del grupo (paginado por cursor)
+// Única excepción con credencial (opcional, ROBLOX_OPEN_CLOUD_KEY): la fecha de ingreso al grupo.
+//   GET  apis.roblox.com/cloud/v2/groups/{id}/memberships -> createTime
 // Managed Pricing (precio regional) NO es legible con estas APIs: se trata como "no verificable".
 
 export class RobloxUnavailable extends Error {
@@ -48,6 +52,9 @@ export interface RobloxGateway {
   listPasses(universeId: number, pageToken?: string): Promise<{ items: UniversePass[]; next: string | null }>;
   getPass(passId: number): Promise<Omit<PassFacts, "universeId" | "experienceName" | "iconImageUrl"> | null>;
   passIconUrl(passId: number): Promise<string | null>;
+  /** joinedAt: fecha exacta de ingreso, o null si Roblox no la da (sin clave de Open Cloud). */
+  groupMembership(groupId: number, userId: number): Promise<{ member: boolean; joinedAt: string | null }>;
+  listGroupMembers(groupId: number): Promise<number[]>;
 }
 
 // ---------- Caché acotada en memoria ----------
@@ -188,8 +195,43 @@ class LiveGateway implements RobloxGateway {
     this.cache.set(key, url);
     return url;
   }
-}
 
+  async groupMembership(groupId: number, userId: number) {
+    const key = process.env.ROBLOX_OPEN_CLOUD_KEY?.trim();
+    if (key) {
+      try {
+        const d = await this.request<{ groupMemberships?: Array<{ user: string; createTime: string }> }>(
+          `https://apis.roblox.com/cloud/v2/groups/${groupId}/memberships?maxPageSize=10&filter=${encodeURIComponent(`user == 'users/${userId}'`)}`,
+          { headers: { "x-api-key": key } },
+        );
+        // Solo vale una respuesta sobre esta misma persona; si no aparece, se confirma con la API pública.
+        const m = d?.groupMemberships?.find((x) => x.user === `users/${userId}`);
+        if (m && Number.isFinite(Date.parse(m.createTime))) return { member: true, joinedAt: m.createTime };
+      } catch (e) {
+        if (e instanceof RobloxUnavailable && e.reason === "rate_limited") throw e;
+        console.error("[roblox] la clave de Open Cloud no funcionó: se usa la API pública");
+      }
+    }
+    const d = await this.request<{ data: Array<{ group: { id: number } }> }>(`https://groups.roblox.com/v2/users/${userId}/groups/roles`);
+    return { member: !!d?.data?.some((x) => x.group.id === groupId), joinedAt: null };
+  }
+
+  async listGroupMembers(groupId: number) {
+    const ids: number[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 100; page++) {
+      const d: { data: Array<{ user: { userId: number } }>; nextPageCursor: string | null } | null = await this.request(
+        `https://groups.roblox.com/v1/groups/${groupId}/users?limit=100&sortOrder=Asc${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      );
+      if (!d) throw new RobloxUnavailable("upstream");
+      ids.push(...d.data.map((x) => x.user.userId));
+      cursor = d.nextPageCursor;
+      if (!cursor) return ids;
+    }
+    // Lista incompleta: no sirve para saber quién salió del grupo.
+    throw new RobloxUnavailable("upstream");
+  }
+}
 // ---------- Simulación (ROBLOX_GATEWAY=mock) ----------
 // Para pruebas y demostraciones sin cuenta de Roblox. Todo lo que devuelve se marca en la interfaz como
 // simulación. Usuarios disponibles: demo_cliente (pase de 9 R$ que el cliente "edita"), demo_listo,
@@ -281,6 +323,15 @@ class MockGateway implements RobloxGateway {
   }
   async passIconUrl() {
     return null;
+  }
+  // demo_cliente entró hace 3 días, demo_sinpase no está en el grupo y los demás llevan 30 días.
+  async groupMembership(_groupId: number, userId: number) {
+    this.guard(userId);
+    if (userId === 9_000_003) return { member: false, joinedAt: null };
+    return { member: true, joinedAt: new Date(Date.now() - (userId === 9_000_001 ? 3 : 30) * 86_400_000).toISOString() };
+  }
+  async listGroupMembers() {
+    return Object.values(MOCK_USERS).map((u) => u.userId).filter((id) => id !== 9_000_003);
   }
 }
 

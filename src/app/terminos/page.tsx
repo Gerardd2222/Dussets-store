@@ -41,7 +41,7 @@ export default function Terms() {
           <h2>6. Entrega</h2>
           <ul>
             <li><strong>Robux por Gamepass:</strong> compramos tu pase después de confirmar el pago. Roblox muestra esos Robux como pendientes alrededor de 5 días antes de que puedas usarlos.</li>
-            <li><strong>Robux por Grupo:</strong> Roblox exige un tiempo dentro del grupo antes de recibir pagos; la entrega estimada es de 14 a 15 días.</li>
+            <li><strong>Robux por Grupo:</strong> solo se puede comprar con una cuenta que lleve al menos 14 días en el grupo de Dussets, porque Roblox no permite enviar Robux antes.</li>
             <li><strong>Ítems de juegos:</strong> se entregan dentro del juego. Cada producto indica si necesitas estar conectado.</li>
           </ul>
           <p>Pedidos de valor alto pueden pasar por una revisión de seguridad antes de entregarse. El estado de cada pedido se ve en <Link href="/cuenta/pedidos" className="link">Mis pedidos</Link>.</p>

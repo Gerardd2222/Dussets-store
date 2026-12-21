@@ -1,5 +1,6 @@
 "use client";
 
+import { ROBLOX_GROUPS } from "@/server/domain/groups";
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { gsap, useGSAP, motionFull } from "@/lib/motion/gsap";
@@ -87,9 +88,9 @@ export function HowItWorks() {
             </div>
             <div className="card tabpanel" id="panel-group" role="tabpanel" aria-labelledby="tab-group" hidden={tab !== "group"}>
               <ol>
-                <li>Únete al grupo de Dussets en Roblox con tu cuenta.</li>
+                <li>Únete al <a className="link" href={ROBLOX_GROUPS[0]!.url} target="_blank" rel="noopener noreferrer">grupo de Dussets en Roblox</a> con tu cuenta.</li>
+                <li>Espera 14 días sin salirte: antes, Roblox no deja enviarte Robux y la tienda no te deja comprar por Grupo.</li>
                 <li>Elige el paquete, escribe tu usuario de Roblox y paga.</li>
-                <li>Roblox exige un tiempo dentro del grupo antes de recibir pagos; por eso la entrega estimada es de 14 a 15 días.</li>
                 <li>Enviamos los Robux desde el grupo y el pedido pasa a Completado.</li>
               </ol>
               <p className="note">Si sales del grupo antes de la entrega, Roblox no permite enviarte los Robux.</p>

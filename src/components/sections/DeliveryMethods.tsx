@@ -9,13 +9,14 @@ import { ParallaxLayer, RevealText, StaggerContainer } from "@/components/motion
 import { useSpotlight } from "@/components/motion/Interactive";
 import { TILT } from "@/lib/motion/tokens";
 import { goToCatalog } from "@/components/commerce/catalogFocus";
+import { GroupLinks } from "@/components/robux/GroupGate";
 
 const COPY: Record<DeliveryMethodId, { img: string; badge: string; lead: string; steps: string[]; icon: typeof Users }> = {
   group: {
     img: "/img/method-group.webp",
     badge: "Precio más bajo",
-    lead: "Te unes a nuestro grupo de Roblox y recibes los Robux desde el grupo cuando cumples el tiempo que Roblox exige.",
-    steps: ["Únete al grupo de Dussets en Roblox.", "Elige tu paquete y paga.", "Recibes los Robux desde el grupo."],
+    lead: "Te unes a nuestro grupo de Roblox. Cuando llevas 14 días dentro ya puedes comprar, y los Robux te llegan desde el grupo.",
+    steps: ["Únete hoy al grupo de Dussets en Roblox.", "Espera 14 días sin salirte.", "Compra y recibe los Robux desde el grupo."],
     icon: Users,
   },
   gamepass: {
@@ -49,6 +50,7 @@ function MethodCard({ m, from }: { m: DeliveryMethod; from: number | null }) {
         <ol>
           {c.steps.map((s) => <li key={s}>{s}</li>)}
         </ol>
+        {m.id === "group" && <GroupLinks />}
         <div className="method-card__meta">
           <div style={{ display: "grid", gap: 6 }}>
             <p><CalendarClock size={16} aria-hidden="true" /> <strong>{m.timing}</strong></p>

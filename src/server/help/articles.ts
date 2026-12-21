@@ -4,7 +4,9 @@
 //   create.roblox.com/docs/production/monetization/regional-pricing
 //   create.roblox.com/docs/get-started/monetization
 
-export const HELP_VERSION = "2026-12-13.1";
+import { ROBLOX_GROUPS } from "../domain/groups.ts";
+
+export const HELP_VERSION = "2026-12-21.1";
 
 export interface HelpArticle {
   slug: string;
@@ -134,7 +136,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "Depende del método. No prometemos plazos que Roblox no garantiza.",
     topic: "orders",
     body: [
-      "Por Grupo: Roblox exige un tiempo dentro del grupo antes de recibir pagos; la entrega estimada es de 14 a 15 días.",
+      "Por Grupo: debes llevar 14 días en nuestro grupo antes de comprar. Cuando los cumples, enviamos los Robux al confirmar tu pago.",
       "Por Gamepass: compramos tu pase después de confirmar el pago. Roblox deja esos Robux como pendientes un tiempo antes de poder usarlos.",
       "Ítems de juegos: se entregan dentro del juego por una persona del equipo. Cada producto indica si necesitas estar conectado.",
     ],
@@ -142,9 +144,15 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: "compra-por-grupo",
     title: "Comprar Robux por Grupo",
-    summary: "Únete al grupo y espera el tiempo que exige Roblox.",
+    summary: "Únete al grupo hoy y, cuando lleves 14 días dentro, ya puedes comprar.",
     topic: "robux",
-    body: ["Si sales del grupo antes de la entrega, Roblox no permite enviarte los Robux y el pedido pasa a «requiere acción»."],
+    steps: [
+      "Entra al grupo de Dussets en Roblox con la cuenta que va a recibir los Robux y pulsa Unirse.",
+      "Espera 14 días sin salirte: Roblox no deja enviar Robux antes.",
+      "Vuelve a la tienda, elige Grupo y escribe tu usuario. La tienda revisa sola si ya cumples.",
+    ],
+    links: [{ href: ROBLOX_GROUPS[0]!.url, label: "Abrir el grupo en Roblox" }, { href: "/robux?method=group", label: "Comprar por Grupo" }],
+    body: ["¿Los necesitas ya? Elige Gamepass: no necesitas estar en ningún grupo.", "Si sales y vuelves a entrar, los 14 días empiezan otra vez.", "Si sales del grupo antes de la entrega, Roblox no permite enviarte los Robux y el pedido pasa a «requiere acción»."],
   },
   {
     slug: "entrega-en-juego",

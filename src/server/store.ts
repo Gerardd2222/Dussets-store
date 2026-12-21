@@ -444,18 +444,20 @@ export interface Db {
   settings: Settings;
   /** CRM: notas y etiquetas del equipo por cliente (solo /admin). */
   crm?: Record<string, CrmNote>;
+  /** Grupos de Roblox: primera vez que la tienda vio a cada miembro (solo si Roblox no da la fecha exacta). */
+  groupSeen?: Record<string, { syncedAt: string; members: Record<string, string> }>;
 }
 
 const DEFAULT_FAQS: FaqItem[] = [
   {
     id: "metodos",
     q: "¿Cómo funcionan los métodos de entrega?",
-    a: "Por Grupo, te unes a nuestro grupo de Roblox y, cuando cumples el tiempo que Roblox exige, recibes los Robux desde el grupo. Por Gamepass, creas un pase con el precio exacto que te indicamos; lo verificamos antes de que pagues y, después del pago, lo compramos. Roblox se queda con su 30 % y deja los Robux como pendientes.",
+    a: "Por Grupo, te unes a nuestro grupo de Roblox y, cuando llevas 14 días dentro, ya puedes comprar y recibes los Robux desde el grupo. Por Gamepass, creas un pase con el precio exacto que te indicamos; lo verificamos antes de que pagues y, después del pago, lo compramos. Roblox se queda con su 30 % y deja los Robux como pendientes.",
   },
   {
     id: "plazo",
     q: "¿Cuánto tarda un pedido?",
-    a: "Por Grupo, la entrega estimada es de 14 a 15 días. Por Gamepass, Roblox muestra los Robux como pendientes durante unos días antes de que puedas usarlos. Los ítems de juegos se entregan dentro del juego y cada pedido muestra su estado real.",
+    a: "Por Grupo, primero debes llevar 14 días en nuestro grupo de Roblox: antes de eso la tienda no te deja comprar por ese método. Después, enviamos los Robux al confirmar tu pago. Por Gamepass, Roblox muestra los Robux como pendientes durante unos días antes de que puedas usarlos. Los ítems de juegos se entregan dentro del juego y cada pedido muestra su estado real.",
   },
   {
     id: "pagos",
@@ -755,6 +757,13 @@ async function load(): Promise<Db> {
     if (db.catalogFingerprint !== catalogFingerprint()) {
       syncCatalog(db);
       changed = true;
+    }
+    // Compra por Grupo solo con 14 días dentro (decisión de Dussets, 2026-12-21): textos guardados que decían otra cosa.
+    for (const m of db.deliveryMethods) if (m.id === "group" && m.timing === "Entrega estimada: 14 a 15 días") m.timing = DELIVERY_METHODS.find((x) => x.id === "group")!.timing;
+    for (const f of db.faqs) {
+      f.a = f.a
+        .replace("Por Grupo, te unes a nuestro grupo de Roblox y, cuando cumples el tiempo que Roblox exige, recibes los Robux desde el grupo.", "Por Grupo, te unes a nuestro grupo de Roblox y, cuando llevas 14 días dentro, ya puedes comprar y recibes los Robux desde el grupo.")
+        .replace("Por Grupo, la entrega estimada es de 14 a 15 días.", "Por Grupo, primero debes llevar 14 días en nuestro grupo de Roblox: antes de eso la tienda no te deja comprar por ese método. Después, enviamos los Robux al confirmar tu pago.");
     }
     // Soporte 24 horas (decisión de Dussets): solo cambia si seguía el horario anterior por defecto.
     if (db.settings.supportHours === "Todos los días de 3:30 p. m. a 10:30 p. m.") db.settings.supportHours = SUPPORT_24H;

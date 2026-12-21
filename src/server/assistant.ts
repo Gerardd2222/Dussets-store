@@ -297,7 +297,7 @@ export async function rulesAnswer(raw: string, ctx: Ctx): Promise<Answer> {
     const value = by === "budget" && r ? amount * 10 ** CURRENCY_EXPONENT[ctx.currency] : amount;
     const methods: RobuxMethod[] = /grupo/.test(t) ? ["group"] : /gamepass|pase/.test(t) ? ["gamepass"] : ["gamepass", "group"];
     const lines = await Promise.all(methods.map((m) => quoteText(ctx, m, by, value)));
-    const next = methods.includes("gamepass") ? "Para comprar, abre Robux, escribe tu usuario y crea el pase con el precio exacto que te indicamos." : "Para comprar, abre Robux y elige Grupo.";
+    const next = methods.includes("gamepass") ? "Para comprar, abre Robux, escribe tu usuario y crea el pase con el precio exacto que te indicamos." : "Para comprar por Grupo tu cuenta debe llevar 14 días en nuestro grupo de Roblox; el enlace está en la página de Robux al elegir Grupo.";
     return { text: `${lines.join("\n")}\n${next}`, links: [{ href: "/robux", label: "Comprar Robux" }, ...(methods.includes("gamepass") ? [help("precio-exacto")] : [])] };
   }
 
