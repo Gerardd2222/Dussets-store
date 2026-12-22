@@ -140,20 +140,26 @@ export function alertEmail(opts: { to: string; base: string; title: string; line
   };
 }
 
+const discordBlock = (url: string, code: string) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #262626;"><tr><td style="padding:20px 0 0;font-size:14px;line-height:1.6;color:#a1a1aa;">
+  <strong style="color:#f5f5f5;">¿Dudas con tu entrega?</strong><br>Escríbenos en Discord y dinos tu código <strong style="color:#f5f5f5;">${esc(code)}</strong>.
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0;"><tr><td style="border-radius:999px;background:#5865f2;"><a href="${esc(url)}" target="_blank" style="display:inline-block;padding:11px 22px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">Abrir Discord</a></td></tr></table>
+</td></tr></table>`;
+
 /** Aviso al cliente sobre su pedido (pago confirmado, reembolso, entrega). Sin datos bancarios. */
-export function orderEmail(opts: { to: string; base: string; code: string; title: string; intro: string; lines: string[]; cta: string }): Email {
+export function orderEmail(opts: { to: string; base: string; code: string; title: string; intro: string; lines: string[]; cta: string; discordUrl?: string | null }): Email {
   const link = `${opts.base}/cuenta/pedidos/${opts.code}`;
   return {
     to: opts.to,
     subject: `${opts.title} · ${opts.code} · Dussets Store`,
-    text: `${opts.title}\n\n${opts.intro}\n\n${opts.lines.map((l) => `- ${l}`).join("\n")}\n\nVer tu pedido: ${link}`,
+    text: `${opts.title}\n\n${opts.intro}\n\n${opts.lines.map((l) => `- ${l}`).join("\n")}\n\nVer tu pedido: ${link}${opts.discordUrl ? `\n\n¿Dudas con tu entrega? Escríbenos en Discord con tu código ${opts.code}: ${opts.discordUrl}` : ""}`,
     html: layout({
       base: opts.base,
       preheader: opts.intro,
       icon: "robux",
       title: opts.title,
       intro: esc(opts.intro),
-      body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;border:1px solid #262626;border-radius:14px;margin:0 0 24px;"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.7;color:#d4d4d8;">${opts.lines.map((l) => esc(l)).join("<br>")}</td></tr></table>${button(link, opts.cta)}`,
+      body: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;border:1px solid #262626;border-radius:14px;margin:0 0 24px;"><tr><td style="padding:14px 16px;font-size:14px;line-height:1.7;color:#d4d4d8;">${opts.lines.map((l) => esc(l)).join("<br>")}</td></tr></table>${button(link, opts.cta)}${opts.discordUrl ? discordBlock(opts.discordUrl, opts.code) : ""}`,
       footer: "Recibes este correo porque hiciste un pedido en Dussets Store. Nunca te pediremos contraseñas ni códigos por correo.",
     }),
   };

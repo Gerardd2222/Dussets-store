@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Coins, CreditCard, Loader2, PackageCheck, RefreshCw, Star, AlertTriangle } from "lucide-react";
+import { Check, Coins, Copy, CreditCard, Loader2, PackageCheck, RefreshCw, Star, AlertTriangle } from "lucide-react";
 import Image from "next/image";
 import { apiFetch } from "@/features/store/StoreProvider";
 import type { PublicOrderV2 } from "@/server/checkout";
@@ -11,6 +11,7 @@ import { formatRobux } from "@/server/domain/money";
 import { Money } from "@/components/ui/Money";
 import { StatusBadge, nextAction } from "./OrderBits";
 import { openAssistant } from "@/components/assistant/events";
+import { DiscordIcon } from "./SupportButtons";
 
 const AREA: Record<string, string> = { order: "Pedido", payment: "Pago", fulfillment: "Entrega", refund: "Reembolso", reward: "Beneficio" };
 const EVENT_TEXT: Record<string, string> = {
@@ -76,6 +77,36 @@ function FixPass({ code, line }: { code: string; line: PublicOrderV2["lines"][nu
   );
 }
 
+/** Después de comprar: a dónde escribir si hay dudas, con el código a mano. */
+function DiscordHelp({ code, url }: { code: string; url: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <section className="card odsec ohelp" aria-labelledby="ohelp-t">
+      <span className="ohelp__ic"><DiscordIcon size={22} /></span>
+      <div className="ohelp__text">
+        <h2 id="ohelp-t">¿Dudas con tu entrega? Escríbenos en Discord</h2>
+        <p className="muted">Dinos tu código de pedido y te ayudamos. Nunca te pediremos tu contraseña ni códigos de Roblox.</p>
+      </div>
+      <div className="ohelp__actions">
+        <button
+          type="button"
+          className="btn btn--secondary btn--sm"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(code);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {}
+          }}
+        >
+          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} <span aria-live="polite">{copied ? "Copiado" : code}</span>
+        </button>
+        <a className="ohelp__btn" href={url} target="_blank" rel="noopener noreferrer"><DiscordIcon size={16} /> Abrir Discord</a>
+      </div>
+    </section>
+  );
+}
+
 function ReviewForm({ code }: { code: string }) {
   const router = useRouter();
   const [rating, setRating] = useState(5);
@@ -110,7 +141,7 @@ function ReviewForm({ code }: { code: string }) {
   );
 }
 
-export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
+export function OrderDetail({ order: o, discordUrl }: { order: PublicOrderV2; discordUrl?: string | null }) {
   const router = useRouter();
   const [paying, setPaying] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -214,6 +245,9 @@ export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
           </ul>
         </section>
       </div>
+
+      {/* Solo después de pagar: antes distrae de terminar la compra. */}
+      {discordUrl && (!canPay || o.transferInReview) && <DiscordHelp code={o.code} url={discordUrl} />}
 
       {o.rewards.length > 0 && (
         <section className="card odsec">

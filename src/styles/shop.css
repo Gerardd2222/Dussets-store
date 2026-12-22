@@ -560,6 +560,18 @@
 .oline__art img { width: 100%; height: 100%; object-fit: contain; }
 .oline__main { display: grid; min-width: 0; }
 .oline__main small { font-size: 12.5px; }
+.ohelp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.ohelp__ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(180deg, #5865f2, #4651c9); color: #fff; }
+.ohelp__text h2 { margin: 0; }
+.ohelp__text p { margin: 4px 0 0; }
+.ohelp__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ohelp__btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: 999px; background: linear-gradient(180deg, #5865f2, #4651c9); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+.ohelp__btn:hover { filter: brightness(1.08); }
+@media (max-width: 720px) {
+  .ohelp { grid-template-columns: auto minmax(0, 1fr); }
+  .ohelp__actions { grid-column: 1 / -1; }
+  .ohelp__actions > * { flex: 1 1 140px; }
+}
 .oline__msg { padding: 12px 14px; border-radius: 12px; background: var(--surface-3); border: 1px solid var(--line-strong); overflow-wrap: anywhere; }
 .oline__msg strong { font-size: 13px; }
 .oline__msg p { margin: 4px 0 0; white-space: pre-line; }

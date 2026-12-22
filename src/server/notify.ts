@@ -20,7 +20,7 @@ export async function notifyOrder(code: string, kind: "paid" | "refunded" | "del
     delivered: { title: "Tu pedido fue entregado", intro: `Entregamos tu pedido ${o.code}. Si fue por Gamepass, Roblox puede mostrar los Robux como pendientes unos días.`, cta: "Ver mi pedido" },
   }[kind];
   try {
-    await sendEmail(orderEmail({ to: u.email, base, code: o.code, ...text, lines: [...what, `Total: ${total} ${o.currency}`, `Método: ${o.accepted.paymentMethodName}`] }));
+    await sendEmail(orderEmail({ to: u.email, base, code: o.code, ...text, discordUrl: kind === "paid" ? db.settings.community.discordUrl : null, lines: [...what, `Total: ${total} ${o.currency}`, `Método: ${o.accepted.paymentMethodName}`] }));
   } catch {
     console.error("[correo] no se pudo enviar el aviso del pedido");
   }
