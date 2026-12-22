@@ -637,14 +637,23 @@
     "commercialCategory": "Permanent Fruits",
     "category": "frutas-permanentes",
     "categoryLabel": "Frutas permanentes",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/blox-fruits/gas.webp",
       "detail": "/catalog/blox-fruits/gas.webp",
       "original": "imagenes de los juegos/01-blox-fruits/02-otros-productos/gas/miniatura.webp",
       "sha256": "85e0ad90b6b1eb41c4fdb4d7b6fcf21129372d5b221f210a67712c53e3764af9"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 994732206,
+      "kind": "developer-product",
+      "id": 2674470791,
+      "priceInRobux": 2500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Permanent Gas Fruit»",
+      "fetchedAt": "2026-12-22T03:07:06.276Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 2500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -1216,14 +1225,23 @@
     "commercialCategory": "Permanent Fruits",
     "category": "frutas-permanentes",
     "categoryLabel": "Frutas permanentes",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/blox-fruits/buddha.webp",
       "detail": "/catalog/blox-fruits/buddha.webp",
       "original": "imagenes de los juegos/01-blox-fruits/02-otros-productos/buddha/miniatura.webp",
       "sha256": "3a36a9f83c9b1272c789c1190eabc2cfb4eccd50878f1c636d59bcd4e925aff5"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 994732206,
+      "kind": "developer-product",
+      "id": 508252737,
+      "priceInRobux": 1650,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Human: Buddha»",
+      "fetchedAt": "2026-12-22T03:07:06.276Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1650,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -1837,14 +1855,23 @@
     "commercialCategory": "Gamepasses",
     "category": "gamepasses",
     "categoryLabel": "Gamepasses",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/blox-fruits/2x-drops.webp",
       "detail": "/catalog/blox-fruits/2x-drops.webp",
       "original": "imagenes de los juegos/01-blox-fruits/01-gamepasses/2x-drops/miniatura.webp",
       "sha256": "8cb7392fe57718f8fd223116bb11121a04899edf017175e3b37867b37792e80a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 994732206,
+      "kind": "gamepass",
+      "id": 7578721,
+      "priceInRobux": 350,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Boss Drops»",
+      "fetchedAt": "2026-12-22T03:07:06.276Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 350,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -2323,14 +2350,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/ship-in-a-bottle.webp",
       "detail": "/catalog/rivals/ship-in-a-bottle.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/ship-in-a-bottle/miniatura.webp",
       "sha256": "10ff91071c7261fe02f9465b9710671dc54703a18dd7a8a271a6c4903ab0f192"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3605561892,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Pirate Bundle - Ship In A Bottle»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -2356,14 +2392,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/pirate-hook.webp",
       "detail": "/catalog/rivals/pirate-hook.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/pirate-hook/miniatura.webp",
       "sha256": "7af7434dc0f7efb929019a56960ad4ba4165698d395fd8a04a7dc9f240b79e3e"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3605561828,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Pirate Bundle - Pirate Hook»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -2389,14 +2434,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/cannon-shorty.webp",
       "detail": "/catalog/rivals/cannon-shorty.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/cannon-shorty/miniatura.webp",
       "sha256": "fe236571ab1a124c4bdc31191ca7955a647b887c005af26ebc37521e220671ae"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3605561802,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Pirate Bundle - Cannon Shorty»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -2422,14 +2476,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/kraken-sniper.webp",
       "detail": "/catalog/rivals/kraken-sniper.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/kraken-sniper/miniatura.webp",
       "sha256": "3d5e21a262e125c29fd9fcd81480079450233989a594f1c9bc569423a42296cd"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3605561781,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Pirate Bundle - Kraken Sniper»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -3589,14 +3652,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/extinguisher.webp",
       "detail": "/catalog/rivals/extinguisher.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/extinguisher/miniatura.webp",
       "sha256": "cceb59d9354678f806bc8ca31eb9469f44230881af8a61752732f22672df7d62"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3580412913,
+      "priceInRobux": 624,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Prop Bundle - Extinguisher»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 630,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -3622,14 +3694,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/toaster.webp",
       "detail": "/catalog/rivals/toaster.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/toaster/miniatura.webp",
       "sha256": "b09a625931e228a4a7b25f9e8c60d75c7cbfe1a95a9333a7d68aa6a3ef7f7be1"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3580412953,
+      "priceInRobux": 624,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Prop Bundle - Toaster»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 630,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -3655,14 +3736,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/street-sign.webp",
       "detail": "/catalog/rivals/street-sign.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/street-sign/miniatura.webp",
       "sha256": "28bc50ed039b835de1fdf2ee7a6868155e8ab38a79a5cb47f9fc4b72465ec0ea"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3580412985,
+      "priceInRobux": 624,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Prop Bundle - Street Sign»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 630,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -3688,14 +3778,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/pizza-box.webp",
       "detail": "/catalog/rivals/pizza-box.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/pizza-box/miniatura.webp",
       "sha256": "7cedb443608fa68ecf41600320e076ca0435b2ad65b6f1fbf2efee2a61e7b89c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3580413018,
+      "priceInRobux": 624,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT Prop Bundle - Pizza Box»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 630,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -4057,14 +4156,23 @@
     "commercialCategory": "Season Pass",
     "category": "season-pass",
     "categoryLabel": "Season Pass",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/rivals/10-niveles-season-pass.webp",
       "detail": "/catalog/rivals/10-niveles-season-pass.webp",
       "original": "imagenes de los juegos/02-rivals/02-otros-productos/10-niveles-season-pass/miniatura.webp",
       "sha256": "bb257d9d3e90ee40cc07e460c81955bba0e6f963823e5b30e5d069a5e3927916"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6035872082,
+      "kind": "developer-product",
+      "id": 3407624520,
+      "priceInRobux": 999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «GIFT +10 Season Pass Levels»",
+      "fetchedAt": "2026-12-22T03:07:06.282Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -5215,14 +5323,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/the-strongest-battlegrounds/5-cosmetic-spins.webp",
       "detail": "/catalog/the-strongest-battlegrounds/5-cosmetic-spins.webp",
       "original": "imagenes de los juegos/04-the-strongest-battlegrounds/02-otros-productos/5-cosmetic-spins/miniatura.webp",
       "sha256": "75fd39ac718aad9dc5518fe63d411bea06bf4370b2212950952e9f20c835610f"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 3808081382,
+      "kind": "developer-product",
+      "id": 1849161479,
+      "priceInRobux": 395,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «5 Spins»",
+      "fetchedAt": "2026-12-22T03:07:06.149Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -5248,14 +5365,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/the-strongest-battlegrounds/3-cosmetic-spins.webp",
       "detail": "/catalog/the-strongest-battlegrounds/3-cosmetic-spins.webp",
       "original": "imagenes de los juegos/04-the-strongest-battlegrounds/02-otros-productos/3-cosmetic-spins/miniatura.webp",
       "sha256": "fac025cf6713a45a56d7daa64f3f8091207a751bfbc3760fd712518ce93cfa39"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 3808081382,
+      "kind": "developer-product",
+      "id": 1849161369,
+      "priceInRobux": 237,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «3 Spins»",
+      "fetchedAt": "2026-12-22T03:07:06.149Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 240,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -5281,14 +5407,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/the-strongest-battlegrounds/1-cosmetic-spin.webp",
       "detail": "/catalog/the-strongest-battlegrounds/1-cosmetic-spin.webp",
       "original": "imagenes de los juegos/04-the-strongest-battlegrounds/02-otros-productos/1-cosmetic-spin/miniatura.webp",
       "sha256": "30998fa0b0d02f1c44e7b2e20686a6a78e53b1a118173728a3f9e27a59c2393c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 3808081382,
+      "kind": "developer-product",
+      "id": 1849123672,
+      "priceInRobux": 79,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1 Spin»",
+      "fetchedAt": "2026-12-22T03:07:06.149Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 80,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6472,14 +6607,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/1-100-gems.webp",
       "detail": "/catalog/volleyball-legends/1-100-gems.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/1-100-gems/miniatura.webp",
       "sha256": "849c93f51377500d2f49eafc3140e0ab997b823e41212c29576d1c494403116c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3460302805,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gem Product 2»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6505,14 +6649,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/250-gems.webp",
       "detail": "/catalog/volleyball-legends/250-gems.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/250-gems/miniatura.webp",
       "sha256": "bb5756c691c8a87e419a7e57a441a7f2f732b1e726b577ed5ebc1045cf205c7a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3460302665,
+      "priceInRobux": 99,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gem Product 1»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 100,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6580,7 +6733,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/volleyball-legends/vip.webp",
       "detail": "/catalog/volleyball-legends/vip.webp",
@@ -6588,7 +6741,14 @@
       "sha256": "93019fb63c9d841077c70cdd94d0f3e538249f00f9c5b7065d90219bc58b99ec"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 6931042565,
+      "kind": "gamepass",
+      "id": 1019254559,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «VIP»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 400,
@@ -6615,14 +6775,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/1-tier-pass-skip.webp",
       "detail": "/catalog/volleyball-legends/1-tier-pass-skip.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/1-tier-pass-skip/miniatura.webp",
       "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3226091483,
+      "priceInRobux": 39,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1 Tier»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 40,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6690,14 +6859,23 @@
     "commercialCategory": "Gamepass",
     "category": "gamepass",
     "categoryLabel": "Gamepass",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/style-skipping.webp",
       "detail": "/catalog/volleyball-legends/style-skipping.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/01-gamepasses/style-skipping/miniatura.webp",
       "sha256": "bdc3de48d6b9829771e6a950f8ebbb086ca6747cafb8ff9e4ff5bd4f00a965ea"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 2682022957,
+      "priceInRobux": 49,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «[GIFT] Style Skipping»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 50,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6807,14 +6985,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/1-000-yen.webp",
       "detail": "/catalog/volleyball-legends/1-000-yen.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/1-000-yen/miniatura.webp",
       "sha256": "b0adb018b6fd3dfa5f337f55f4baf21ed0a3f64315697d8d0665ad6eeb92acd1"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 2681990278,
+      "priceInRobux": 199,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Yen Pack 1»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 200,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6840,14 +7027,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/25-000-yen.webp",
       "detail": "/catalog/volleyball-legends/25-000-yen.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/25-000-yen/miniatura.webp",
       "sha256": "e6e334ae27b9c1b2bb56623ac94f11152b25688130e802402cc83c00969f4159"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 2681990270,
+      "priceInRobux": 1999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Yen Pack 4»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 2000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6873,14 +7069,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/2-900-gems.webp",
       "detail": "/catalog/volleyball-legends/2-900-gems.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/2-900-gems/miniatura.webp",
       "sha256": "ae18381c0bb4cdff54becb0ac2a0fc9beaf90308d0e700da26fea8934c35a346"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3460302868,
+      "priceInRobux": 999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gem Product 3»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6906,14 +7111,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/5-900-gems.webp",
       "detail": "/catalog/volleyball-legends/5-900-gems.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/5-900-gems/miniatura.webp",
       "sha256": "8c8dbcff43808f5879753f373d10271157a71b9d41447718b6a45d67ae9a891a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3460302966,
+      "priceInRobux": 1799,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gem Product 4»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6939,14 +7153,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/7-500-yen.webp",
       "detail": "/catalog/volleyball-legends/7-500-yen.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/7-500-yen/miniatura.webp",
       "sha256": "06dd636c22d25ec5e1608e13779d139ae302a83d1548ea2798a0e0d46b142536"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 2681990271,
+      "priceInRobux": 799,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Yen Pack 3»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -6972,14 +7195,23 @@
     "commercialCategory": "Gems/yen",
     "category": "gems-yen",
     "categoryLabel": "Gems/yen",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/2-500-yen.webp",
       "detail": "/catalog/volleyball-legends/2-500-yen.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/2-500-yen/miniatura.webp",
       "sha256": "43a68c40d60e09f8a5d0110dd23e09cd1950470321f540f9fa05d22f5730f4ee"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 2681990272,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Yen Pack 2»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -7425,14 +7657,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/35-tier-pass-skips.webp",
       "detail": "/catalog/volleyball-legends/35-tier-pass-skips.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/35-tier-pass-skips/miniatura.webp",
       "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3226097468,
+      "priceInRobux": 999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «35 Tiers»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -7458,14 +7699,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/10-tier-pass-skips.webp",
       "detail": "/catalog/volleyball-legends/10-tier-pass-skips.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/10-tier-pass-skips/miniatura.webp",
       "sha256": "5c685ce2d92276ff04c7f0ed5125d76a39079603f60b3ea15bc8de675e16f0a0"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3226092534,
+      "priceInRobux": 349,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «10 Tiers»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 350,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -7491,14 +7741,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/volleyball-legends/ultra-pass.webp",
       "detail": "/catalog/volleyball-legends/ultra-pass.webp",
       "original": "imagenes de los juegos/06-volleyball-legends/02-otros-productos/ultra-pass/miniatura.webp",
       "sha256": "c9b91767290b32a0c40cafc94ce4c9d15876e0ff21b3697a75285c0950307664"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6931042565,
+      "kind": "developer-product",
+      "id": 3239020013,
+      "priceInRobux": 1599,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Seasonal Ultra»",
+      "fetchedAt": "2026-12-22T03:07:06.985Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1600,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -9399,14 +9658,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jailbreak/vip.webp",
       "detail": "/catalog/jailbreak/vip.webp",
       "original": "imagenes de los juegos/10-jailbreak/02-otros-productos/vip/miniatura.webp",
       "sha256": "dc25aef2cb02523ce3ee8e965829de0b75b592864f912c702dc9350a3f8716d7"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 245662005,
+      "kind": "gamepass",
+      "id": 2296901,
+      "priceInRobux": 750,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «VIP (Lifetime)»",
+      "fetchedAt": "2026-12-22T03:07:06.795Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -9432,14 +9700,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jailbreak/trade-vip.webp",
       "detail": "/catalog/jailbreak/trade-vip.webp",
       "original": "imagenes de los juegos/10-jailbreak/02-otros-productos/trade-vip/miniatura.webp",
       "sha256": "44b4686e8ff829ab647d9b68e0ef801ddce9cbbaaa74c2435eeb148fc973415a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 245662005,
+      "kind": "gamepass",
+      "id": 56149618,
+      "priceInRobux": 350,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «VIP Trading»",
+      "fetchedAt": "2026-12-22T03:07:06.795Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 350,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -10473,14 +10750,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/halloween-music-emote-pack.webp",
       "detail": "/catalog/forsaken/halloween-music-emote-pack.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/halloween-music-emote-pack/miniatura.webp",
       "sha256": "77c5153b4887c87c53bd418702ca22738f0e0a1767df261be754dcba3f8cab74"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 3721455728,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «[Gift] Halloween Music Emote Pack 🎃»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -10800,14 +11086,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/26-000-tix.webp",
       "detail": "/catalog/forsaken/26-000-tix.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/26-000-tix/miniatura.webp",
       "sha256": "1a1ee58d9b36baa0d4bb0b4a49f495f69d6d16adc1594e2c5e653c2a0e54ef2d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 3710305126,
+      "priceInRobux": 1999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «[Gift] 26000 Tix»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 2000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -10833,14 +11128,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/9-600-tix.webp",
       "detail": "/catalog/forsaken/9-600-tix.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/9-600-tix/miniatura.webp",
       "sha256": "71e6a8e5e973d70a3385f77975b1d4c12cc95b5882b89d4ac8ab4c8d9aa8c18a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 3710305097,
+      "priceInRobux": 799,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «[Gift] 9600 Tix»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -10866,14 +11170,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/4-000-tix.webp",
       "detail": "/catalog/forsaken/4-000-tix.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/4-000-tix/miniatura.webp",
       "sha256": "d47319519ae1b7ef3740a685e6cbee8214d15b8def507a1072d0348ebc6592a0"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 3710305068,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «[Gift] 4000 Tix»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11025,14 +11338,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/1-000.webp",
       "detail": "/catalog/forsaken/1-000.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/1-000/miniatura.webp",
       "sha256": "1a0cc00c41187cf2d476eda64eb72a094f5a68a82fe4b5ba3a7b9446de2ecc76"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 1912343591,
+      "priceInRobux": 300,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1000$»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11058,14 +11380,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/2-000.webp",
       "detail": "/catalog/forsaken/2-000.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/2-000/miniatura.webp",
       "sha256": "9c6c0c092a7dfaf743cb3cc1f38bcf5da10a493ade259f649b229562de546824"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 2676900964,
+      "priceInRobux": 600,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2000$»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11091,14 +11422,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/5-000.webp",
       "detail": "/catalog/forsaken/5-000.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/5-000/miniatura.webp",
       "sha256": "12ad044c4a08e9cb7ac5a4c8363f9a68bbda220dde676f88262487d86438ab63"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 2676901990,
+      "priceInRobux": 1500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «5000$»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 2000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11124,14 +11464,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/10-000.webp",
       "detail": "/catalog/forsaken/10-000.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/10-000/miniatura.webp",
       "sha256": "6523c89898b7c802bb6c0b2e77f1b0bacb1b5cb04a5a5c10bec73c3b41bd5d3d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 2676902857,
+      "priceInRobux": 2925,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «10000$»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 3900,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11157,14 +11506,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/forsaken/20-000.webp",
       "detail": "/catalog/forsaken/20-000.webp",
       "original": "imagenes de los juegos/12-forsaken/02-otros-productos/20-000/miniatura.webp",
       "sha256": "e56c02bd4b20011f07d62c67cd9854af1005764f44d39fe643b845ccf5f81516"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 6331902150,
+      "kind": "developer-product",
+      "id": 2677133608,
+      "priceInRobux": 5850,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «20000$»",
+      "fetchedAt": "2026-12-22T03:07:06.906Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 7800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11358,14 +11716,23 @@
     "commercialCategory": "Skins",
     "category": "skins",
     "categoryLabel": "Skins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/mako-dj-booth.webp",
       "detail": "/catalog/tower-defense-simulator/mako-dj-booth.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/mako-dj-booth/miniatura.webp",
       "sha256": "a3303179b54fa7ed032e04e54b36e0979d256441f37fbf106fd15c1cc83cbc1d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835767831,
+      "priceInRobux": 749,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Mako DJ Skin - Gift»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 750,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11391,14 +11758,23 @@
     "commercialCategory": "Gamepass",
     "category": "gamepass",
     "categoryLabel": "Gamepass",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/admin-mode.webp",
       "detail": "/catalog/tower-defense-simulator/admin-mode.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/01-gamepasses/admin-mode/miniatura.webp",
       "sha256": "f8ddded2e50e358541f3dc458732f5a4282d34fbde74f0a79635ef3780a2cff6"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835822526,
+      "priceInRobux": 7999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «⚙️ Admin Mode ⚙️ (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 8000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11676,14 +12052,23 @@
     "commercialCategory": "Skins",
     "category": "skins",
     "categoryLabel": "Skins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/game-master-crook-boss.webp",
       "detail": "/catalog/tower-defense-simulator/game-master-crook-boss.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/game-master-crook-boss/miniatura.webp",
       "sha256": "a2419e0cced377381c8f1a818c0ce8b06dd75c5c90687d428b389a0be847968d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2828558207,
+      "priceInRobux": 749,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Game Master - Crook Boss Skin - Gift»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 750,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11709,14 +12094,23 @@
     "commercialCategory": "Skins",
     "category": "skins",
     "categoryLabel": "Skins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/narrator-crook-boss.webp",
       "detail": "/catalog/tower-defense-simulator/narrator-crook-boss.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/narrator-crook-boss/miniatura.webp",
       "sha256": "ab6d50328d84b61bd408f443551048de5d7f9c9320e984545c4606f27b3fee1d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 3555416409,
+      "priceInRobux": 1199,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «(GIFT) Narrator - Crook Boss Skin»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1200,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11742,14 +12136,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/deluxe-gems-5-000.webp",
       "detail": "/catalog/tower-defense-simulator/deluxe-gems-5-000.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/deluxe-gems-5-000/miniatura.webp",
       "sha256": "bcc0916b8b9a372111391f36650c369b3f8a3301a078894b1dbd117814f25d9e"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 3709055436,
+      "priceInRobux": 2500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «5,000 Gems (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 2500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11775,14 +12178,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/mega-gems-2-500.webp",
       "detail": "/catalog/tower-defense-simulator/mega-gems-2-500.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/mega-gems-2-500/miniatura.webp",
       "sha256": "b1128be9228f6f7f8340af7310671a40c4bd54ca3fb82a80c7f481316e4bb88c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835814012,
+      "priceInRobux": 1500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2500 Gems (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11808,14 +12220,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/sack-o-gems-1-500.webp",
       "detail": "/catalog/tower-defense-simulator/sack-o-gems-1-500.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/sack-o-gems-1-500/miniatura.webp",
       "sha256": "66cfefb12e738c618c7f7845b55f95ca887d66ae538193f72d46e1509fd983a4"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835814000,
+      "priceInRobux": 1000,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1500 Gems (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11841,14 +12262,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/gem-bundle-500.webp",
       "detail": "/catalog/tower-defense-simulator/gem-bundle-500.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/gem-bundle-500/miniatura.webp",
       "sha256": "efa7bcef107811caa68b31e97f322737e81b0ab2f927fec66b20d1dbe6952b0d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835813979,
+      "priceInRobux": 375,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «500 Gems (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 375,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11874,14 +12304,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/gem-pack-100.webp",
       "detail": "/catalog/tower-defense-simulator/gem-pack-100.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/gem-pack-100/miniatura.webp",
       "sha256": "26b7b0eb58ebf23c25e4ec12c3f800bcc889f34a95d1c1c705dbcf9f2b6ab125"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 1110608972,
+      "priceInRobux": 70,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «100 Gems»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 70,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11907,14 +12346,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/deluxe-coins-25-000.webp",
       "detail": "/catalog/tower-defense-simulator/deluxe-coins-25-000.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/deluxe-coins-25-000/miniatura.webp",
       "sha256": "f1c1c1557913c6a389d3e82be9b1e1a418ac89d7a7f4b8c183eb490f931691e1"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 3709055405,
+      "priceInRobux": 1500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «25,000 Coins (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11940,14 +12388,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/mega-coins-10-000.webp",
       "detail": "/catalog/tower-defense-simulator/mega-coins-10-000.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/mega-coins-10-000/miniatura.webp",
       "sha256": "f836fc2ab9e9c127fe4284e60a3cac8cbabc1806cbb5450c6d01d725c7b798f7"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835813988,
+      "priceInRobux": 650,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «10,000 Coins (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 650,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -11973,14 +12430,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/sack-o-coins-5-000.webp",
       "detail": "/catalog/tower-defense-simulator/sack-o-coins-5-000.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/sack-o-coins-5-000/miniatura.webp",
       "sha256": "7e68b9bb8b6b18a6ed3519f4a18b2c490d3c192526e9c3c986d4cd7474d40ef8"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835813975,
+      "priceInRobux": 350,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «5,000 Coins (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 350,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -12006,14 +12472,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/coin-bundle-2-500.webp",
       "detail": "/catalog/tower-defense-simulator/coin-bundle-2-500.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/coin-bundle-2-500/miniatura.webp",
       "sha256": "43cbeeb2d619f240814721139f68365ed3174e144f95ab05dcaf26b94239a5ad"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 2835814004,
+      "priceInRobux": 200,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2,500 Coins (Gift)»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 200,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -12039,14 +12514,23 @@
     "commercialCategory": "Coins/Gems",
     "category": "coins-gems",
     "categoryLabel": "Coins/Gems",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/tower-defense-simulator/coin-stack-1-000.webp",
       "detail": "/catalog/tower-defense-simulator/coin-stack-1-000.webp",
       "original": "imagenes de los juegos/13-tower-defense-simulator/02-otros-productos/coin-stack-1-000/miniatura.webp",
       "sha256": "e8c254911fdad9e36433955b4d5cf94fbc385c8e43c37d4d3491690a6643f7b8"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1176784616,
+      "kind": "developer-product",
+      "id": 568632682,
+      "priceInRobux": 70,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1,000 Coins»",
+      "fetchedAt": "2026-12-22T03:07:08.691Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 70,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -12366,7 +12850,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/skip-spins.webp",
       "detail": "/catalog/jujutsu-infinite/skip-spins.webp",
@@ -12374,7 +12858,14 @@
       "sha256": "e73e2e35b271c62a23cf313a03583049a9945aac316e169c7349a252d50f5f30"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 259500454,
+      "priceInRobux": 149,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Skip Spins»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 150,
@@ -13031,7 +13522,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/heavenly-restriction.webp",
       "detail": "/catalog/jujutsu-infinite/heavenly-restriction.webp",
@@ -13039,7 +13530,14 @@
       "sha256": "1080b9016f1e017ad0ddad5b4e4920ee515523a47d67e84a70a28d032dcc6346"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77102969,
+      "priceInRobux": 1699,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Heavenly Restriction»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 1700,
@@ -13066,7 +13564,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/extra-emote-slots.webp",
       "detail": "/catalog/jujutsu-infinite/extra-emote-slots.webp",
@@ -13074,7 +13572,14 @@
       "sha256": "f82ad66f5f289a894debd38255f726b2494d94e37acb60dd5e23fa98b2bc4c33"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77103194,
+      "priceInRobux": 149,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Extra Emote Slots»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 150,
@@ -13101,7 +13606,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/innate-slot-3.webp",
       "detail": "/catalog/jujutsu-infinite/innate-slot-3.webp",
@@ -13109,7 +13614,14 @@
       "sha256": "9482b4dceb6b07fb117fe6236afb5437433fb60ddda11dd0f1bc495aa9db690d"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77102481,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Innate Slot 3»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 400,
@@ -13136,7 +13648,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/item-notifier.webp",
       "detail": "/catalog/jujutsu-infinite/item-notifier.webp",
@@ -13144,7 +13656,14 @@
       "sha256": "959b8cd4ec4c2d8577b570263468b708f6c387b114d5eab352f0b92d8dc88ba5"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77103458,
+      "priceInRobux": 2699,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Item Notifier»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 2700,
@@ -13171,7 +13690,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/innate-bag.webp",
       "detail": "/catalog/jujutsu-infinite/innate-bag.webp",
@@ -13179,7 +13698,14 @@
       "sha256": "f9e3ef32862f59d451d4989f075f75e3e519bb4978608c229036ec1eef61037d"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77110710,
+      "priceInRobux": 799,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Innate Bag»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 800,
@@ -13206,7 +13732,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/jujutsu-infinite/innate-slot-4.webp",
       "detail": "/catalog/jujutsu-infinite/innate-slot-4.webp",
@@ -13214,7 +13740,14 @@
       "sha256": "fbc9c44678c2acbf30dd24e512067d20665ba658f54e1168eccc1572719b8eb4"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 3808223175,
+      "kind": "gamepass",
+      "id": 77102528,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Innate Slot 4»",
+      "fetchedAt": "2026-12-22T03:07:07.407Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 400,
@@ -13409,7 +13942,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/boombox.webp",
       "detail": "/catalog/da-hood/boombox.webp",
@@ -13417,7 +13950,14 @@
       "sha256": "8b886aaef8e02a886d08c1520f62a39145e55ad1efd756ddfaa02c337ffe027b"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 6207330,
+      "priceInRobux": 120,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Boombox»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 120,
@@ -13444,14 +13984,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/da-hood/500-000-cash.webp",
       "detail": "/catalog/da-hood/500-000-cash.webp",
       "original": "imagenes de los juegos/15-da-hood/02-otros-productos/500-000-cash/miniatura.webp",
       "sha256": "62fba1dab7599ad1b8fae6c395922f432f7366037107b363286fccfe9907511d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1008451066,
+      "kind": "developer-product",
+      "id": 514323488,
+      "priceInRobux": 250,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Add Currency: DHC 2»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 250,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -13477,14 +14026,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/da-hood/1-000-000-cash.webp",
       "detail": "/catalog/da-hood/1-000-000-cash.webp",
       "original": "imagenes de los juegos/15-da-hood/02-otros-productos/1-000-000-cash/miniatura.webp",
       "sha256": "02c015bdbb24edf44950398aadf0daae8411f966b2d9140e98148f98b452ace1"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1008451066,
+      "kind": "developer-product",
+      "id": 514323839,
+      "priceInRobux": 500,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Add Currency: DHC 3»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -13510,14 +14068,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/da-hood/2-500-000.webp",
       "detail": "/catalog/da-hood/2-500-000.webp",
       "original": "imagenes de los juegos/15-da-hood/02-otros-productos/2-500-000/miniatura.webp",
       "sha256": "d08df76da5eb512ad80dcf958f89cea17870f18d0abab0e45974708d02564d23"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1008451066,
+      "kind": "developer-product",
+      "id": 514324144,
+      "priceInRobux": 1250,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Add Currency: DHC 4»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1250,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -13543,14 +14110,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/da-hood/50-000-cash.webp",
       "detail": "/catalog/da-hood/50-000-cash.webp",
       "original": "imagenes de los juegos/15-da-hood/02-otros-productos/50-000-cash/miniatura.webp",
       "sha256": "1f8419f51c3d69b928f7ed6867d81dcd7821717288cef0dfb76406d9e38d1a5e"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 1008451066,
+      "kind": "developer-product",
+      "id": 514322952,
+      "priceInRobux": 25,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Add Currency: DHC 1»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 30,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -13576,7 +14152,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/knife.webp",
       "detail": "/catalog/da-hood/knife.webp",
@@ -13584,7 +14160,14 @@
       "sha256": "6e8b8a3bb570b3650b2b73957115bb0ba9fd1dae460414b4b2869f8388d13515"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 6217663,
+      "priceInRobux": 65,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Knife»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 70,
@@ -13653,7 +14236,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/bat.webp",
       "detail": "/catalog/da-hood/bat.webp",
@@ -13661,7 +14244,14 @@
       "sha256": "baff30956c8eddff85aa11f92760f4e9c5515d7624ccfa1f60fa176b0667706b"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 6407926,
+      "priceInRobux": 110,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Bat»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 110,
@@ -13688,7 +14278,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/flashlight.webp",
       "detail": "/catalog/da-hood/flashlight.webp",
@@ -13696,7 +14286,14 @@
       "sha256": "dc5f27c917c8a5983218a42e82dddb8a0239eac3ab416a30d1bb36181bfd8e55"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 6673363,
+      "priceInRobux": 15,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Flashlight»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 20,
@@ -13807,7 +14404,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/custom-cursor.webp",
       "detail": "/catalog/da-hood/custom-cursor.webp",
@@ -13815,7 +14412,14 @@
       "sha256": "71fc760ce0cad839dfac288b120165fc49c3eaf2153b6ac1c85b046af2d07fdf"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 106911810,
+      "priceInRobux": 50,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Custom Cursor»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 50,
@@ -13842,7 +14446,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/custom-ringtone.webp",
       "detail": "/catalog/da-hood/custom-ringtone.webp",
@@ -13850,7 +14454,14 @@
       "sha256": "421b3858f51c81ca5dd12549e3866d7bf0c5a7e8f65bc6b9b157b2b9dd95eb2e"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 6080836,
+      "priceInRobux": 100,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Custom Ringtone»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 100,
@@ -13919,7 +14530,7 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/da-hood/mask.webp",
       "detail": "/catalog/da-hood/mask.webp",
@@ -13927,7 +14538,14 @@
       "sha256": "bb99dc79d7c00cde6296f92e1a59cdb3c6ec495578636c5f1246a5dc849a82f2"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 1008451066,
+      "kind": "gamepass",
+      "id": 103232594,
+      "priceInRobux": 175,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Mask»",
+      "fetchedAt": "2026-12-22T03:07:07.760Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 180,
@@ -14500,14 +15118,23 @@
     "commercialCategory": "Limited",
     "category": "limited",
     "categoryLabel": "Limited",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/gingersnap-bundle.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/gingersnap-bundle.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/gingersnap-bundle/miniatura.webp",
       "sha256": "2d50040e31745c209466858496025c9e7b1dfb3adadded9da95f68ad09e14dc1"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3743436139,
+      "priceInRobux": null,
+      "isForSale": false,
+      "matchedBy": "revisado a mano: «Gingersnap Bundle»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 850,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14533,14 +15160,23 @@
     "commercialCategory": "Limited",
     "category": "limited",
     "categoryLabel": "Limited",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/yuletide-bundle.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/yuletide-bundle.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/yuletide-bundle/miniatura.webp",
       "sha256": "e0ce8de6bbd324b39051604ace82dccc020f7e269dda810543e6ed6402b79bee"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3739951617,
+      "priceInRobux": 1000,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Yuletide Bundle»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1000,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14599,14 +15235,23 @@
     "commercialCategory": "Coins",
     "category": "coins",
     "categoryLabel": "Coins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/11-000.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/11-000.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/11-000/miniatura.webp",
       "sha256": "ec0d59473799e713f6d436bb4d1345f22b908fac1e60d23df3c84a7d94d0bdb3"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3286424263,
+      "priceInRobux": 549,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «11000 Coins»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 680,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14632,14 +15277,23 @@
     "commercialCategory": "Coins",
     "category": "coins",
     "categoryLabel": "Coins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/1000.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/1000.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/1000/miniatura.webp",
       "sha256": "9f12a5b03bf8d7efbbb0f2931bc00b5577137fd371d176b9097b96e31c3691b7"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3286423694,
+      "priceInRobux": 49,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1000 Coins»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 60,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14665,14 +15319,23 @@
     "commercialCategory": "Pases",
     "category": "pases",
     "categoryLabel": "Pases",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/2x-coins.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/2x-coins.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/01-gamepasses/2x-coins/miniatura.webp",
       "sha256": "bd2af39b2688a9f9a1ad4717c3a01c3dd7388e33d2b1ddc8dfda84c46e78a9bd"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3595906003,
+      "priceInRobux": 129,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gift 2x Coins»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 130,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14698,7 +15361,7 @@
     "commercialCategory": "Pases",
     "category": "pases",
     "categoryLabel": "Pases",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/vip.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/vip.webp",
@@ -14706,7 +15369,14 @@
       "sha256": "f875bec29a60eac42818bdca474781095f8f35692d2884adcd7193819437c78c"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3595906015,
+      "priceInRobux": 199,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gift VIP»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 200,
@@ -14733,14 +15403,23 @@
     "commercialCategory": "Packs",
     "category": "packs",
     "categoryLabel": "Packs",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/batwing-pack.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/batwing-pack.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/batwing-pack/miniatura.webp",
       "sha256": "f3159c437b4287a465ee74b86a21966afa3e2a57bf1a1d30295b3f513ec6d604"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3595906004,
+      "priceInRobux": 299,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gift Batwing Pack»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 300,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14766,14 +15445,23 @@
     "commercialCategory": "Coins",
     "category": "coins",
     "categoryLabel": "Coins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/6500.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/6500.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/6500/miniatura.webp",
       "sha256": "3d771a3339e90a081f632118ca29715b7d5308be29cd5034db96778c46c9e09c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3286424146,
+      "priceInRobux": 325,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «6500 Coins»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 325,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14799,14 +15487,23 @@
     "commercialCategory": "Coins",
     "category": "coins",
     "categoryLabel": "Coins",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/3000.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/3000.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/3000/miniatura.webp",
       "sha256": "3cd2815a52a555d6a0412baa21e8469907a178b3558ea2f129a33053c939dada"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3286423695,
+      "priceInRobux": 149,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «3000 Coins»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 185,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -14832,14 +15529,23 @@
     "commercialCategory": "Packs",
     "category": "packs",
     "categoryLabel": "Packs",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/duels-murderers-vs-sheriffs/dragon-pack.webp",
       "detail": "/catalog/duels-murderers-vs-sheriffs/dragon-pack.webp",
       "original": "imagenes de los juegos/17-duels-murderers-vs-sheriffs/02-otros-productos/dragon-pack/miniatura.webp",
       "sha256": "f861154c63ea892c42b023d76990bae14111e19384594db8dab1e7ee00979884"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7219654364,
+      "kind": "developer-product",
+      "id": 3595906014,
+      "priceInRobux": 299,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Gift Dragon Pack»",
+      "fetchedAt": "2026-12-22T03:07:47.084Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 300,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -15201,14 +15907,23 @@
     "commercialCategory": "Productos",
     "category": "productos",
     "categoryLabel": "Productos",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/grand-piece-online/special-tailor-token-x10.webp",
       "detail": "/catalog/grand-piece-online/special-tailor-token-x10.webp",
       "original": "imagenes de los juegos/18-grand-piece-online/02-otros-productos/special-tailor-token-x10/miniatura.webp",
       "sha256": "052a769041271c462b78b0c5f3f24f114f2ae3f2d12e5c46111b1e5a09b01fc6"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 648454481,
+      "kind": "developer-product",
+      "id": 3434369970,
+      "priceInRobux": 250,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «10x Special Tailor Tokens»",
+      "fetchedAt": "2026-12-22T03:07:08.176Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 250,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -15738,7 +16453,7 @@
     "commercialCategory": "Boats",
     "category": "boats",
     "categoryLabel": "Boats",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/grand-piece-online/coffin-boat.webp",
       "detail": "/catalog/grand-piece-online/coffin-boat.webp",
@@ -15746,7 +16461,14 @@
       "sha256": "d04820cdcea47c4329ad88dba48283fa7c5188725d2c5354249ae0a2caea11b6"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 648454481,
+      "kind": "developer-product",
+      "id": 1173741141,
+      "priceInRobux": 1667,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Coffin Boat»",
+      "fetchedAt": "2026-12-22T03:07:08.176Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 1670,
@@ -17873,7 +18595,7 @@
     "commercialCategory": "Gamepasses",
     "category": "gamepasses",
     "categoryLabel": "Gamepasses",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/anime-expeditions/display-all-units.webp",
       "detail": "/catalog/anime-expeditions/display-all-units.webp",
@@ -17881,7 +18603,14 @@
       "sha256": "f80729049751111887584bcfa8162a571383d208f2db0f93e523a82ef0edd2f1"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 7613921865,
+      "kind": "gamepass",
+      "id": 1772238588,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Display All Units»",
+      "fetchedAt": "2026-12-22T03:07:08.472Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 400,
@@ -17908,7 +18637,7 @@
     "commercialCategory": "Gamepasses",
     "category": "gamepasses",
     "categoryLabel": "Gamepasses",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/anime-expeditions/shiny-hunter.webp",
       "detail": "/catalog/anime-expeditions/shiny-hunter.webp",
@@ -17916,7 +18645,14 @@
       "sha256": "98611148f1013ecf66da27074a736569ecee367c43b33843b22e40141f84947f"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 7613921865,
+      "kind": "gamepass",
+      "id": 1627588979,
+      "priceInRobux": 999,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Shiny Hunter»",
+      "fetchedAt": "2026-12-22T03:07:08.472Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 1000,
@@ -17943,7 +18679,7 @@
     "commercialCategory": "Gamepasses",
     "category": "gamepasses",
     "categoryLabel": "Gamepasses",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/anime-expeditions/vip.webp",
       "detail": "/catalog/anime-expeditions/vip.webp",
@@ -17951,7 +18687,14 @@
       "sha256": "6eaaca040290eaf3a651433e8894b3e6eeb3cfc3f36670474b26b9da46b48450"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 7613921865,
+      "kind": "gamepass",
+      "id": 1628104885,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «VIP»",
+      "fetchedAt": "2026-12-22T03:07:08.472Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 400,
@@ -18137,14 +18880,23 @@
     "commercialCategory": "Bundles",
     "category": "bundles",
     "categoryLabel": "Bundles",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/anime-expeditions/boba-bundle-1.webp",
       "detail": "/catalog/anime-expeditions/boba-bundle-1.webp",
       "original": "imagenes de los juegos/21-anime-expeditions/02-otros-productos/boba-bundle-1/miniatura.webp",
       "sha256": "2d0f3c3a47d3e8895f898ede91a5d5e0125735f7cd6dac81ddf0d8b7eae6561a"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7613921865,
+      "kind": "developer-product",
+      "id": 3711775485,
+      "priceInRobux": 449,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Boba Bundle»",
+      "fetchedAt": "2026-12-22T03:07:08.472Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 450,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -21401,7 +22153,7 @@
     "commercialCategory": "Artículos",
     "category": "articulos",
     "categoryLabel": "Artículos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/illegal-soccer/vip.webp",
       "detail": "/catalog/illegal-soccer/vip.webp",
@@ -21409,7 +22161,14 @@
       "sha256": "a55be2e9da20e32212b0fed6f113955cf50748bc2d1a45e892535ba078616c84"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 10155360168,
+      "kind": "gamepass",
+      "id": 1989926758,
+      "priceInRobux": 499,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «VIP»",
+      "fetchedAt": "2026-12-22T03:07:09.423Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 499,
@@ -21436,7 +22195,7 @@
     "commercialCategory": "Artículos",
     "category": "articulos",
     "categoryLabel": "Artículos",
-    "robloxKind": "unknown",
+    "robloxKind": "gamepass",
     "images": {
       "card": "/catalog/illegal-soccer/jersey-customization.webp",
       "detail": "/catalog/illegal-soccer/jersey-customization.webp",
@@ -21444,7 +22203,14 @@
       "sha256": "2cd73e407e67efac8556dbe2d15c4be6cf53fbbd44a0ca2c76d0253184ac858b"
     },
     "roblox": {
-      "status": "ambiguous"
+      "universeId": 10155360168,
+      "kind": "gamepass",
+      "id": 1993460270,
+      "priceInRobux": 249,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Jersey Customization»",
+      "fetchedAt": "2026-12-22T03:07:09.423Z",
+      "status": "candidate"
     },
     "gift": {
       "robux": 249,
@@ -22773,14 +23539,23 @@
     "commercialCategory": "Won",
     "category": "won",
     "categoryLabel": "Won",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/95m.webp",
       "detail": "/catalog/ink-game/95m.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/95m/miniatura.webp",
       "sha256": "5da13ad2fca857d0406bab85a015c075a664965613bc2ef12a8dbf2e6de523eb"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 2695349941,
+      "priceInRobux": 199,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «95M Won»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 200,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22806,14 +23581,23 @@
     "commercialCategory": "Rolls",
     "category": "rolls",
     "categoryLabel": "Rolls",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/1-roll.webp",
       "detail": "/catalog/ink-game/1-roll.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/1-roll/miniatura.webp",
       "sha256": "08ecbc856d9707dbc027ad83298514d7c1f78cab9ac779cd0b0a1c4bbdfb624c"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 3309628109,
+      "priceInRobux": 175,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «+1 Power Roll»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 175,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22839,14 +23623,23 @@
     "commercialCategory": "Won",
     "category": "won",
     "categoryLabel": "Won",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/200m.webp",
       "detail": "/catalog/ink-game/200m.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/200m/miniatura.webp",
       "sha256": "0e2a384137d2a066822d4e73ccbf24925282fd2178f1f88ba501402dbde49f5d"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 2695350220,
+      "priceInRobux": 399,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «200M Won»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 400,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22872,14 +23665,23 @@
     "commercialCategory": "Rolls",
     "category": "rolls",
     "categoryLabel": "Rolls",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/10-rolls.webp",
       "detail": "/catalog/ink-game/10-rolls.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/10-rolls/miniatura.webp",
       "sha256": "68d85ba09233b05d46c9a58972e57c2551e6d35c18fbe79734184e59b42e4ee2"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 3309628310,
+      "priceInRobux": 1669,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «+10 Power Rolls»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1700,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22905,14 +23707,23 @@
     "commercialCategory": "Won",
     "category": "won",
     "categoryLabel": "Won",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/260m.webp",
       "detail": "/catalog/ink-game/260m.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/260m/miniatura.webp",
       "sha256": "cc5382d677f3a54d42f810deb912c5c72f399c8297955aec97d9b50568985e9f"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 2695350622,
+      "priceInRobux": 499,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «260M Won»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22938,14 +23749,23 @@
     "commercialCategory": "Pases",
     "category": "pases",
     "categoryLabel": "Pases",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/2x-vote.webp",
       "detail": "/catalog/ink-game/2x-vote.webp",
       "original": "imagenes de los juegos/26-ink-game/01-gamepasses/2x-vote/miniatura.webp",
       "sha256": "f6b7fd2b190ea6fa430358ce25deb98e3061e5137a1afffa6a36a1b642a20825"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 3318492084,
+      "priceInRobux": 249,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Vote Count [GIFT]»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 250,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -22971,14 +23791,23 @@
     "commercialCategory": "Won",
     "category": "won",
     "categoryLabel": "Won",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/456m.webp",
       "detail": "/catalog/ink-game/456m.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/456m/miniatura.webp",
       "sha256": "a8ebfe395bacfe6cdef63afdaf96fdbeee89240fbe1cbb050b18718028602414"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 2695350781,
+      "priceInRobux": 799,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «456M Won»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 800,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -23004,14 +23833,23 @@
     "commercialCategory": "Won",
     "category": "won",
     "categoryLabel": "Won",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/1b.webp",
       "detail": "/catalog/ink-game/1b.webp",
       "original": "imagenes de los juegos/26-ink-game/02-otros-productos/1b/miniatura.webp",
       "sha256": "268a91e5f1a3843b92773385eae20ddfc25a4a56571080a91d710819a59e9904"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 2695350913,
+      "priceInRobux": 1499,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «1B Won»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 1500,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -23079,14 +23917,23 @@
     "commercialCategory": "Pases",
     "category": "pases",
     "categoryLabel": "Pases",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/ink-game/glass-manufacturer.webp",
       "detail": "/catalog/ink-game/glass-manufacturer.webp",
       "original": "imagenes de los juegos/26-ink-game/01-gamepasses/glass-manufacturer/miniatura.webp",
       "sha256": "3bcea7358f4b0775cce484085eecc00d3cb48b0a892d6b2d407199fb1942eadf"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 7008097940,
+      "kind": "developer-product",
+      "id": 3318512619,
+      "priceInRobux": 649,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «Glass Manufacturer Vision [GIFT]»",
+      "fetchedAt": "2026-12-22T03:07:09.447Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 650,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -23742,14 +24589,23 @@
     "commercialCategory": "Boosts",
     "category": "boosts",
     "categoryLabel": "Boosts",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/slayers-2/2x-mastery-30m.webp",
       "detail": "/catalog/slayers-2/2x-mastery-30m.webp",
       "original": "imagenes de los juegos/28-slayers-2/02-otros-productos/2x-mastery-30m/miniatura.webp",
       "sha256": "8ae74ea7376cbd1a4b5c2fe7e386a225f6bbb69f4ca75198daa1deb607ffd0dc"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 5595353122,
+      "kind": "developer-product",
+      "id": 3711224931,
+      "priceInRobux": 150,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Mastery»",
+      "fetchedAt": "2026-12-22T03:07:09.430Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 150,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -23775,14 +24631,23 @@
     "commercialCategory": "Boosts",
     "category": "boosts",
     "categoryLabel": "Boosts",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/slayers-2/2x-luck-15m.webp",
       "detail": "/catalog/slayers-2/2x-luck-15m.webp",
       "original": "imagenes de los juegos/28-slayers-2/02-otros-productos/2x-luck-15m/miniatura.webp",
       "sha256": "869a26b93fad3c37327a2a599321c6aa2115f0f9c6c6f45e4bd9f41d0b3f72db"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 5595353122,
+      "kind": "developer-product",
+      "id": 3711224805,
+      "priceInRobux": 300,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Luck»",
+      "fetchedAt": "2026-12-22T03:07:09.430Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 300,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -23808,14 +24673,23 @@
     "commercialCategory": "Boosts",
     "category": "boosts",
     "categoryLabel": "Boosts",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/slayers-2/2x-exp-30m.webp",
       "detail": "/catalog/slayers-2/2x-exp-30m.webp",
       "original": "imagenes de los juegos/28-slayers-2/02-otros-productos/2x-exp-30m/miniatura.webp",
       "sha256": "f2a7047c97617611956f41cb90fabd7878e92be1dc7693967cf6d976bdd2680b"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 5595353122,
+      "kind": "developer-product",
+      "id": 3711224721,
+      "priceInRobux": 200,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x EXP»",
+      "fetchedAt": "2026-12-22T03:07:09.430Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 200,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -24051,14 +24925,23 @@
     "commercialCategory": "Boosts",
     "category": "boosts",
     "categoryLabel": "Boosts",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/slayers-2/2x-soul-30m.webp",
       "detail": "/catalog/slayers-2/2x-soul-30m.webp",
       "original": "imagenes de los juegos/28-slayers-2/02-otros-productos/2x-soul-30m/miniatura.webp",
       "sha256": "cfbb8f4fd18f9c7d6ec32fd82b832bec8abfc1143916d8c15ccbb76bb4e082a2"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 5595353122,
+      "kind": "developer-product",
+      "id": 3712906109,
+      "priceInRobux": 100,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Soul»",
+      "fetchedAt": "2026-12-22T03:07:09.430Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 100,
       "source": "peekstore.com (priceRobux de cada ficha)",
@@ -24084,14 +24967,23 @@
     "commercialCategory": "Boosts",
     "category": "boosts",
     "categoryLabel": "Boosts",
-    "robloxKind": "unknown",
+    "robloxKind": "developer-product",
     "images": {
       "card": "/catalog/slayers-2/2x-wen-15m.webp",
       "detail": "/catalog/slayers-2/2x-wen-15m.webp",
       "original": "imagenes de los juegos/28-slayers-2/02-otros-productos/2x-wen-15m/miniatura.webp",
       "sha256": "cbaa567105fb44088a788c69db74794f6f8ac159f03e29d4195740d9d1700183"
     },
-    "roblox": null,
+    "roblox": {
+      "universeId": 5595353122,
+      "kind": "developer-product",
+      "id": 3711224891,
+      "priceInRobux": 240,
+      "isForSale": true,
+      "matchedBy": "revisado a mano: «2x Wen»",
+      "fetchedAt": "2026-12-22T03:07:09.430Z",
+      "status": "candidate"
+    },
     "gift": {
       "robux": 240,
       "source": "peekstore.com (priceRobux de cada ficha)",
