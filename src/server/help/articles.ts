@@ -6,7 +6,7 @@
 
 import { ROBLOX_GROUPS } from "../domain/groups.ts";
 
-export const HELP_VERSION = "2026-12-21.1";
+export const HELP_VERSION = "2026-12-21.2";
 
 export interface HelpArticle {
   slug: string;
@@ -160,7 +160,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "Cada juego tiene su propio procedimiento; lo verificamos producto por producto.",
     topic: "items",
     body: [
-      "No todos los pases o ítems se pueden regalar: depende de lo que permita cada juego. Por eso cada producto muestra si su entrega ya está verificada.",
+      "No todos los pases o ítems se pueden regalar: depende de lo que permita cada juego. Los productos que dicen «Precio verificado» ya se pueden comprar; los que dicen «Entrega por verificar», todavía no. Si no podemos entregar uno, te devolvemos el dinero.",
       "Cuando toca entregar, te avisamos en tu panel. Si el producto requiere que estés conectado, el pedido lo indica.",
     ],
   },

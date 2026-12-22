@@ -95,7 +95,7 @@ export function ProductCard({ product, currency: serverCurrency, priority = fals
             <Money minor={product.priceMinor} currency={currency} fallback="Precio por definir" />
           </strong>
           <span className={`pcard__state ${product.state === "available" ? "" : "is-off"}`}>
-            {product.state === "available" ? (product.deliveryVerified ? <><ShieldCheck size={13} aria-hidden="true" /> Entrega verificada</> : "Entrega por verificar") : product.state === "no_price" ? "Sin precio aún" : "No disponible"}
+            {product.state === "available" ? (product.deliveryVerified ? <><ShieldCheck size={13} aria-hidden="true" /> Precio verificado</> : "Entrega por verificar") : product.state === "no_price" ? "Sin precio aún" : "No disponible"}
           </span>
         </div>
       </div>

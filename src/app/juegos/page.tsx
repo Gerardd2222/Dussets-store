@@ -15,7 +15,7 @@ export default async function GamesPage() {
     <div className="shop-page">
       <header className="shop-page__head">
         <h1>Juegos</h1>
-        <p className="muted">{games.length} juegos con {games.reduce((n, g) => n + g.productCount, 0)} productos. Cada producto indica si su entrega ya está verificada.</p>
+        <p className="muted">{games.length} juegos con {games.reduce((n, g) => n + g.productCount, 0)} productos. Los que dicen «Precio verificado» ya se pueden comprar.</p>
       </header>
       <div className="games-grid">
         {games.map((g, i) => (
