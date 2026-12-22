@@ -160,7 +160,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: "Cada juego tiene su propio procedimiento; lo verificamos producto por producto.",
     topic: "items",
     body: [
-      "No todos los pases o ítems se pueden regalar: depende de lo que permita cada juego. Los productos que dicen «Precio verificado» ya se pueden comprar; los que dicen «Entrega por verificar», todavía no. Si no podemos entregar uno, te devolvemos el dinero.",
+      "No todos los pases o ítems se pueden regalar: depende de lo que permita cada juego. «Precio verificado» significa que comparamos el precio con el oficial de Roblox. Los que dicen «Entrega por verificar» todavía no se pueden comprar. Si no podemos entregar uno, te devolvemos el dinero.",
       "Cuando toca entregar, te avisamos en tu panel. Si el producto requiere que estés conectado, el pedido lo indica.",
     ],
   },

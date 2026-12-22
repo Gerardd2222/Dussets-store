@@ -46,7 +46,7 @@ export default async function GamePage(props: PageProps<"/juegos/[slug]">) {
             <li><Boxes size={14} aria-hidden="true" /> {game.productCount} productos</li>
             {game.fromMinor != null && <li><Tag size={14} aria-hidden="true" /> Desde <Money minor={game.fromMinor} currency={currency} /></li>}
             {game.deliveryVerified ? (
-              <li className="is-ok"><ShieldCheck size={14} aria-hidden="true" /> Precios verificados</li>
+              <li className="is-ok"><ShieldCheck size={14} aria-hidden="true" /> Todo a la venta</li>
             ) : (
               <li><ShieldQuestion size={14} aria-hidden="true" /> Entrega en verificación por producto</li>
             )}
