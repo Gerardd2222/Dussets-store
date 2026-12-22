@@ -560,7 +560,10 @@
 .oline__art img { width: 100%; height: 100%; object-fit: contain; }
 .oline__main { display: grid; min-width: 0; }
 .oline__main small { font-size: 12.5px; }
-.oline .fixpass, .oline__help, .oline__photos { grid-column: 1 / -1; }
+.oline__msg { padding: 12px 14px; border-radius: 12px; background: var(--surface-3); border: 1px solid var(--line-strong); overflow-wrap: anywhere; }
+.oline__msg strong { font-size: 13px; }
+.oline__msg p { margin: 4px 0 0; white-space: pre-line; }
+.oline .fixpass, .oline__help, .oline__msg, .oline__photos { grid-column: 1 / -1; }
 .oline__photos { display: grid; gap: 8px; }
 .dphotos-wrap { display: grid; gap: 10px; }
 .dphotos { display: flex; flex-wrap: wrap; gap: 10px; }

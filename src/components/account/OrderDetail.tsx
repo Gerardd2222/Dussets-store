@@ -33,6 +33,12 @@ const EVENT_TEXT: Record<string, string> = {
   xp_available: "XP sumada",
 };
 
+/** Lo que escribió el equipo al empezar y al terminar la entrega de este producto. */
+function deliveryNote(o: PublicOrderV2, lineId: string): string | null {
+  const notes = o.history.filter((h) => h.area === "fulfillment" && h.lineId === lineId && h.actor === "admin" && h.note && (h.status === "in_progress" || h.status === "delivered"));
+  return [...new Set(notes.map((h) => h.note!))].join("\n") || null;
+}
+
 function FixPass({ code, line }: { code: string; line: PublicOrderV2["lines"][number] }) {
   const router = useRouter();
   const [pass, setPass] = useState("");
@@ -180,6 +186,12 @@ export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
                   )}
                 </span>
                 <span className={`fbadge fbadge--${l.fulfillment}`}>{FULFILLMENT_LABEL[l.fulfillment]}</span>
+                {l.fulfillment === "delivered" && deliveryNote(o, l.id) && (
+                  <div className="oline__msg">
+                    <strong>Mensaje de Dussets</strong>
+                    <p>{deliveryNote(o, l.id)}</p>
+                  </div>
+                )}
                 {l.fulfillment === "delivered" && !!l.photos?.length && (
                   <div className="oline__photos">
                     <small className="muted">Fotos de tu entrega</small>
