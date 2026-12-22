@@ -8,6 +8,7 @@ import { OVERALL_LABEL, FULFILLMENT_LABEL, PAYMENT_LABEL, nextFulfillment, type 
 import { CURRENCY_EXPONENT, formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import { FinanceTab, type FinanceData } from "./FinanceTab";
 import { ClientsTab, type CrmData } from "./ClientsTab";
+import { DeliveryPhotos, type Photo, type SendPhoto } from "./DeliveryPhotos";
 
 type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" | "commercialCategory" | "itemType" | "robloxKind" | "roblox" | "published" | "availability" | "featured" | "priceOverride" | "delivery"> & {
   image: string | null;
@@ -20,7 +21,7 @@ type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" 
 type QueueItem = Fulfillment & {
   code: string;
   payment: string;
-  line: { name: string; kind: string; quantity: number; recipient: { userId: number; username: string }; robux: { net: number; method: string; gross: number | null; passId: number | null } | null };
+  line: { photos: Photo[]; name: string; kind: string; quantity: number; recipient: { userId: number; username: string }; robux: { net: number; method: string; gross: number | null; passId: number | null } | null };
 };
 type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentMethods" | "reviews" | "faqs" | "settings" | "audit"> & {
   orders: Array<PublicOrderV2 & { email: string | null }>;
@@ -145,6 +146,15 @@ export function AdminPanel() {
     return false;
   };
 
+  const sendPhoto: SendPhoto = async (init, ok) => {
+    setMsg("Guardando…");
+    const r = await fetch("/api/admin/evidence", init).catch(() => null);
+    const j = (await r?.json().catch(() => null)) as { data?: AdminData; message?: string } | null;
+    if (r?.ok && j?.data) setData(j.data);
+    setMsg(r?.ok ? ok : r?.status === 403 ? "Tu sesión del panel se cerró. Vuelve a entrar." : j?.message ?? "No se pudo guardar la foto. Intenta de nuevo.");
+    return !!r?.ok;
+  };
+
   if (!data) return <p className="muted">Cargando panel…</p>;
   const s = data.stats;
 
@@ -160,7 +170,7 @@ export function AdminPanel() {
         <div className="card stat"><strong>{s.queue}</strong><span>En cola de entrega</span></div>
         <div className="card stat"><strong>{s.requiresAction}</strong><span>Requieren acción</span></div>
         <div className="card stat"><strong>{s.awaiting}</strong><span>Pagos pendientes</span></div>
-        <div className="card stat"><strong>{s.productsVerified}/{s.productsTotal}</strong><span>Productos con entrega verificada</span></div>
+        <div className="card stat"><strong>{s.productsVerified}/{s.productsTotal}</strong><span>Productos habilitados</span></div>
         <div className="card stat"><strong>{s.waitingHuman}</strong><span>Conversaciones esperando</span></div>
         <div className="card stat"><strong>{s.pendingReviews}</strong><span>Reseñas por revisar</span></div>
       </div>
@@ -174,9 +184,9 @@ export function AdminPanel() {
       </div>
       {tab === "Finanzas" && <FinanceTab key={JSON.stringify(data.finance.settings)} data={data.finance} act={act} />}
       {tab === "Clientes" && <ClientsTab data={data.crm} act={act} />}
-      {tab === "Cola de entrega" && <QueueTab data={data} act={act} />}
+      {tab === "Cola de entrega" && <QueueTab data={data} act={act} sendPhoto={sendPhoto} />}
       {tab === "Transferencias" && <TransfersTab data={data} act={act} />}
-      {tab === "Pedidos" && <OrdersTab data={data} act={act} />}
+      {tab === "Pedidos" && <OrdersTab data={data} act={act} sendPhoto={sendPhoto} />}
       {tab === "Catálogo" && <CatalogTab data={data} act={act} />}
       {tab === "Juegos" && <GamesTab data={data} act={act} />}
       {tab === "Soporte" && <SupportTab data={data} act={act} />}
@@ -240,7 +250,7 @@ export function AdminPanel() {
 const STEP_LABEL: Record<FulfillmentStatus, string> = { waiting_payment: "", queued: "Volver a cola", requires_action: "Requiere acción", in_progress: "Empezar entrega", delivered: "Marcar entregado", failed: "Marcar fallo", cancelled: "Cancelar" };
 const STEP_ACTION: Partial<Record<FulfillmentStatus, string>> = { queued: "requeue", requires_action: "requires_action", in_progress: "start", delivered: "deliver", failed: "fail", cancelled: "cancel" };
 
-function QueueTab({ data, act }: { data: AdminData; act: Act }) {
+function QueueTab({ data, act, sendPhoto }: { data: AdminData; act: Act; sendPhoto: SendPhoto }) {
   const [notes, setNotes] = useState<Record<string, string>>({});
   if (!data.queue.length) return <p className="muted card panel">No hay entregas pendientes.</p>;
   return (
@@ -256,7 +266,10 @@ function QueueTab({ data, act }: { data: AdminData; act: Act }) {
           <p><strong>{q.line.quantity > 1 ? `${q.line.quantity} × ` : ""}{q.line.name}</strong> → @{q.line.recipient.username} (id {q.line.recipient.userId})</p>
           <p className="muted">{q.instructions}</p>
           {q.evidence.length > 0 && <ul className="queue__ev">{q.evidence.map((e, i) => <li key={i}>{new Date(e.at).toLocaleString("es-CO")} · {e.by}: {e.note}</li>)}</ul>}
-          <textarea placeholder="Evidencia o nota (obligatoria al marcar entregado)" value={notes[q.id] ?? ""} onChange={(e) => setNotes({ ...notes, [q.id]: e.target.value })} aria-label={`Nota para ${q.code}`} />
+          <DeliveryPhotos code={q.code} lineId={q.lineId} photos={q.line.photos} send={sendPhoto}>
+            <textarea placeholder="Nota de la entrega (el cliente la ve)" value={notes[q.id] ?? ""} onChange={(e) => setNotes({ ...notes, [q.id]: e.target.value })} aria-label={`Nota para ${q.code}`} />
+          </DeliveryPhotos>
+          <p className="field__hint">Para marcar entregado agrega una foto (o pega una captura con Ctrl+V) o una nota. El cliente ve las fotos en su pedido cuando lo marcas entregado.</p>
           <div className="btn-row">
             {nextFulfillment(q.status).map((to) => STEP_ACTION[to] && (
               <button key={to} className="mini-btn" onClick={async () => { if (await act({ action: "fulfillment", code: q.code, lineId: q.lineId, step: STEP_ACTION[to], note: notes[q.id] || undefined }, FULFILLMENT_LABEL[to])) setNotes({ ...notes, [q.id]: "" }); }}>
@@ -271,7 +284,7 @@ function QueueTab({ data, act }: { data: AdminData; act: Act }) {
   );
 }
 
-function OrdersTab({ data, act }: { data: AdminData; act: Act }) {
+function OrdersTab({ data, act, sendPhoto }: { data: AdminData; act: Act; sendPhoto: SendPhoto }) {
   const [reason, setReason] = useState<Record<string, string>>({});
   return (
     <div className="table-wrap">
@@ -284,7 +297,7 @@ function OrdersTab({ data, act }: { data: AdminData; act: Act }) {
               <td>{o.email}</td>
               <td>{OVERALL_LABEL[o.status]}</td>
               <td>{PAYMENT_LABEL[o.payment]}</td>
-              <td>{o.lines.map((l) => <div key={l.id}><small>{l.name} → @{l.recipient.username}: {FULFILLMENT_LABEL[l.fulfillment]}</small></div>)}</td>
+              <td>{o.lines.map((l) => <div key={l.id}><small>{l.name} → @{l.recipient.username}: {FULFILLMENT_LABEL[l.fulfillment]}</small>{l.fulfillment === "delivered" && o.payment === "paid" && <DeliveryPhotos code={o.code} lineId={l.id} photos={l.photos ?? []} send={sendPhoto} />}</div>)}</td>
               <td>{formatMoney(o.accepted.totalMinor, o.currency)}</td>
               <td>
                 {o.payment === "paid" ? (

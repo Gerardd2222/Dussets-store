@@ -180,6 +180,19 @@ export function OrderDetail({ order: o }: { order: PublicOrderV2 }) {
                   )}
                 </span>
                 <span className={`fbadge fbadge--${l.fulfillment}`}>{FULFILLMENT_LABEL[l.fulfillment]}</span>
+                {l.fulfillment === "delivered" && !!l.photos?.length && (
+                  <div className="oline__photos">
+                    <small className="muted">Fotos de tu entrega</small>
+                    <div className="dphotos">
+                      {l.photos.map((p, i) => (
+                        <a key={p.id} className="dphotos__item" href={`/api/orders/${o.code}/photos/${p.id}`} target="_blank" rel="noopener">
+                          {/* Foto privada: necesita la sesión, por eso no usa next/image. */}
+                          <img src={`/api/orders/${o.code}/photos/${p.id}`} alt={`Foto ${i + 1} de la entrega de ${l.name}`} loading="lazy" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {l.fulfillment === "requires_action" && l.robux?.method === "gamepass" && <FixPass code={o.code} line={l} />}
                 {l.fulfillment === "requires_action" && !l.robux && (
                   <p className="oline__help"><AlertTriangle size={14} aria-hidden="true" /> Revisa el historial y escríbenos si necesitas ayuda.</p>

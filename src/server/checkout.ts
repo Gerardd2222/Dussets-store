@@ -715,7 +715,9 @@ export async function fulfillmentAction(actor: string, code: string, lineId: str
       fail: "failed",
       cancel: "cancelled",
     };
-    if (input.action === "deliver" && !input.note) throw new DomainError("evidence", "Describe la evidencia de la entrega.", 422);
+    // Para entregar hace falta una nota o al menos una foto.
+    const photos = o.lines.find((l) => l.id === lineId)?.photos?.length ?? 0;
+    if (input.action === "deliver" && !input.note && !photos) throw new DomainError("evidence", "Agrega una foto o escribe una nota de la entrega.", 422);
     setLine(db, o, lineId, map[input.action], "admin", input.note);
     audit(db, actor, "fulfillment." + input.action, `${code}/${lineId}${input.note ? `: ${input.note}` : ""}`);
     if (input.action === "deliver") {

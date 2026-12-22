@@ -560,7 +560,15 @@
 .oline__art img { width: 100%; height: 100%; object-fit: contain; }
 .oline__main { display: grid; min-width: 0; }
 .oline__main small { font-size: 12.5px; }
-.oline .fixpass, .oline__help { grid-column: 1 / -1; }
+.oline .fixpass, .oline__help, .oline__photos { grid-column: 1 / -1; }
+.oline__photos { display: grid; gap: 8px; }
+.dphotos-wrap { display: grid; gap: 10px; }
+.dphotos { display: flex; flex-wrap: wrap; gap: 10px; }
+.dphotos__item { position: relative; width: 96px; height: 96px; }
+.dphotos__item img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-strong); display: block; }
+.dphotos__item button { position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line-strong); background: #111; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.dphotos__add { width: 96px; height: 96px; border-radius: 12px; border: 1px dashed var(--line-strong); background: transparent; color: inherit; font-size: 12px; display: grid; place-content: center; justify-items: center; gap: 6px; cursor: pointer; }
+.dphotos__add:hover { border-color: var(--silver); }
 .oline__help { font-size: 13px; color: var(--warn); display: flex; gap: 6px; align-items: center; }
 .fixpass { display: grid; gap: 8px; font-size: 14px; }
 .fixpass__row { display: flex; gap: 8px; }

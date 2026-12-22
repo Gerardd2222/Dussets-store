@@ -21,7 +21,7 @@ export async function getAdminData() {
     .map((f) => {
       const o = db.orders.find((x) => x.id === f.orderId)!;
       const l = o.lines.find((x) => x.id === f.lineId)!;
-      return { ...f, code: o.code, line: { name: l.name, kind: l.kind, recipient: l.recipient, robux: l.robux ?? null, quantity: l.quantity }, payment: o.payment };
+      return { ...f, code: o.code, line: { name: l.name, kind: l.kind, recipient: l.recipient, robux: l.robux ?? null, quantity: l.quantity, photos: l.photos ?? [] }, payment: o.payment };
     })
     // Miembros primero; el resto en orden de llegada.
     .sort((a, b) => Number(!!b.priority) - Number(!!a.priority));

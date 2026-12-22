@@ -256,6 +256,8 @@ export interface OrderEvent {
 
 export interface OrderLine extends QuoteLine {
   fulfillment: FulfillmentStatus;
+  /** Fotos de la entrega (archivos en .data/evidence). */
+  photos?: Array<{ id: string; at: string }>;
 }
 
 export interface Order {

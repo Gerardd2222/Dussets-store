@@ -303,3 +303,49 @@ test("pagos: pausa de emergencia, revisión de pedidos grandes y tope de pedidos
   const extra = await place(await quote());
   assert.equal(extra.status, 429, "con demasiados pedidos sin pagar no se crean más");
 });
+
+test("fotos de la entrega: solo las sube el equipo y solo las ve el dueño, ya entregado", async () => {
+  const sharp = (await import("sharp")).default;
+  const png = await sharp({ create: { width: 60, height: 40, channels: 3, background: "#08f" } }).png().withExif({ IFD0: { Copyright: "secreto-exif" } }).toBuffer();
+  const C = client(), other = client();
+  assert.equal((await register(C, "fotos")).status, 200);
+  assert.equal((await register(other, "mirón".normalize("NFD").replace(/[^a-z]/g, ""))).status, 200);
+  const { code } = await buy(C, [{ kind: "item", productKey: "blox-fruits/fast-boats", quantity: 1 }], { itemRecipient: "demo_listo" });
+  const q = (await admin.call("/api/admin")).json.queue.find((x) => x.code === code);
+  const upload = async (c, bytes, origin = BASE) => {
+    const body = new FormData();
+    body.set("code", code);
+    body.set("lineId", q.lineId);
+    body.set("photo", new Blob([bytes], { type: "image/png" }), "foto.png");
+    const r = await fetch(`${BASE}/api/admin/evidence`, { method: "POST", body, headers: { origin, cookie: [...c.jar].map(([k, v]) => `${k}=${v}`).join("; ") } });
+    return { status: r.status, json: await r.json().catch(() => null) };
+  };
+  const see = (c, id) => fetch(`${BASE}/api/orders/${code}/photos/${id}`, { headers: { cookie: [...c.jar].map(([k, v]) => `${k}=${v}`).join("; ") } });
+  const step = (s) => admin.call("/api/admin", { action: "fulfillment", code, lineId: q.lineId, step: s });
+
+  assert.equal((await upload(C, png)).status, 403, "el cliente no sube fotos");
+  assert.equal((await upload(admin, png, "https://otro.example")).status, 403, "otro origen no sube fotos");
+  assert.equal((await upload(admin, Buffer.from("<script>alert(1)</script>"))).status, 422, "no es una imagen");
+  await step("start");
+  assert.equal((await step("deliver")).status, 422, "sin nota ni foto no se entrega");
+  const up = await upload(admin, png);
+  assert.equal(up.status, 200, JSON.stringify(up.json?.message));
+  const { id } = up.json.data.queue.find((x) => x.code === code).line.photos[0];
+  assert.equal((await see(C, id)).status, 404, "antes de entregar el cliente no la ve");
+  assert.equal((await see(admin, id)).status, 200);
+  assert.equal((await step("deliver")).status, 200, "con foto basta");
+
+  const mine = await see(C, id);
+  assert.equal(mine.status, 200);
+  assert.equal(mine.headers.get("content-type"), "image/webp");
+  assert.ok(!Buffer.from(await mine.arrayBuffer()).includes("secreto-exif"), "sin metadatos");
+  assert.equal((await see(other, id)).status, 404, "otra cuenta no la ve");
+  assert.equal((await see(client(), id)).status, 404, "sin sesión no se ve");
+  assert.equal((await see(C, "..%2F..%2Fdb")).status, 404);
+  assert.equal((await C.call(`/api/orders/${code}`)).json.order.lines[0].photos.length, 1);
+  for (let i = 0; i < 5; i++) assert.equal((await upload(admin, png)).status, 200);
+  assert.equal((await upload(admin, png)).status, 409, "máximo 6");
+  const del = await fetch(`${BASE}/api/admin/evidence`, { method: "DELETE", headers: { origin: BASE, "content-type": "application/json", cookie: [...admin.jar].map(([k, v]) => `${k}=${v}`).join("; ") }, body: JSON.stringify({ code, lineId: q.lineId, id }) });
+  assert.equal(del.status, 200);
+  assert.equal((await see(C, id)).status, 404, "quitada");
+});
