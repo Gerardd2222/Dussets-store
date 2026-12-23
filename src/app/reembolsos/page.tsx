@@ -42,7 +42,7 @@ export default function Refunds() {
           <p>Escríbenos por el <Link href="/soporte" className="link">chat de soporte</Link> o a {l.email} con el código del pedido (DS-…). Lo revisa una persona con el historial del pedido; escribir no aprueba el reembolso por sí solo. Respondemos en máximo 15 días hábiles.</p>
 
           <h2>Contracargos</h2>
-          <p>Si desconoces un cobro, escríbenos primero: lo resolvemos más rápido que un contracargo con tu banco. Los contracargos sobre pedidos entregados se responden con la evidencia de la entrega.</p>
+          <p>Si desconoces un cobro, escríbenos primero: lo resolvemos más rápido que un contracargo con tu banco. Los contracargos sobre pedidos entregados se responden con las pruebas de la compra y de la entrega: comprobante firmado, fechas, cuenta de Roblox que recibió y fotos.</p>
         </article>
       </div>
     </div>

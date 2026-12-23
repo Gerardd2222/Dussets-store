@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Coins, Copy, CreditCard, Loader2, PackageCheck, RefreshCw, Star, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { Check, Coins, Copy, CreditCard, FileText, Loader2, PackageCheck, RefreshCw, Star, AlertTriangle } from "lucide-react";
 import Image from "next/image";
 import { apiFetch } from "@/features/store/StoreProvider";
 import type { PublicOrderV2 } from "@/server/checkout";
@@ -19,6 +20,8 @@ const EVENT_TEXT: Record<string, string> = {
   attempt_created: "Intento de pago iniciado",
   pending: "Pago pendiente",
   paid: "Pago confirmado por el proveedor",
+  chargeback: "Tu banco abrió una disputa por este pago",
+  review: "En revisión de seguridad",
   failed: "Pago fallido",
   expired: "Pago vencido",
   amount_mismatch: "Aviso del proveedor con importe distinto: no se aceptó",
@@ -191,6 +194,7 @@ export function OrderDetail({ order: o, discordUrl }: { order: PublicOrderV2; di
             </>
           )}
           {err && <p className="field__error" role="alert">{err}</p>}
+          {!canPay && <Link href={`/cuenta/pedidos/${o.code}/comprobante`} className="btn btn--secondary btn--sm"><FileText size={14} aria-hidden="true" /> {o.signed ? "Ver comprobante firmado" : "Ver comprobante"}</Link>}
           {o.attempts.length > 0 && (
             <details className="odsec__attempts">
               <summary>Intentos de pago ({o.attempts.length})</summary>

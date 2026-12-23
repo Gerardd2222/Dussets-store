@@ -349,3 +349,60 @@ test("fotos de la entrega: solo las sube el equipo y solo las ve el dueño, ya e
   assert.equal(del.status, 200);
   assert.equal((await see(C, id)).status, 404, "quitada");
 });
+
+test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo para el equipo y bloqueo", async () => {
+  const C = client();
+  assert.equal((await register(C, "firma")).status, 200);
+  const quote = async (net) => (await C.call("/api/checkout/quote", { currency: "USD", country: "GL", lines: [{ kind: "robux", net, method: "group", recipientUsername: "demo_listo" }] })).json.quote;
+  const signature = { name: "Persona De Prueba", accept: true, strokes: [[[50, 100], [200, 60], [350, 140], [500, 80]]] };
+  const place = (q, sig) => C.call("/api/checkout/order", { quoteId: q.id, paymentMethod: "paypal", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID(), signature: sig });
+
+  // 1) El límite de clientes nuevos se avisa en la cotización y el servidor lo exige.
+  const big = await quote(5000);
+  assert.equal(big.methods.find((m) => m.method === "paypal").available, false);
+  assert.equal((await place(big, signature)).status, 409);
+
+  // 2) Sin firma (o con un garabato vacío, o sin apellido) no hay pedido.
+  const q = await quote(1000);
+  assert.equal(q.methods.find((m) => m.method === "paypal").needsSignature, true);
+  assert.equal((await place(q, null)).status, 422);
+  assert.equal((await place(q, { ...signature, strokes: [[[1, 1]]] })).status, 422);
+  assert.equal((await place(q, { ...signature, name: "Persona" })).status, 422);
+  const o = await place(q, signature);
+  assert.equal(o.status, 200, o.text);
+  // Dos cotizaciones abiertas no se saltan el límite: ya van 1.000 y otros 1.500 lo pasan.
+  assert.equal((await place(await quote(1500), signature)).status, 409);
+  const code = o.json.code;
+  assert.equal((await C.call(`/api/test-provider/${o.json.redirectUrl.split("/").pop()}`, { outcome: "succeeded" })).status, 200);
+
+  // 3) Comprobante para el dueño; pruebas (con IP) solo para el equipo.
+  const receipt = await C.call(`/cuenta/pedidos/${code}/comprobante`);
+  assert.match(receipt.text, /Persona De Prueba/);
+  assert.ok(!receipt.text.includes("Dirección IP"));
+  const other = client();
+  await register(other, "curioso");
+  assert.ok(!(await other.call(`/cuenta/pedidos/${code}/comprobante`)).text.includes("Persona De Prueba"));
+  assert.ok(!(await C.call(`/admin/pruebas/${code}`)).text.includes("Persona De Prueba"));
+  assert.match((await admin.call(`/admin/pruebas/${code}`)).text, /Dirección IP/);
+  // El cliente nunca recibe su IP ni los trazos en los datos del pedido.
+  assert.ok(!(await C.call(`/api/orders/${code}`)).text.includes("strokes"));
+
+  // 4) Queda para revisar; con contracargo no se entrega, no se reembolsa y el cliente no puede comprar.
+  const line = (await admin.call("/api/admin")).json.queue.find((x) => x.code === code);
+  assert.match(line.review, /contracargos/);
+  assert.equal((await C.call("/api/admin", { action: "chargeback", code, note: "intento del cliente" })).status, 403);
+  assert.equal((await admin.call("/api/admin", { action: "chargeback", code, note: "Aviso de prueba" })).status, 200);
+  assert.equal((await admin.call("/api/admin", { action: "fulfillment", code, lineId: line.lineId, step: "start" })).status, 409);
+  const again = await C.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 500, method: "group", recipientUsername: "demo_listo" }] });
+  assert.equal(again.status, 403);
+  assert.ok(!(await C.call(`/api/orders/${code}`)).text.includes("Aviso de prueba"), "la nota interna no la ve el cliente");
+
+  // 5) Otra cuenta que entrega al mismo usuario de Roblox no puede usar ese medio; al ganar la disputa, sí.
+  const same = async () => (await other.call("/api/checkout/quote", { currency: "USD", country: "GL", lines: [{ kind: "robux", net: 500, method: "group", recipientUsername: "demo_listo" }] })).json.quote.methods.find((m) => m.method === "paypal").available;
+  assert.equal(await same(), false);
+  assert.equal((await admin.call("/api/admin", { action: "chargebackResult", code, result: "won" })).status, 200);
+  assert.equal(await same(), true);
+  const uidC = (await admin.call("/api/admin")).json.crm.customers.find((x) => x.name === `firma_${uid}`).id;
+  assert.equal((await admin.call("/api/admin", { action: "blockUser", userId: uidC, blocked: false })).status, 200);
+  assert.ok((await quote(500)).id);
+});

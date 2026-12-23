@@ -37,6 +37,7 @@ export default function Terms() {
 
           <h2>5. Pagos</h2>
           <p>Los pagos con tarjeta, PSE, Nequi y otros medios los procesa una pasarela autorizada (Wompi, Mercado Pago o dLocal Go): nosotros no vemos los datos de tu tarjeta. Un pedido se marca como pagado solo cuando la pasarela nos lo confirma (o, en la transferencia directa, cuando verificamos el ingreso en nuestra cuenta). Un pedido sin pagar vence sin cobro.</p>
+          <p>Con algunos medios, como la tarjeta, te pedimos firmar un comprobante antes de pagar y aplicamos un límite a las primeras compras. Es para confirmar que quien compra es el titular o tiene su permiso.</p>
 
           <h2>6. Entrega</h2>
           <ul>
@@ -50,7 +51,7 @@ export default function Terms() {
           <p>Puedes cancelar un pedido sin pagar en cualquier momento. Una vez pagado, puedes retractarte dentro de los 5 días hábiles siguientes mientras la entrega no haya comenzado; después, por tratarse de bienes digitales entregados a tu cuenta, no aplica el retracto. Si no podemos entregar, te devolvemos el dinero. Detalles en la <Link href="/reembolsos" className="link">política de reembolsos</Link>.</p>
 
           <h2>8. Usos no permitidos</h2>
-          <p>No se permite comprar con medios de pago ajenos sin autorización, usar cuentas robadas, automatizar compras, intentar evadir los controles de seguridad ni abrir contracargos sobre pedidos entregados. Podemos cancelar pedidos y cuentas involucrados en fraude y reportarlo a las autoridades y a la pasarela.</p>
+          <p>No se permite comprar con medios de pago ajenos sin autorización, usar cuentas robadas, automatizar compras, intentar evadir los controles de seguridad ni abrir contracargos sobre pedidos entregados. Si se abre un contracargo, detenemos la entrega pendiente, respondemos con las pruebas del pedido y pausamos las compras de la cuenta mientras se resuelve. Esto no limita tu derecho a reclamar un cobro que no reconoces o un pedido que no recibiste. Podemos cancelar pedidos y cuentas involucrados en fraude y reportarlo a las autoridades y a la pasarela.</p>
 
           <h2>9. Reclamos</h2>
           <p>Escríbenos por el <Link href="/soporte" className="link">chat de soporte</Link> o a {l.email} con el código de tu pedido. Respondemos en máximo 15 días hábiles. Si no quedas conforme, puedes acudir a la Superintendencia de Industria y Comercio.</p>

@@ -73,6 +73,8 @@ export interface Customer {
   note: string;
   tags: string[];
   noteUpdatedAt: string | null;
+  /** Motivo del bloqueo (no puede comprar), o null. */
+  blocked?: string | null;
   orders: Array<Omit<CrmOrderIn, "recipients" | "demo">>;
   conversations: CrmConversationIn[];
 }

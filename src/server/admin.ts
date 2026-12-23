@@ -15,13 +15,13 @@ import { crmData } from "./crm.ts";
 export async function getAdminData() {
   await sweepExpired();
   const db = await readDb();
-  const orders = db.orders.slice(0, 200).map((o) => ({ ...publicOrder(o, db), email: db.users.find((u) => u.id === o.userId)?.email ?? null }));
+  const orders = db.orders.slice(0, 200).map((o) => ({ ...publicOrder(o, db), email: db.users.find((u) => u.id === o.userId)?.email ?? null, chargeback: o.chargeback ?? null }));
   const queue = db.fulfillments
     .filter((f) => f.status !== "delivered" && f.status !== "cancelled")
     .map((f) => {
       const o = db.orders.find((x) => x.id === f.orderId)!;
       const l = o.lines.find((x) => x.id === f.lineId)!;
-      return { ...f, code: o.code, line: { name: l.name, kind: l.kind, recipient: l.recipient, robux: l.robux ?? null, quantity: l.quantity, photos: l.photos ?? [] }, payment: o.payment };
+      return { ...f, code: o.code, line: { name: l.name, kind: l.kind, recipient: l.recipient, robux: l.robux ?? null, quantity: l.quantity, photos: l.photos ?? [] }, payment: o.payment, chargeback: !!o.chargeback && o.chargeback.status !== "won" };
     })
     // Miembros primero; el resto en orden de llegada.
     .sort((a, b) => Number(!!b.priority) - Number(!!a.priority));
@@ -251,13 +251,16 @@ export const paymentSafetySchema = z.object({
   pausedReason: z.string().trim().max(160).nullable(),
   reviewAboveRobux: z.number().int().min(1_000).max(1_000_000),
   maxUnpaidPerDay: z.number().int().min(1).max(50),
+  riskyNewMaxRobux: z.number().int().min(200).max(100_000).optional(),
+  dlocalFxBps: z.number().int().min(0).max(1_500).optional(),
 });
 
 /** Pausa de emergencia y reglas antifraude de los pagos. */
 export async function updatePaymentSafety(input: z.infer<typeof paymentSafetySchema>, actor: string) {
   return mutateDb((db) => {
     const was = db.settings.payments?.paused;
-    db.settings.payments = { ...input, pausedReason: input.pausedReason || null };
+    // Lo que no venga en la petición conserva su valor.
+    db.settings.payments = { ...db.settings.payments, ...input, pausedReason: input.pausedReason || null };
     audit(db, actor, input.paused !== was ? (input.paused ? "payments.paused" : "payments.resumed") : "payments.rules", JSON.stringify(input));
   });
 }

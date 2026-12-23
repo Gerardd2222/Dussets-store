@@ -42,11 +42,15 @@ function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => voi
     <section className={s.card} aria-label={`Ficha de ${c.name}`}>
       <header className={s.sectionHead}>
         <div>
-          <h3>{c.name} {c.plus && <span className={s.pill}>Plus</span>} <span className={s.pill}>{c.level}</span></h3>
+          <h3>{c.name} {c.plus && <span className={s.pill}>Plus</span>} <span className={s.pill}>{c.level}</span> {c.blocked && <span className={s.pill}>Bloqueado</span>}</h3>
           <p className={s.muted}>{c.email || "—"} · cliente desde {when(c.createdAt)}{c.roblox.length ? ` · Roblox: ${c.roblox.join(", ")}` : ""}</p>
         </div>
-        <button type="button" className={s.ghost} onClick={onClose}>Cerrar</button>
+        <div className={s.inline}>
+          <button type="button" className={s.ghost} onClick={() => { if (c.blocked || confirm(`¿Bloquear a ${c.name}? No podrá hacer pedidos ni pagar.`)) void act({ action: "blockUser", userId: c.id, blocked: !c.blocked }, c.blocked ? "Cliente desbloqueado" : "Cliente bloqueado"); }}>{c.blocked ? "Desbloquear" : "Bloquear compras"}</button>
+          <button type="button" className={s.ghost} onClick={onClose}>Cerrar</button>
+        </div>
       </header>
+      {c.blocked && <p className={s.muted}>No puede comprar. Motivo: {c.blocked}</p>}
 
       <div className={s.kpis}>
         <div><p className={s.label}>Gastado</p><p className={s.mid}>{cop(c.spentCop)}</p>{other(c) && <small className={s.muted}>+ {other(c)}</small>}</div>

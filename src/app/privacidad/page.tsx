@@ -29,6 +29,7 @@ export default function Privacy() {
             <li><strong>Pedidos:</strong> el usuario de Roblox que recibe (y su identificador público), los productos, cantidades, importes, moneda, país y método de pago elegido.</li>
             <li><strong>Pagos:</strong> los procesa la pasarela (Wompi, Mercado Pago o dLocal Go). Nosotros solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
             <li><strong>Transferencia directa:</strong> la referencia del comprobante y el nombre o celular desde el que transferiste, para comprobar el pago.</li>
+            <li><strong>Prueba de la compra:</strong> la dirección IP y el navegador desde los que haces el pedido y, con medios como la tarjeta, tu nombre y tu firma en el comprobante. Los usamos para prevenir fraudes y los compartimos con la pasarela o el banco solo si hay una disputa por ese pago.</li>
             <li><strong>Soporte:</strong> los mensajes que nos escribes en el chat.</li>
             <li><strong>Seguridad:</strong> la dirección IP y la fecha de intentos de acceso y de acciones sensibles, para prevenir fraudes.</li>
           </ul>
@@ -58,7 +59,7 @@ export default function Privacy() {
           <h2>5. Cuánto tiempo los guardamos</h2>
           <ul>
             <li>Cuenta: mientras la tengas activa. Puedes eliminarla cuando quieras (ver punto 7).</li>
-            <li>Pedidos, pagos y reembolsos: 10 años, porque la ley comercial obliga a conservar los soportes contables. Si eliminas tu cuenta se conservan sin tus datos de contacto.</li>
+            <li>Pedidos, pagos y reembolsos: 10 años, porque la ley comercial obliga a conservar los soportes contables. Si eliminas tu cuenta se conservan sin tus datos de contacto; el comprobante firmado se guarda como prueba de la compra.</li>
             <li>Mensajes de soporte: hasta que elimines tu cuenta.</li>
             <li>Registros de seguridad: hasta 1 año. Copias de seguridad cifradas: 30 días.</li>
           </ul>

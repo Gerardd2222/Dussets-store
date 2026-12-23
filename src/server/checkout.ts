@@ -45,6 +45,11 @@ import {
 } from "./domain/lifecycle.ts";
 import { PAYMENT_METHOD_IDS, type CountryCode, type PaymentMethodId } from "./domain/catalogSeed.ts";
 
+import { assertNotBlocked, chargebackRecipients } from "./chargebacks.ts";
+import { LEGAL_UPDATED } from "./legal.ts";
+import { DEFAULT_RISKY_NEW_MAX } from "./store.ts";
+import { isDrawnSignature, isFullName, isRiskyMethod, MAX_SIGNATURE_POINTS, newCustomerBlock, SIGNATURE_BOX, SIGNATURE_STATEMENTS, SIGNATURE_VERSION } from "./domain/paymentRisk.ts";
+
 const now = () => new Date().toISOString();
 
 function event(o: Order, e: Omit<OrderEvent, "at">) {
@@ -79,7 +84,25 @@ export const quoteSchema = z.object({
 
 export type QuoteInput = z.infer<typeof quoteSchema>;
 
-async function feeOptions(db: Db, country: CountryCode, currency: CurrencyCode, base: number): Promise<FeeOption[]> {
+/**
+ * Por qué este cliente no puede usar un medio que permite contracargos, o null si puede:
+ * los clientes nuevos tienen un máximo diario y una cuenta de Roblox con un contracargo previo no se acepta.
+ */
+function riskBlock(db: Db, userId: string, p: { method: PaymentMethodId; country: CountryCode; currency: CurrencyCode; amountMinor: number; recipients: number[] }): string | null {
+  if (!isRiskyMethod(p.method, p.country)) return null;
+  const flagged = chargebackRecipients(db);
+  if (p.recipients.some((id) => flagged.has(id))) return "No disponible para este pedido. Usa otro medio de pago.";
+  const mine = db.orders.filter((o) => o.userId === userId);
+  const recent = mine.filter((o) => isRiskyMethod(o.accepted.paymentMethod, o.country) && !o.cancelledAt && (o.payment === "paid" || o.payment === "pending") && Date.now() - Date.parse(o.createdAt) < 86_400_000);
+  return newCustomerBlock({
+    completed: mine.filter((o) => o.payment === "paid" && !o.chargeback && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length,
+    used: recent.reduce((s, o) => s + robuxValue(db, o), 0),
+    value: robuxValueOf(db, p.currency, p.amountMinor),
+    max: db.settings.payments?.riskyNewMaxRobux ?? DEFAULT_RISKY_NEW_MAX,
+  });
+}
+
+async function feeOptions(db: Db, userId: string, country: CountryCode, currency: CurrencyCode, base: number, recipients: number[]): Promise<FeeOption[]> {
   const methods = await listAllMethods({ country, currency, amountMinor: base });
   const out: FeeOption[] = [];
   for (const m of methods) {
@@ -87,17 +110,24 @@ async function feeOptions(db: Db, country: CountryCode, currency: CurrencyCode, 
       out.push({ method: m.method, name: m.name, available: false, reason: m.reason, feeMinor: 0, totalMinor: base });
       continue;
     }
+    const blocked = riskBlock(db, userId, { method: m.method, country, currency, amountMinor: base, recipients });
+    if (blocked) {
+      out.push({ method: m.method, name: m.name, available: false, reason: blocked, feeMinor: 0, totalMinor: base });
+      continue;
+    }
     const { feeMinor } = await providerForMethod(m.method).quoteFees(m.method, base, currency);
-    out.push({ method: m.method, name: m.name, available: true, feeMinor, totalMinor: base + feeMinor });
+    out.push({ method: m.method, name: m.name, available: true, feeMinor, totalMinor: base + feeMinor, needsSignature: isRiskyMethod(m.method, country) });
   }
-  void db;
-  return out;
+  // Los medios sin contracargos van primero: el primero disponible queda elegido por defecto.
+  const rank = (f: FeeOption) => (f.available ? (f.needsSignature ? 1 : 0) : 2);
+  return out.sort((a, b) => rank(a) - rank(b));
 }
 
 /** Calcula todo en el servidor. El navegador solo manda qué quiere; nunca precios ni totales. */
 export async function createQuote(userId: string, input: QuoteInput): Promise<Quote> {
   const currency = input.currency as CurrencyCode;
   const db = await readDb();
+  assertNotBlocked(db, userId);
   const lines: QuoteLine[] = [];
   const hasItems = input.lines.some((l) => l.kind === "item");
   let itemRecipient: RobloxRecipient | null = null;
@@ -218,7 +248,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     discountReason,
     promoCode: discountReason === "promo" ? promo!.code : null,
     balanceAvailableMinor: availableIn(db.ledger, userId, currency),
-    methods: await feeOptions(db, input.country, currency, subtotal - discount),
+    methods: await feeOptions(db, userId, input.country, currency, subtotal - discount, lines.filter((l) => l.kind !== "membership").map((l) => l.recipient.userId)),
   };
   await mutateDb((d) => {
     d.quotes.unshift(quote);
@@ -235,6 +265,20 @@ export const placeOrderSchema = z.object({
   useBalance: z.boolean(),
   acceptTerms: z.literal(true, { message: "Acepta las condiciones para continuar" }),
   idempotencyKey: z.string().uuid(),
+  /** Comprobante firmado: obligatorio con los medios que permiten contracargos. */
+  signature: z
+    .object({
+      name: z.string().trim().min(5, "Escribe tu nombre y apellido.").max(80).refine(isFullName, "Escribe tu nombre y apellido."),
+      strokes: z
+        .array(z.array(z.tuple([z.number().int().min(0).max(SIGNATURE_BOX.width), z.number().int().min(0).max(SIGNATURE_BOX.height)])).min(1).max(MAX_SIGNATURE_POINTS))
+        .min(1, "Firma en el recuadro.")
+        .max(80)
+        .refine((s) => s.reduce((n, x) => n + x.length, 0) <= MAX_SIGNATURE_POINTS, "La firma es demasiado larga. Bórrala e intenta de nuevo.")
+        .refine(isDrawnSignature, "Firma en el recuadro."),
+      accept: z.literal(true, { message: "Acepta lo que vas a firmar para continuar." }),
+    })
+    .nullable()
+    .optional(),
 });
 
 /** Vuelve a leer en Roblox cada pase de las líneas Gamepass. Si algo cambió, no se cobra. */
@@ -250,7 +294,7 @@ async function recheckRobuxLines(lines: QuoteLine[]): Promise<void> {
   }
 }
 
-export async function placeOrder(userId: string, input: z.infer<typeof placeOrderSchema>, origin: string) {
+export async function placeOrder(userId: string, input: z.infer<typeof placeOrderSchema>, origin: string, client: Order["client"] = null): Promise<{ code: string; redirectUrl: string }> {
   // Idempotencia: la misma clave devuelve el mismo pedido sin cobrar otra vez.
   const db0 = await readDb();
   const existing = db0.orders.find((o) => o.idempotencyKey === input.idempotencyKey);
@@ -259,6 +303,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     return resumePayment(userId, existing.code, origin);
   }
   assertPaymentsOpen(db0);
+  assertNotBlocked(db0, userId);
   const unpaid = db0.orders.filter((o) => o.userId === userId && o.payment === "pending" && !o.cancelledAt && Date.now() - Date.parse(o.createdAt) < 86_400_000).length;
   if (unpaid >= (db0.settings.payments?.maxUnpaidPerDay ?? 5)) {
     throw new DomainError("too_many_unpaid", "Tienes varios pedidos sin pagar. Paga o cancela alguno en Mis pedidos antes de hacer otro.", 429);
@@ -268,6 +313,9 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
   if (Date.parse(quote.expiresAt) < Date.now()) throw new DomainError("quote_expired", "La cotización venció. Revisamos los precios de nuevo.", 409);
   const fee = quote.methods.find((m) => m.method === input.paymentMethod);
   if (!fee || !fee.available) throw new DomainError("paymentMethod", fee?.reason ?? "Ese método no está disponible.", 409);
+  const risky = isRiskyMethod(fee.method, quote.country);
+  // Con saldo suficiente para todo no hay cobro ni contracargo posible, pero la firma se pide igual: el total final se sabe al crear el pedido.
+  if (risky && !input.signature) throw new DomainError("signature", "Firma el comprobante para pagar con este medio.", 422);
   // El código se revisa otra vez al pedir: pudo vencer o usarse en otra compra desde la cotización.
   if (quote.promoCode) {
     const r = checkPromo(db0.settings.promos ?? [], quote.promoCode, db0.users.find((u) => u.id === userId)?.promosUsed ?? []);
@@ -278,6 +326,10 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
 
   const result = await mutateDb((db) => {
     if (db.orders.some((o) => o.idempotencyKey === input.idempotencyKey)) return { retry: true as const };
+    assertNotBlocked(db, userId);
+    // El límite se revisa otra vez aquí: varias cotizaciones abiertas no pueden saltárselo.
+    const blocked = riskBlock(db, userId, { method: fee.method, country: quote.country, currency: quote.currency, amountMinor: quote.subtotalMinor - quote.discountMinor, recipients: quote.lines.filter((l) => l.kind !== "membership").map((l) => l.recipient.userId) });
+    if (blocked) throw new DomainError("paymentMethod", blocked, 409);
     // Las verificaciones se consumen aquí, dentro de la misma escritura: dos pedidos no pueden usar la misma.
     for (const l of quote.lines) {
       if (l.robux?.verificationId) {
@@ -292,7 +344,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     }
     const base = quote.subtotalMinor - quote.discountMinor;
     const available = availableIn(db.ledger, userId, quote.currency);
-    const balanceApplied = input.useBalance ? Math.min(available, base + fee.feeMinor) : 0;
+    const balanceApplied = input.useBalance ? Math.max(0, Math.min(available, base + fee.feeMinor)) : 0;
     const total = base + fee.feeMinor - balanceApplied;
     let code = newOrderCode();
     while (db.orders.some((o) => o.code === code)) code = newOrderCode();
@@ -319,7 +371,10 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
         totalMinor: total,
         paymentMethod: fee.method,
         paymentMethodName: fee.name,
+        termsVersion: LEGAL_UPDATED,
       },
+      signature: risky && input.signature ? { at: t, name: input.signature.name, strokes: input.signature.strokes, version: SIGNATURE_VERSION, statements: [...SIGNATURE_STATEMENTS] } : null,
+      client: client ? { ip: client.ip, userAgent: client.userAgent.slice(0, 300) } : null,
       lines: quote.lines.map((l) => ({ ...structuredClone(l), fulfillment: "waiting_payment" as FulfillmentStatus })),
       payment: "pending",
       paymentExpiresAt: new Date(Date.now() + db.settings.paymentTtlMinutes * 60_000).toISOString(),
@@ -342,7 +397,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     }
     return { retry: false as const, order, paidWithBalance: false };
   });
-  if (result.retry) return placeOrder(userId, input, origin);
+  if (result.retry) return placeOrder(userId, input, origin, client);
   if (result.paidWithBalance) return { code: result.order.code, redirectUrl: `/cuenta/pedidos/${result.order.code}` };
   return startAttempt(result.order.id, origin);
 }
@@ -362,14 +417,17 @@ async function startAttempt(orderId: string, origin: string) {
   const attemptId = newId("pa_");
   // Transferencia directa: el cliente necesita más tiempo (abrir su app, transferir y avisar).
   const manual = provider.id === "manual";
-  const ttlMs = manual ? (db.settings.manualTransfer?.payHours ?? 6) * 3_600_000 : db.settings.paymentTtlMinutes * 60_000;
-  if (manual) {
+  // Efectivo: hay que ir a pagar a un punto (Efecty, OXXO…).
+  const cash = order.accepted.paymentMethod === "dlocalgo_cash";
+  const long = manual || cash;
+  const ttlMs = manual ? (db.settings.manualTransfer?.payHours ?? 6) * 3_600_000 : cash ? 48 * 3_600_000 : db.settings.paymentTtlMinutes * 60_000;
+  if (long) {
     await mutateDb((d) => {
       const o = d.orders.find((x) => x.id === orderId)!;
       o.paymentExpiresAt = new Date(Date.now() + ttlMs).toISOString();
     });
   }
-  const expiresAt = new Date(manual ? Date.now() + ttlMs : Math.min(Date.parse(order.paymentExpiresAt), Date.now() + ttlMs)).toISOString();
+  const expiresAt = new Date(long ? Date.now() + ttlMs : Math.min(Date.parse(order.paymentExpiresAt), Date.now() + ttlMs)).toISOString();
   const user = db.users.find((u) => u.id === order.userId);
   let created;
   try {
@@ -428,6 +486,7 @@ export async function resumePayment(userId: string, code: string, origin: string
   if (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded") return { code, redirectUrl: `/cuenta/pedidos/${code}` };
   if (o.cancelledAt) throw new DomainError("cancelled", "Cancelaste este pedido. Haz uno nuevo para comprar.", 409);
   assertPaymentsOpen(db);
+  assertNotBlocked(db, userId);
   const active = db.attempts.find((a) => a.orderId === o.id && (a.status === "pending" || a.status === "created") && Date.parse(a.expiresAt) > Date.now());
   if (active) {
     // Mismo intento activo: se vuelve a la misma página de pago, sin crear otro cobro.
@@ -451,17 +510,23 @@ export async function resumePayment(userId: string, code: string, origin: string
 // ---------- Resultado del pago (webhook firmado o consulta al proveedor) ----------
 
 /** Valor del pedido en Robux a precio de Grupo (igual para todas las monedas). */
-function robuxValue(db: Db, o: Order): number {
-  const p = db.settings.robuxPricing[o.currency];
+function robuxValueOf(db: Db, currency: CurrencyCode, minor: number): number {
+  const p = db.settings.robuxPricing[currency];
   const per1000 = p ? basePer1000("group", p) : 0;
-  return per1000 > 0 ? Math.round((o.accepted.totalMinor + o.accepted.balanceAppliedMinor) * 1000 / per1000) : 0;
+  return per1000 > 0 ? Math.round((minor * 1000) / per1000) : 0;
 }
+const robuxValue = (db: Db, o: Order): number => robuxValueOf(db, o.currency, o.accepted.totalMinor + o.accepted.balanceAppliedMinor);
 
 function reviewReason(db: Db, o: Order, buyer: Db["users"][number] | undefined): string | null {
+  const flagged = chargebackRecipients(db);
+  const recipient = o.lines.find((l) => l.kind !== "membership" && flagged.has(l.recipient.userId))?.recipient.username;
+  if (recipient) return `@${recipient} recibió antes un pedido con contracargo`;
   const rules = db.settings.payments;
   const value = robuxValue(db, o);
   if (rules?.reviewAboveRobux && value >= rules.reviewAboveRobux) return `Monto alto (equivale a ${value.toLocaleString("es-CO")} Robux)`;
   if (buyer && Date.now() - Date.parse(buyer.createdAt) < 86_400_000 && value >= Math.min(5_000, rules?.reviewAboveRobux ?? 5_000)) return `Cuenta creada hace menos de 24 horas y pedido de ${value.toLocaleString("es-CO")} Robux`;
+  // Aunque sea pequeño: con estos medios el dinero se puede devolver después de entregar.
+  if (isRiskyMethod(o.accepted.paymentMethod, o.country)) return `Pago con un medio que permite contracargos (${o.accepted.paymentMethodName})`;
   return null;
 }
 
@@ -694,6 +759,9 @@ export async function fulfillmentAction(actor: string, code: string, lineId: str
   const line = o0.lines.find((l) => l.id === lineId);
   if (!line) throw new DomainError("not_found", "Línea no encontrada.", 404);
   if (o0.payment !== "paid") throw new DomainError("payment", "Solo se entrega un pedido pagado.", 409);
+  if (o0.chargeback && o0.chargeback.status !== "won" && (input.action === "start" || input.action === "deliver")) {
+    throw new DomainError("chargeback", "Este pedido tiene un contracargo: no lo entregues hasta que se resuelva.", 409);
+  }
   // Antes de ejecutar una entrega por Gamepass se vuelve a leer el pase en Roblox.
   let recheckNote: string | undefined;
   if (input.action === "start" && line.robux?.method === "gamepass" && line.robux.passId) {
@@ -796,6 +864,7 @@ export async function refundOrder(actor: string, code: string, reason: string, o
   const o = db.orders.find((x) => x.code === code);
   if (!o) throw new DomainError("not_found", "Pedido no encontrado.", 404);
   if (o.payment !== "paid") throw new DomainError("payment", "Solo se reembolsa un pedido pagado.", 409);
+  if (o.chargeback && o.chargeback.status !== "won") throw new DomainError("chargeback", "Este pedido tiene un contracargo: el banco ya está devolviendo el dinero. Si lo reembolsas, lo pagas dos veces.", 409);
   const attempt = db.attempts.find((a) => a.orderId === o.id && a.status === "succeeded");
   await mutateDb((d) => {
     const x = d.orders.find((y) => y.id === o.id)!;
@@ -886,6 +955,7 @@ export function publicOrder(o: Order, db: Db) {
     attempts,
     rewards: db.ledger.filter((e) => e.orderId === o.id).map((e) => ({ kind: e.kind, unit: e.unit, amount: e.amount, status: e.status, note: e.note })),
     reviewed: o.reviewed,
+    signed: o.signature ? { name: o.signature.name, at: o.signature.at } : null,
   };
 }
 export type PublicOrderV2 = ReturnType<typeof publicOrder>;

@@ -8,6 +8,7 @@ import { AlertTriangle, ArrowRight, Check, Coins, Loader2, Lock, RefreshCw } fro
 import { RobloxAvatar, RobloxUserLookup } from "@/components/roblox/RobloxUserLookup";
 import { apiFetch, useStore, type CartLine } from "@/features/store/StoreProvider";
 import { LoginForm } from "@/components/account/LoginForm";
+import { EMPTY_SIGNATURE, SignatureBox, signatureReady, type SignatureValue } from "./SignatureBox";
 import { Money } from "@/components/ui/Money";
 import { formatRobux } from "@/server/domain/money";
 import type { Quote } from "@/server/store";
@@ -81,6 +82,7 @@ export function CheckoutFlow() {
   const [method, setMethod] = useState<string | null>(null);
   const [useBalance, setUseBalance] = useState(false);
   const [terms, setTerms] = useState(false);
+  const [signature, setSignature] = useState<SignatureValue>(EMPTY_SIGNATURE);
   const [placing, setPlacing] = useState(false);
   const [placeErr, setPlaceErr] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -132,12 +134,14 @@ export function CheckoutFlow() {
   const balanceUse = quote && useBalance ? Math.min(quote.balanceAvailableMinor, base + (fee?.feeMinor ?? 0)) : 0;
   const total = quote && fee ? base + fee.feeMinor - balanceUse : null;
 
+  const unsigned = !!fee?.needsSignature && !signatureReady(signature);
+
   const place = async () => {
     if (!quote || !method) return;
     setPlacing(true);
     setPlaceErr(null);
     try {
-      const d = await apiFetch<{ code: string; redirectUrl: string }>("/api/checkout/order", { quoteId: quote.id, paymentMethod: method, useBalance, acceptTerms: terms, idempotencyKey: idem.current });
+      const d = await apiFetch<{ code: string; redirectUrl: string }>("/api/checkout/order", { quoteId: quote.id, paymentMethod: method, useBalance, acceptTerms: terms, idempotencyKey: idem.current, signature: fee?.needsSignature ? { ...signature, name: signature.name.trim() } : null });
       clearCart();
       router.push(d.redirectUrl);
     } catch (e) {
@@ -254,9 +258,10 @@ export function CheckoutFlow() {
                 </label>
               ))}
             </div>
-            <p className="muted co__hint">Modo de prueba: no se cobra dinero real. La pasarela definitiva se conectará en la siguiente fase.</p>
+            {!catalog.commerceEnabled && <p className="muted co__hint">Modo de prueba: no se cobra dinero real.</p>}
           </section>
         )}
+        {quote && fee?.needsSignature && <SignatureBox value={signature} onChange={setSignature} />}
       </div>
 
       <aside className="co__side">
@@ -289,10 +294,11 @@ export function CheckoutFlow() {
               {expired ? (
                 <button type="button" className="btn btn--secondary btn--block" onClick={requestQuote}><RefreshCw size={16} aria-hidden="true" /> Actualizar precios</button>
               ) : (
-                <button type="button" className="btn btn--primary btn--block" disabled={!terms || !method || placing || total == null} onClick={place}>
+                <button type="button" className="btn btn--primary btn--block" disabled={!terms || !method || placing || total == null || unsigned} onClick={place}>
                   {placing ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />} Pagar {total != null ? <Money minor={total} currency={quote.currency} /> : ""}
                 </button>
               )}
+              {unsigned && !expired && <p className="muted co__hint">Falta firmar el comprobante: tu nombre y apellido, la firma y la casilla.</p>}
               {placeErr && <p className="field__error" role="alert">{placeErr}</p>}
               <p className="muted co__hint"><Check size={13} aria-hidden="true" /> Guardamos una copia de lo que aceptas. El total lo calcula el servidor.</p>
             </>

@@ -1,3 +1,4 @@
+import type { Stroke } from "./domain/paymentRisk.ts";
 import type { Session } from "./sessions.ts";
 import { ROBUX_PRICES } from "./domain/robuxPrices.ts";
 import { DEFAULT_MEMBERSHIP, DEFAULT_PROMOS, DEFAULT_REFERRAL, type DiscountReason, type MembershipPlan, type MembershipRules, type MembershipState, type PromoCode, type ReferralRules } from "./domain/perks.ts";
@@ -149,6 +150,8 @@ export interface User {
   promosUsed?: string[];
   /** Cuenta eliminada por su titular: datos personales borrados, pedidos conservados (obligación contable). */
   deletedAt?: string | null;
+  /** Bloqueado por el equipo (contracargo o fraude): no puede hacer pedidos ni pagos nuevos. */
+  blocked?: { at: string; by: string; reason: string } | null;
 }
 
 export interface PasswordReset {
@@ -226,6 +229,17 @@ export interface FeeOption {
   reason?: string;
   feeMinor: number;
   totalMinor: number;
+  /** Este medio permite contracargos: se firma el comprobante antes de pagar. */
+  needsSignature?: boolean;
+}
+
+/** Comprobante firmado por el cliente antes de pagar. */
+export interface OrderSignature {
+  at: string;
+  name: string;
+  strokes: Stroke[];
+  version: string;
+  statements: string[];
 }
 
 export interface Quote {
@@ -283,7 +297,13 @@ export interface Order {
     totalMinor: number;
     paymentMethod: PaymentMethodId;
     paymentMethodName: string;
+    /** Versión de los términos vigente al aceptar. */
+    termsVersion?: string;
   };
+  signature?: OrderSignature | null;
+  /** Desde dónde se hizo el pedido: prueba ante un contracargo. Solo la ve el equipo. */
+  client?: { ip: string; userAgent: string } | null;
+  chargeback?: { at: string; by: string; note: string; status: "open" | "won" | "lost"; resolvedAt?: string } | null;
   lines: OrderLine[];
   payment: PaymentStatus;
   paymentExpiresAt: string;
@@ -504,8 +524,13 @@ export interface PaymentSafety {
   reviewAboveRobux: number;
   /** Máximo de pedidos sin pagar por cuenta en 24 horas (frena compras automatizadas). */
   maxUnpaidPerDay: number;
+  /** Clientes nuevos con medios que permiten contracargos: máximo en Robux por día. */
+  riskyNewMaxRobux?: number;
+  /** Colchón por cambio de moneda de dLocal Go fuera de Colombia, en puntos básicos. */
+  dlocalFxBps?: number;
 }
-export const DEFAULT_PAYMENT_SAFETY: PaymentSafety = { paused: false, pausedReason: null, reviewAboveRobux: 20_000, maxUnpaidPerDay: 5 };
+export const DEFAULT_RISKY_NEW_MAX = 2_000;
+export const DEFAULT_PAYMENT_SAFETY: PaymentSafety = { paused: false, pausedReason: null, reviewAboveRobux: 20_000, maxUnpaidPerDay: 5, riskyNewMaxRobux: DEFAULT_RISKY_NEW_MAX, dlocalFxBps: 0 };
 
 export interface TransferAccount {
   /** Banco o app: "Nequi", "Bancolombia", "Llave Bre-B"… */
@@ -787,7 +812,15 @@ async function load(): Promise<Db> {
     for (const m of PAYMENT_METHODS) {
       const cur = db.paymentMethods.find((x) => x.id === m.id);
       if (cur) for (const c of m.countries) if (!cur.countries.includes(c)) cur.countries.push(c);
-      if (cur && m.id === "dlocalgo") for (const c of m.currencies) if (!cur.currencies.includes(c)) cur.currencies.push(c);
+      if (cur && m.id === "dlocalgo") {
+        for (const c of m.currencies) if (!cur.currencies.includes(c)) cur.currencies.push(c);
+        // Antes mezclaba tarjeta y transferencia; ahora es solo transferencia y la tarjeta va aparte.
+        if (cur.name === "dLocal Go · tarjeta o transferencia") {
+          cur.name = m.name;
+          cur.countries = [...m.countries];
+          changed = true;
+        }
+      }
       // Binance pasó de método simulado a pago manual real (USDT por Binance Pay, confirmado en /admin).
       if (cur && m.id === "binance" && !cur.live) {
         cur.live = true;

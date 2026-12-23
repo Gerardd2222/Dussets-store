@@ -19,12 +19,13 @@ type AdminProduct = Pick<Product, "key" | "gameSlug" | "name" | "categoryLabel" 
   assetUse: string;
 };
 type QueueItem = Fulfillment & {
+  chargeback: boolean;
   code: string;
   payment: string;
   line: { photos: Photo[]; name: string; kind: string; quantity: number; recipient: { userId: number; username: string }; robux: { net: number; method: string; gross: number | null; passId: number | null } | null };
 };
 type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentMethods" | "reviews" | "faqs" | "settings" | "audit"> & {
-  orders: Array<PublicOrderV2 & { email: string | null }>;
+  orders: Array<PublicOrderV2 & { email: string | null; chargeback: { note: string; status: "open" | "won" | "lost" } | null }>;
   queue: QueueItem[];
   webhooks: WebhookEvent[];
   gateways?: Array<{ id: string; configured: boolean; realMoney: boolean; canCharge: boolean }>;
@@ -262,6 +263,7 @@ function QueueTab({ data, act, sendPhoto }: { data: AdminData; act: Act; sendPho
             <span className={`fbadge fbadge--${q.status}`}>{FULFILLMENT_LABEL[q.status]}</span>
             <span className="muted">Pago: {PAYMENT_LABEL[q.payment as keyof typeof PAYMENT_LABEL] ?? q.payment} · intentos {q.attempts}</span>
           </div>
+          {q.chargeback && <p className="queue__review" role="note">⛔ Contracargo: no lo entregues. El banco está devolviendo el dinero.</p>}
           {q.review && <p className="queue__review" role="note">⚠ Revisar antes de entregar: {q.review}. Confirma el pago en la pasarela y que el comprador sea legítimo.</p>}
           <p><strong>{q.line.quantity > 1 ? `${q.line.quantity} × ` : ""}{q.line.name}</strong> → @{q.line.recipient.username} (id {q.line.recipient.userId})</p>
           <p className="muted">{q.instructions}</p>
@@ -289,7 +291,7 @@ function OrdersTab({ data, act, sendPhoto }: { data: AdminData; act: Act; sendPh
   return (
     <div className="table-wrap">
       <table className="table">
-        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Pago</th><th>Líneas</th><th>Total</th><th>Reembolso</th></tr></thead>
+        <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Pago</th><th>Líneas</th><th>Total</th><th>Acciones</th></tr></thead>
         <tbody>
           {data.orders.map((o) => (
             <tr key={o.code}>
@@ -300,12 +302,24 @@ function OrdersTab({ data, act, sendPhoto }: { data: AdminData; act: Act; sendPh
               <td>{o.lines.map((l) => <div key={l.id}><small>{l.name} → @{l.recipient.username}: {FULFILLMENT_LABEL[l.fulfillment]}</small>{l.fulfillment === "delivered" && o.payment === "paid" && <DeliveryPhotos code={o.code} lineId={l.id} photos={l.photos ?? []} send={sendPhoto} />}</div>)}</td>
               <td>{formatMoney(o.accepted.totalMinor, o.currency)}</td>
               <td>
-                {o.payment === "paid" ? (
+                <a className="mini-btn" style={{ display: "inline-flex", alignItems: "center", marginBottom: 6, textDecoration: "none" }} href={`/admin/pruebas/${o.code}`} target="_blank" rel="noopener">Pruebas (PDF)</a>
+                {o.chargeback ? (
                   <div style={{ display: "grid", gap: 6 }}>
-                    <input className="mini-input" placeholder="Motivo" value={reason[o.code] ?? ""} onChange={(e) => setReason({ ...reason, [o.code]: e.target.value })} aria-label={`Motivo de reembolso de ${o.code}`} />
-                    <button className="mini-btn" disabled={(reason[o.code] ?? "").trim().length < 5} onClick={() => act({ action: "refund", code: o.code, reason: reason[o.code] }, "Reembolsado")}>Reembolsar</button>
+                    <small className="field__error">Contracargo {o.chargeback.status === "open" ? "en disputa" : o.chargeback.status === "won" ? "ganado" : "perdido"}: {o.chargeback.note}</small>
+                    {o.chargeback.status === "open" && (
+                      <>
+                        <button className="mini-btn" onClick={() => act({ action: "chargebackResult", code: o.code, result: "won" }, "Contracargo ganado")}>Lo ganamos</button>
+                        <button className="mini-btn" onClick={() => act({ action: "chargebackResult", code: o.code, result: "lost" }, "Contracargo perdido")}>Lo perdimos</button>
+                      </>
+                    )}
                   </div>
-                ) : "—"}
+                ) : o.payment === "paid" ? (
+                  <div style={{ display: "grid", gap: 6 }}>
+                    <input className="mini-input" placeholder="Motivo o nota" value={reason[o.code] ?? ""} onChange={(e) => setReason({ ...reason, [o.code]: e.target.value })} aria-label={`Motivo para ${o.code}`} />
+                    <button className="mini-btn" disabled={(reason[o.code] ?? "").trim().length < 5} onClick={() => act({ action: "refund", code: o.code, reason: reason[o.code] }, "Reembolsado")}>Reembolsar</button>
+                    <button className="mini-btn" disabled={(reason[o.code] ?? "").trim().length < 5} onClick={() => { if (confirm(`¿Registrar un contracargo en ${o.code}? El cliente queda bloqueado para comprar y la entrega se detiene.`)) void act({ action: "chargeback", code: o.code, note: reason[o.code] }, "Contracargo registrado y cliente bloqueado"); }}>Contracargo</button>
+                  </div>
+                ) : null}
               </td>
             </tr>
           ))}
@@ -607,10 +621,12 @@ function TransfersTab({ data, act }: { data: AdminData; act: Act }) {
 
 function PaymentSafetyForm({ data, act }: { data: AdminData; act: Act }) {
   const p = data.settings.payments ?? { paused: false, pausedReason: null, reviewAboveRobux: 20000, maxUnpaidPerDay: 5 };
+  const [newMax, setNewMax] = useState(String(p.riskyNewMaxRobux ?? 2000));
+  const [fx, setFx] = useState(String((p.dlocalFxBps ?? 0) / 100));
   const [reason, setReason] = useState(p.pausedReason ?? "");
   const [review, setReview] = useState(String(p.reviewAboveRobux));
   const [maxUnpaid, setMaxUnpaid] = useState(String(p.maxUnpaidPerDay));
-  const save = (paused: boolean) => act({ action: "payments", payments: { paused, pausedReason: reason.trim() || null, reviewAboveRobux: Number(review) || 20000, maxUnpaidPerDay: Number(maxUnpaid) || 5 } }, paused ? "Pagos pausados" : "Guardado");
+  const save = (paused: boolean) => act({ action: "payments", payments: { paused, pausedReason: reason.trim() || null, reviewAboveRobux: Number(review) || 20000, maxUnpaidPerDay: Number(maxUnpaid) || 5, riskyNewMaxRobux: Number(newMax) || 2000, dlocalFxBps: Math.round(Number(fx) * 100) || 0 } }, paused ? "Pagos pausados" : "Guardado");
   return (
     <section className={`card panel pay-safety ${p.paused ? "pay-safety--paused" : ""}`} style={{ maxWidth: 640, marginBottom: 16 }}>
       <h3>Pagos: seguridad</h3>
@@ -626,6 +642,16 @@ function PaymentSafetyForm({ data, act }: { data: AdminData; act: Act }) {
       <div className="field">
         <label htmlFor="pay-unpaid">Máximo de pedidos sin pagar por cuenta (24 h)</label>
         <input id="pay-unpaid" type="number" min={1} max={50} value={maxUnpaid} onChange={(e) => setMaxUnpaid(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="pay-newmax">Clientes nuevos con tarjeta: máximo al día (en Robux)</label>
+        <input id="pay-newmax" type="number" min={200} value={newMax} onChange={(e) => setNewMax(e.target.value)} />
+        <p className="field__hint">Se quita solo cuando el cliente tiene 2 pedidos entregados sin contracargos.</p>
+      </div>
+      <div className="field">
+        <label htmlFor="pay-fx">dLocal Go: colchón por cambio de moneda fuera de Colombia (%)</label>
+        <input id="pay-fx" type="number" min={0} max={15} step={0.1} value={fx} onChange={(e) => setFx(e.target.value)} />
+        <p className="field__hint">Se suma al total junto con la comisión y el impuesto de cada país. dLocal no publica su costo de cambio: ajústalo con la primera venta real.</p>
       </div>
       <div className="btn-row">
         {p.paused ? (
@@ -665,7 +691,7 @@ function SettingsTab({ data, act }: { data: AdminData; act: Act }) {
       <fieldset className="field" style={{ border: 0, padding: 0 }}>
         <legend>Métodos de pago visibles</legend>
         {data.paymentMethods.map((p) => {
-          const g = data.gateways?.find((x) => x.id === (p.id === "transferencia" ? "manual" : p.id));
+          const g = data.gateways?.find((x) => x.id === (p.id === "transferencia" || p.id === "binance" ? "manual" : p.id.replace(/^dlocalgo_.*/, "dlocalgo")));
           const status = !g ? "simulado" : !g.configured ? "sin credenciales" : !g.canCharge ? "claves de producción bloqueadas (modo demo)" : g.realMoney ? "producción" : "sandbox";
           return (
             <label key={p.id} className="check"><input type="checkbox" checked={!!pm[p.id]} onChange={(e) => setPm({ ...pm, [p.id]: e.target.checked })} /> {p.name} <span className="field__hint">· {status}</span></label>

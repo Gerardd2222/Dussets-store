@@ -750,3 +750,58 @@
 .ggate--wait { border-color: rgba(245,196,81,.35); background: rgba(245,196,81,.06); }
 .ggate--wait svg { color: var(--warn); }
 .ggate-wrap .btn-row { margin-top: 12px; }
+
+/* Firma del comprobante (medios que permiten contracargos) */
+.sig h2 { display: flex; align-items: center; gap: 8px; }
+.sig__list { margin: 12px 0 16px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: #d4d4d8; }
+.sig__pad { position: relative; margin: 14px 0; }
+.sig__pad svg { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.04); touch-action: none; cursor: crosshair; }
+.sig__pad path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sig__line { stroke: rgba(255,255,255,.2); stroke-dasharray: 4 6; }
+.sig__ph { position: absolute; inset: 0; aspect-ratio: 3 / 1; display: grid; place-items: center; pointer-events: none; color: #a1a1aa; font-size: 14px; }
+.sig__pad svg + .sig__ph { bottom: auto; }
+.sig__clear { margin-top: 10px; }
+
+/* Comprobante y pruebas del pedido: papel blanco, igual en pantalla y en PDF */
+.cdoc-page { display: grid; gap: 16px; }
+.cdoc-page__bar { align-items: center; }
+.cdoc { background: #fff; color: #18181b; border-radius: 12px; padding: clamp(18px, 4vw, 40px); display: grid; gap: 22px; font-size: 14px; line-height: 1.5; max-width: 860px; overflow-x: auto; }
+.cdoc h1, .cdoc h2, .cdoc strong { color: #09090b; }
+.cdoc h1 { font-size: 20px; }
+.cdoc h2 { font-size: 15px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e4e4e7; }
+.cdoc__head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.cdoc__head > div { display: grid; gap: 2px; align-content: start; }
+.cdoc__brand { font-size: 18px; }
+.cdoc__id { text-align: right; }
+.cdoc__dl { display: grid; gap: 4px; margin: 0 0 12px; }
+.cdoc__dl > div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; }
+.cdoc__dl dt { color: #52525b; }
+.cdoc__dl dd { margin: 0; overflow-wrap: anywhere; }
+.cdoc__table { width: 100%; border-collapse: collapse; }
+.cdoc__table th { text-align: left; font-weight: 500; color: #52525b; }
+.cdoc__table th, .cdoc__table td { padding: 6px 8px 6px 0; border-bottom: 1px solid #e4e4e7; vertical-align: top; overflow-wrap: anywhere; }
+.cdoc__table tfoot td:last-child, .cdoc__table tbody td:nth-child(4), .cdoc__table tbody td:nth-child(5) { white-space: nowrap; }
+.cdoc__total td { font-weight: 600; font-size: 16px; }
+.cdoc__sig { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 10px; }
+.cdoc__sig ul { padding-left: 18px; display: grid; gap: 4px; align-content: start; }
+.cdoc__sig figure { margin: 0; }
+.cdoc__sig svg { width: 100%; border-bottom: 1px solid #18181b; }
+.cdoc__sig path { fill: none; stroke: #18181b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.cdoc__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.cdoc__photos figure { margin: 0; break-inside: avoid; }
+.cdoc__photos img { width: 100%; border: 1px solid #e4e4e7; border-radius: 6px; }
+.cdoc footer { color: #52525b; font-size: 12px; }
+@media (max-width: 640px) {
+  .cdoc__id { text-align: left; }
+  .cdoc__dl > div { grid-template-columns: 1fr; gap: 0; }
+  .cdoc__sig { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { margin: 14mm; }
+  html:has(.cdoc), body:has(.cdoc) { background: #fff !important; }
+  body:has(.cdoc) *:not(:has(.cdoc)):not(.cdoc):not(.cdoc *) { display: none !important; }
+  body:has(.cdoc) *:has(.cdoc) { display: block !important; margin: 0 !important; padding: 0 !important; background: none !important; max-width: none !important; min-height: 0 !important; }
+  .cdoc { padding: 0; border-radius: 0; max-width: none; overflow: visible; font-size: 12px; }
+  .cdoc section, .cdoc tr { break-inside: avoid; }
+}
+.mini-btn { white-space: nowrap; }

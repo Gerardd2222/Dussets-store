@@ -64,7 +64,8 @@ export async function updateFinance(input: z.infer<typeof financeSchema>, actor:
 /** Ventas reales (pagadas, no de demostración) pasadas a COP. Otras monedas se cuentan aparte. */
 function salesOf(db: Db, f: FinanceSettings, at: Date) {
   const today = bogotaDate(at);
-  const paid = db.orders.filter((o) => !o.demo && (o.payment === "paid" || o.payment === "refund_pending"));
+  // Un contracargo perdido devolvió el dinero: no cuenta como venta.
+  const paid = db.orders.filter((o) => !o.demo && o.chargeback?.status !== "lost" && (o.payment === "paid" || o.payment === "refund_pending"));
   const inCop = (minor: number, c: string): number | null =>
     c === "COP" ? minor : c === "USD" || c === "USDT" ? toCop(minor / 10 ** CURRENCY_EXPONENT[c], c, f.usdCop) : null;
   const days = Array.from({ length: 14 }, (_, i) => bogotaDate(new Date(Date.parse(`${today}T12:00:00Z`) - (13 - i) * 86_400_000)));

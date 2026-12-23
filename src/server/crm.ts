@@ -33,8 +33,8 @@ export function crmData(db: Db, now = new Date()) {
   const usdCop = (db.settings.finance ?? DEFAULT_FINANCE).usdCop;
   const customers = db.users
     .filter((u) => u.role === "customer" || db.orders.some((o) => o.userId === u.id))
-    .map((u) =>
-      buildCustomer(
+    .map((u) => ({
+      ...buildCustomer(
         {
           id: u.id,
           email: u.email,
@@ -51,7 +51,7 @@ export function crmData(db: Db, now = new Date()) {
             createdAt: o.createdAt,
             currency: o.currency,
             totalMinor: o.accepted.totalMinor,
-            payment: o.payment,
+            payment: o.chargeback?.status === "lost" ? "refunded" : o.payment,
             status: o.cancelledAt ? "cancelled" : overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
             demo: o.demo,
             robux: o.lines.reduce((s, l) => s + (l.robux?.net ?? 0), 0),
@@ -65,7 +65,8 @@ export function crmData(db: Db, now = new Date()) {
         db.crm?.[u.id],
         { now, usdCop, includeDemo },
       ),
-    )
+      blocked: u.blocked?.reason ?? null,
+    }))
     .sort((a, b) => b.spentCop - a.spentCop || (b.lastPurchaseAt ?? b.createdAt).localeCompare(a.lastPurchaseAt ?? a.createdAt));
   return { customers, totals: crmTotals(customers), follow: followUps(customers), includeDemo };
 }

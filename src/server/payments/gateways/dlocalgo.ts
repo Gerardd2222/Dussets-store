@@ -4,6 +4,10 @@ import { dlocalgoVerify } from "./signatures.ts";
 import { fromMajor, gatewayFetch, GatewayError, MAX_WEBHOOK_BYTES, publicUrl, toMajor } from "./common.ts";
 import { quoteConfiguredFee } from "./fees.ts";
 import type { CurrencyCode } from "../../domain/money.ts";
+import type { CountryCode } from "../../domain/catalogSeed.ts";
+import { DLOCAL_METHOD_IDS, DLOCAL_PAYMENT_TYPE, DLOCAL_RATES, dlocalCharge, isDlocalMethod } from "../../domain/dlocalFees.ts";
+import { basePer1000 } from "../../domain/robux.ts";
+import { readDb } from "../../store.ts";
 
 // dLocal Go: checkout alojado. Escrito a partir de la documentación oficial (revisada el 2026-12-13):
 //   https://docs.dlocalgo.com/integration-api/get-started/environments-and-api-keys
@@ -66,17 +70,33 @@ function paymentEvent(p: DlgPayment): ProviderEvent | null {
 export const dlocalGoProvider: PaymentProvider = {
   id: "dlocalgo",
   live: true,
-  methods: ["dlocalgo"],
+  methods: DLOCAL_METHOD_IDS,
   configured: () => !!(apiKey() && secretKey()),
   chargesRealMoney: () => process.env.DLOCALGO_ENV === "live",
 
-  async listMethods(): Promise<ProviderMethod[]> {
-    const name = "dLocal Go · tarjeta o transferencia";
-    if (!this.configured()) return [{ method: "dlocalgo", name, available: false, reason: "Pasarela sin credenciales configuradas" }];
-    return [{ method: "dlocalgo", name, available: true }];
+  // Un método por tipo de pago: así la transferencia y el efectivo (sin contracargos) no se mezclan con la tarjeta.
+  async listMethods({ country, currency }: { country: CountryCode; currency: CurrencyCode }): Promise<ProviderMethod[]> {
+    const c = DLOCAL_RATES[country];
+    if (!c || c.currency !== currency) return [];
+    return DLOCAL_METHOD_IDS.map((method) => ({
+      method,
+      name: c.rates[method].name,
+      ...(this.configured() ? { available: true } : { available: false, reason: "Pasarela sin credenciales configuradas" }),
+    }));
   },
 
-  quoteFees: (method, amountMinor) => quoteConfiguredFee(method, amountMinor),
+  // La comisión de dLocal Go se suma al total para que a Dussets le llegue el precio completo.
+  // Si en la base hay un cargo propio para el método, manda ese.
+  async quoteFees(method, amountMinor, currency) {
+    const { paymentFees, robuxPricing, payments } = (await readDb()).settings;
+    if (paymentFees[method] || !isDlocalMethod(method)) return quoteConfiguredFee(method, amountMinor);
+    // El dólar de cada moneda sale de los precios de la tienda (los mismos Robux en las dos monedas).
+    const usd = robuxPricing.USD;
+    const cur = robuxPricing[currency];
+    if (!usd || !cur) return { feeMinor: 0 };
+    const minorPerUsd = (basePer1000("gamepass", cur) / basePer1000("gamepass", usd)) * 100;
+    return { feeMinor: dlocalCharge(method, amountMinor, currency, { minorPerUsd, fxBps: payments?.dlocalFxBps ?? 0 }) };
+  },
 
   async createPayment(input: CreatePaymentInput) {
     if (!this.configured()) throw new GatewayError("dlocalgo", "not_configured", "dLocal Go no está configurado");
@@ -90,6 +110,9 @@ export const dlocalGoProvider: PaymentProvider = {
         country: input.country === "GL" ? undefined : input.country,
         order_id: input.attemptId, // un order_id repetido devuelve error 5009: evita pagos duplicados
         description: input.description.slice(0, 100),
+        payment_type: DLOCAL_PAYMENT_TYPE[isDlocalMethod(input.method) ? input.method : "dlocalgo"],
+        // Verificación del banco (3D Secure). También hay que activarla por país en el panel de dLocal Go.
+        ...(input.method === "dlocalgo_card" ? { allow_3ds: true } : {}),
         success_url: input.returnUrl,
         back_url: input.returnUrl,
         notification_url: `${publicUrl(input.origin)}/api/webhooks/dlocalgo`,

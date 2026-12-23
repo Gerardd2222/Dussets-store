@@ -29,6 +29,7 @@ import { currentAdmin, errorResponse, forbidden, isAdmin, sameOrigin } from "@/s
 import { verifyAdminCode } from "@/server/adminAuth";
 import { alertAdmins } from "@/server/alerts";
 import { financeSchema, updateFinance } from "@/server/finance";
+import { blockUserSchema, chargebackResultSchema, chargebackSchema, markChargeback, resolveChargeback, setUserBlocked } from "@/server/chargebacks";
 import { crmNoteSchema, updateCustomerNote } from "@/server/crm";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,9 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("payments"), payments: paymentSafetySchema }),
   z.object({ action: z.literal("finance"), finance: financeSchema }),
   z.object({ action: z.literal("crmNote"), ...crmNoteSchema.shape }),
+  z.object({ action: z.literal("chargeback"), ...chargebackSchema.shape }),
+  z.object({ action: z.literal("chargebackResult"), ...chargebackResultSchema.shape }),
+  z.object({ action: z.literal("blockUser"), ...blockUserSchema.shape }),
 ]);
 
 /** Reembolsos, cuentas que reciben transferencias, tarifas, precios, beneficios y ajustes de pagos. */
@@ -121,6 +125,15 @@ export async function POST(req: Request) {
         break;
       case "finance":
         await updateFinance(a.finance, actor);
+        break;
+      case "chargeback":
+        result = await markChargeback(actor, { code: a.code, note: a.note });
+        break;
+      case "chargebackResult":
+        result = await resolveChargeback(actor, { code: a.code, result: a.result });
+        break;
+      case "blockUser":
+        result = await setUserBlocked(actor, { userId: a.userId, blocked: a.blocked, reason: a.reason });
         break;
       case "crmNote":
         await updateCustomerNote({ userId: a.userId, note: a.note, tags: a.tags }, actor);
