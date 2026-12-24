@@ -70,13 +70,13 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "mercadopago", name: "Mercado Pago · PSE, tarjeta o Efecty", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
   { id: "transferencia", name: "Transferencia directa · Nequi o Bancolombia, sin comisión", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
   { id: "dlocalgo", name: "Transferencia bancaria · PSE, SPEI, Pix o tu banco", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
-  // Efectivo y tarjeta empiezan apagados: se encienden en /admin → Ajustes. La tarjeta es la que trae contracargos.
-  { id: "dlocalgo_cash", name: "Efectivo · Efecty, OXXO, PagoEfectivo y más", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: false },
-  { id: "dlocalgo_card", name: "Tarjeta de crédito o débito", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: false },
+  // La tarjeta es la que puede traer contracargos: pide firma y limita a clientes nuevos (domain/paymentRisk.ts).
+  { id: "dlocalgo_cash", name: "Efectivo · Efecty, OXXO, PagoEfectivo y más", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
+  { id: "dlocalgo_card", name: "Tarjeta de crédito o débito", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
   { id: "nequi", name: "Nequi", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "bancolombia", name: "Bancolombia", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "binance", name: "Binance Pay · USDT, sin comisión", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USDT"], live: true, enabled: true },
-  { id: "paypal", name: "PayPal", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USD"], live: false, enabled: true },
+  { id: "paypal", name: "PayPal", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USD"], live: false, enabled: false },
 ];
 
 const COP_GROUP: Record<number, number> = {

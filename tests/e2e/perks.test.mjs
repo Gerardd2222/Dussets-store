@@ -350,7 +350,12 @@ test("fotos de la entrega: solo las sube el equipo y solo las ve el dueño, ya e
   assert.equal((await see(C, id)).status, 404, "quitada");
 });
 
-test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo para el equipo y bloqueo", async () => {
+test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo para el equipo y bloqueo", async (t) => {
+  // PayPal está apagado en la tienda: se enciende solo durante esta prueba, como medio simulado con riesgo.
+  const st = (await admin.call("/api/admin")).json.settings;
+  const paypal = (on) => admin.call("/api/admin", { action: "settings", settings: { supportHours: st.supportHours, deliveredRobuxClaim: st.deliveredRobuxClaim, paymentMethods: { paypal: on } } });
+  assert.equal((await paypal(true)).status, 200);
+  t.after(() => paypal(false));
   const C = client();
   assert.equal((await register(C, "firma")).status, 200);
   const quote = async (net) => (await C.call("/api/checkout/quote", { currency: "USD", country: "GL", lines: [{ kind: "robux", net, method: "group", recipientUsername: "demo_listo" }] })).json.quote;
@@ -405,4 +410,10 @@ test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo p
   const uidC = (await admin.call("/api/admin")).json.crm.customers.find((x) => x.name === `firma_${uid}`).id;
   assert.equal((await admin.call("/api/admin", { action: "blockUser", userId: uidC, blocked: false })).status, 200);
   assert.ok((await quote(500)).id);
+});
+
+test("métodos de pago: todos encendidos menos PayPal", async () => {
+  const on = Object.fromEntries((await admin.call("/api/admin")).json.paymentMethods.map((m) => [m.id, m.enabled]));
+  assert.equal(on.paypal, false);
+  for (const id of ["wompi", "mercadopago", "transferencia", "binance", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], true, id);
 });

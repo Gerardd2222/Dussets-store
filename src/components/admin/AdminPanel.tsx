@@ -692,7 +692,7 @@ function SettingsTab({ data, act }: { data: AdminData; act: Act }) {
         <legend>Métodos de pago visibles</legend>
         {data.paymentMethods.map((p) => {
           const g = data.gateways?.find((x) => x.id === (p.id === "transferencia" || p.id === "binance" ? "manual" : p.id.replace(/^dlocalgo_.*/, "dlocalgo")));
-          const status = !g ? "simulado" : !g.configured ? "sin credenciales" : !g.canCharge ? "claves de producción bloqueadas (modo demo)" : g.realMoney ? "producción" : "sandbox";
+          const status = !g ? "simulado" : !g.configured ? "sin credenciales" : !g.canCharge ? (g.realMoney ? "claves de producción bloqueadas (modo demo)" : "claves de prueba: no cobran con ventas reales") : g.realMoney ? "producción" : "sandbox";
           return (
             <label key={p.id} className="check"><input type="checkbox" checked={!!pm[p.id]} onChange={(e) => setPm({ ...pm, [p.id]: e.target.checked })} /> {p.name} <span className="field__hint">· {status}</span></label>
           );

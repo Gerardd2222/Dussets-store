@@ -158,7 +158,7 @@ test("webhooks: firma falsa no cuenta y queda registrada", async () => {
 test("un aviso del proveedor de prueba no puede pagar un pedido de otra pasarela", async (t) => {
   const q = await A.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }] });
   if (!q.json.quote.methods.some((m) => m.method === "wompi" && m.available)) return t.skip("Wompi sin claves de sandbox en este servidor");
-  const o = await A.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "wompi", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
+  const o = await A.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "wompi", signature: { name: "Persona De Prueba", accept: true, strokes: [[[50, 100], [200, 60], [350, 140], [500, 80]]] }, useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });
   assert.equal(o.status, 200, o.text);
   const attemptRef = new URL(o.json.redirectUrl).searchParams.get("reference");
   assert.ok(attemptRef, "el intento de Wompi tiene referencia");

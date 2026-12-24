@@ -11,11 +11,12 @@ import { readDb } from "../store.ts";
 import { commerceEnabled } from "../errors.ts";
 
 /**
- * Una pasarela puede cobrar si tiene credenciales y, en modo demostración (COMMERCE_ENABLED=false),
- * solo si son de prueba/sandbox: así nunca se cobra dinero real por un pedido que no se va a entregar.
+ * Las credenciales deben corresponder al modo de la tienda:
+ * - demostración: solo de prueba, para no cobrar dinero real por un pedido que no se va a entregar;
+ * - ventas reales: solo de producción, para que una tarjeta de prueba nunca pague un pedido que sí se entrega.
  */
 export function canCharge(p: PaymentProvider): boolean {
-  return p.configured() && (commerceEnabled() || !p.chargesRealMoney());
+  return p.configured() && commerceEnabled() === p.chargesRealMoney();
 }
 
 // Pasarelas disponibles. Cada método de pago lo atiende exactamente una.
@@ -41,7 +42,7 @@ export async function listAllMethods(ctx: { country: CountryCode; currency: Curr
     const blocked = p.configured() && !canCharge(p);
     for (const m of await p.listMethods(ctx)) {
       if (blocked) {
-        out.push({ ...m, available: false, reason: "Credenciales de producción bloqueadas en modo demostración" });
+        out.push({ ...m, available: false, reason: commerceEnabled() ? "Este medio aún no está activo" : "Credenciales de producción bloqueadas en modo demostración" });
         continue;
       }
       const cfg = db.paymentMethods.find((x) => x.id === m.method);

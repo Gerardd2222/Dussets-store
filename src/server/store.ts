@@ -442,6 +442,8 @@ export interface Db {
   version: 2;
   /** Huella del catálogo sincronizado por última vez. */
   catalogFingerprint?: string;
+  /** Cambios de configuración ya aplicados una vez: lo que Dussets cambie después en /admin se respeta. */
+  applied?: string[];
   countries: Country[];
   deliveryMethods: DeliveryMethod[];
   paymentMethods: PaymentMethod[];
@@ -831,6 +833,12 @@ async function load(): Promise<Db> {
     // Métodos de pago nuevos (p. ej. pasarelas añadidas después de crear la base): se agregan sin tocar los existentes.
     const missing = PAYMENT_METHODS.filter((m) => !db.paymentMethods.some((x) => x.id === m.id));
     if (missing.length) db.paymentMethods = [...missing, ...db.paymentMethods];
+    // Decisión de Dussets (24/12/2026): todos los métodos encendidos menos PayPal. Se aplica una sola vez.
+    if (!db.applied?.includes("metodos-2026-12-24")) {
+      for (const m of db.paymentMethods) m.enabled = m.id !== "paypal";
+      db.applied = [...(db.applied ?? []), "metodos-2026-12-24"];
+      changed = true;
+    }
     if (missing.length || changed) await persist(db);
     return db;
   } catch (err) {
