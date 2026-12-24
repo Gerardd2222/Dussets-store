@@ -350,7 +350,7 @@ test("fotos de la entrega: solo las sube el equipo y solo las ve el dueño, ya e
   assert.equal((await see(C, id)).status, 404, "quitada");
 });
 
-test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo para el equipo y bloqueo", async (t) => {
+test("contracargos: titular y aceptación obligatorios, límite a clientes nuevos, pruebas solo para el equipo y bloqueo", async (t) => {
   // PayPal está apagado en la tienda: se enciende solo durante esta prueba, como medio simulado con riesgo.
   const st = (await admin.call("/api/admin")).json.settings;
   const paypal = (on) => admin.call("/api/admin", { action: "settings", settings: { supportHours: st.supportHours, deliveredRobuxClaim: st.deliveredRobuxClaim, paymentMethods: { paypal: on } } });
@@ -359,7 +359,7 @@ test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo p
   const C = client();
   assert.equal((await register(C, "firma")).status, 200);
   const quote = async (net) => (await C.call("/api/checkout/quote", { currency: "USD", country: "GL", lines: [{ kind: "robux", net, method: "group", recipientUsername: "demo_listo" }] })).json.quote;
-  const signature = { name: "Persona De Prueba", accept: true, strokes: [[[50, 100], [200, 60], [350, 140], [500, 80]]] };
+  const signature = { name: "Persona De Prueba", accept: true };
   const place = (q, sig) => C.call("/api/checkout/order", { quoteId: q.id, paymentMethod: "paypal", useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID(), signature: sig });
 
   // 1) El límite de clientes nuevos se avisa en la cotización y el servidor lo exige.
@@ -367,11 +367,11 @@ test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo p
   assert.equal(big.methods.find((m) => m.method === "paypal").available, false);
   assert.equal((await place(big, signature)).status, 409);
 
-  // 2) Sin firma (o con un garabato vacío, o sin apellido) no hay pedido.
+  // 2) Sin aceptar (o sin la casilla, o sin apellido) no hay pedido.
   const q = await quote(1000);
   assert.equal(q.methods.find((m) => m.method === "paypal").needsSignature, true);
   assert.equal((await place(q, null)).status, 422);
-  assert.equal((await place(q, { ...signature, strokes: [[[1, 1]]] })).status, 422);
+  assert.equal((await place(q, { ...signature, accept: false })).status, 422);
   assert.equal((await place(q, { ...signature, name: "Persona" })).status, 422);
   const o = await place(q, signature);
   assert.equal(o.status, 200, o.text);

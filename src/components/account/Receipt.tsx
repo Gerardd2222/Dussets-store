@@ -68,14 +68,14 @@ export function Receipt({ file, evidence = false }: { file: OrderFile; evidence?
           <div className="cdoc__sig">
             <ul>{o.signature.statements.map((t) => <li key={t}>{t}</li>)}</ul>
             <figure>
-              <svg viewBox={`0 0 ${SIGNATURE_BOX.width} ${SIGNATURE_BOX.height}`} role="img" aria-label={`Firma de ${o.signature.name}`}>
+              {!!o.signature.strokes?.length && <svg viewBox={`0 0 ${SIGNATURE_BOX.width} ${SIGNATURE_BOX.height}`} role="img" aria-label={`Firma de ${o.signature.name}`}>
                 {o.signature.strokes.map((s, i) => <path key={i} d={strokePath(s)} />)}
-              </svg>
-              <figcaption>{o.signature.name}<br />{when(o.signature.at)}</figcaption>
+              </svg>}
+              <figcaption>{o.signature.strokes?.length ? null : <>Aceptado por<br /></>}{o.signature.name}<br />{when(o.signature.at)}</figcaption>
             </figure>
           </div>
         ) : (
-          evidence && <p>Este medio de pago no pide firma.</p>
+          evidence && <p>Este medio de pago no pide una aceptación adicional.</p>
         )}
       </section>
 

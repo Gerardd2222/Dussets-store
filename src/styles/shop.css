@@ -753,14 +753,6 @@
 
 /* Firma del comprobante (medios que permiten contracargos) */
 .sig h2 { display: flex; align-items: center; gap: 8px; }
-.sig__list { margin: 12px 0 16px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; color: #d4d4d8; }
-.sig__pad { position: relative; margin: 14px 0; }
-.sig__pad svg { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.04); touch-action: none; cursor: crosshair; }
-.sig__pad path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.sig__line { stroke: rgba(255,255,255,.2); stroke-dasharray: 4 6; }
-.sig__ph { position: absolute; inset: 0; aspect-ratio: 3 / 1; display: grid; place-items: center; pointer-events: none; color: #a1a1aa; font-size: 14px; }
-.sig__pad svg + .sig__ph { bottom: auto; }
-.sig__clear { margin-top: 10px; }
 
 /* Comprobante y pruebas del pedido: papel blanco, igual en pantalla y en PDF */
 .cdoc-page { display: grid; gap: 16px; }
@@ -805,3 +797,12 @@
   .cdoc section, .cdoc tr { break-inside: avoid; }
 }
 .mini-btn { white-space: nowrap; }
+
+/* Pantallas angostas: el buscador de la cuenta y su botón de confirmar no se salen de la tarjeta. */
+.co > *, .co__main > *, .co__sec > *, .rlookup, .rlookup > * { min-width: 0; }
+@media (max-width: 560px) {
+  .co { grid-template-columns: minmax(0, 1fr); }
+  .co__main, .co__sec, .co__sec .rlookup { grid-template-columns: minmax(0, 1fr); }
+  .co .rcp__found { flex-wrap: wrap; }
+  .co .rcp__found > .btn { width: 100%; }
+}

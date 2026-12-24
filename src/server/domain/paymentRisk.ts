@@ -1,4 +1,4 @@
-// Protección contra contracargos: qué medios los permiten, qué se firma y los límites de los clientes nuevos.
+// Protección contra contracargos: qué medios los permiten, qué se acepta y los límites de los clientes nuevos.
 // Módulo puro (lo usan el servidor, la página de pago y las pruebas).
 
 import type { CountryCode, PaymentMethodId } from "./catalogSeed.ts";
@@ -12,27 +12,16 @@ export function isRiskyMethod(method: PaymentMethodId, country: CountryCode): bo
   return method === "dlocalgo_card" || method === "wompi" || method === "mercadopago" || method === "paypal";
 }
 
-/** Cambia el identificador si cambia el texto: cada firma guarda la versión y el texto exacto que se aceptó. */
-export const SIGNATURE_VERSION = "2026-12-22";
+/** Cambia el identificador si cambia el texto: cada pedido guarda la versión y el texto exacto que se aceptó. */
+export const SIGNATURE_VERSION = "2026-12-24";
 export const SIGNATURE_STATEMENTS = [
-  "Soy el titular de este medio de pago o tengo permiso del titular para usarlo.",
-  "Revisé los productos, el total y la cuenta de Roblox que los recibe, y son correctos.",
-  "Pido que la entrega empiece en cuanto se confirme el pago. Entiendo que, una vez entregado, no aplica el retracto por ser un bien digital.",
-  "Si algo sale mal, escribiré primero a Dussets Store para resolverlo. Conservo todos mis derechos como consumidor.",
+  "El medio de pago es mío o tengo permiso del titular, y revisé que el total y la cuenta de Roblox son correctos.",
+  "Pido la entrega en cuanto se confirme el pago y acepto que, una vez entregado, no hay devolución por retracto por ser un bien digital. Conservo mis demás derechos como consumidor.",
 ] as const;
 
+/** Trazo de los comprobantes firmados a mano (hasta el 24/12/2026): ya no se piden, pero se siguen mostrando. */
 export const SIGNATURE_BOX = { width: 600, height: 200 } as const;
 export type Stroke = Array<[number, number]>;
-const MIN_INK = 150;
-export const MAX_SIGNATURE_POINTS = 3_000;
-
-export function inkLength(strokes: Stroke[]): number {
-  let n = 0;
-  for (const s of strokes) for (let i = 1; i < s.length; i++) n += Math.hypot(s[i]![0] - s[i - 1]![0], s[i]![1] - s[i - 1]![1]);
-  return n;
-}
-/** Un punto o una raya mínima no es una firma. */
-export const isDrawnSignature = (strokes: Stroke[]): boolean => inkLength(strokes) >= MIN_INK;
 /** Nombre y apellido. */
 export const isFullName = (name: string): boolean => name.trim().split(/\s+/).filter((w) => /\p{L}{2,}/u.test(w)).length >= 2;
 

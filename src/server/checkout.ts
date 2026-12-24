@@ -48,7 +48,7 @@ import { PAYMENT_METHOD_IDS, type CountryCode, type PaymentMethodId } from "./do
 import { assertNotBlocked, chargebackRecipients } from "./chargebacks.ts";
 import { LEGAL_UPDATED } from "./legal.ts";
 import { DEFAULT_RISKY_NEW_MAX } from "./store.ts";
-import { isDrawnSignature, isFullName, isRiskyMethod, MAX_SIGNATURE_POINTS, newCustomerBlock, SIGNATURE_BOX, SIGNATURE_STATEMENTS, SIGNATURE_VERSION } from "./domain/paymentRisk.ts";
+import { isFullName, isRiskyMethod, newCustomerBlock, SIGNATURE_STATEMENTS, SIGNATURE_VERSION } from "./domain/paymentRisk.ts";
 
 const now = () => new Date().toISOString();
 
@@ -265,17 +265,11 @@ export const placeOrderSchema = z.object({
   useBalance: z.boolean(),
   acceptTerms: z.literal(true, { message: "Acepta las condiciones para continuar" }),
   idempotencyKey: z.string().uuid(),
-  /** Comprobante firmado: obligatorio con los medios que permiten contracargos. */
+  /** Titular y aceptación: obligatorio con los medios que permiten contracargos. */
   signature: z
     .object({
       name: z.string().trim().min(5, "Escribe tu nombre y apellido.").max(80).refine(isFullName, "Escribe tu nombre y apellido."),
-      strokes: z
-        .array(z.array(z.tuple([z.number().int().min(0).max(SIGNATURE_BOX.width), z.number().int().min(0).max(SIGNATURE_BOX.height)])).min(1).max(MAX_SIGNATURE_POINTS))
-        .min(1, "Firma en el recuadro.")
-        .max(80)
-        .refine((s) => s.reduce((n, x) => n + x.length, 0) <= MAX_SIGNATURE_POINTS, "La firma es demasiado larga. Bórrala e intenta de nuevo.")
-        .refine(isDrawnSignature, "Firma en el recuadro."),
-      accept: z.literal(true, { message: "Acepta lo que vas a firmar para continuar." }),
+      accept: z.literal(true, { message: "Marca la casilla para continuar." }),
     })
     .nullable()
     .optional(),
@@ -314,8 +308,8 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
   const fee = quote.methods.find((m) => m.method === input.paymentMethod);
   if (!fee || !fee.available) throw new DomainError("paymentMethod", fee?.reason ?? "Ese método no está disponible.", 409);
   const risky = isRiskyMethod(fee.method, quote.country);
-  // Con saldo suficiente para todo no hay cobro ni contracargo posible, pero la firma se pide igual: el total final se sabe al crear el pedido.
-  if (risky && !input.signature) throw new DomainError("signature", "Firma el comprobante para pagar con este medio.", 422);
+  // Con saldo suficiente para todo no hay cobro ni contracargo posible, pero la aceptación se pide igual: el total final se sabe al crear el pedido.
+  if (risky && !input.signature) throw new DomainError("signature", "Escribe el nombre del titular y marca la casilla para pagar con este medio.", 422);
   // El código se revisa otra vez al pedir: pudo vencer o usarse en otra compra desde la cotización.
   if (quote.promoCode) {
     const r = checkPromo(db0.settings.promos ?? [], quote.promoCode, db0.users.find((u) => u.id === userId)?.promosUsed ?? []);
@@ -373,7 +367,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
         paymentMethodName: fee.name,
         termsVersion: LEGAL_UPDATED,
       },
-      signature: risky && input.signature ? { at: t, name: input.signature.name, strokes: input.signature.strokes, version: SIGNATURE_VERSION, statements: [...SIGNATURE_STATEMENTS] } : null,
+      signature: risky && input.signature ? { at: t, name: input.signature.name, version: SIGNATURE_VERSION, statements: [...SIGNATURE_STATEMENTS] } : null,
       client: client ? { ip: client.ip, userAgent: client.userAgent.slice(0, 300) } : null,
       lines: quote.lines.map((l) => ({ ...structuredClone(l), fulfillment: "waiting_payment" as FulfillmentStatus })),
       payment: "pending",

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DLOCAL_METHOD_IDS, DLOCAL_RATES, dlocalCharge, dlocalCost } from "../src/server/domain/dlocalFees.ts";
-import { isDrawnSignature, isFullName, isRiskyMethod, newCustomerBlock } from "../src/server/domain/paymentRisk.ts";
+import { isFullName, isRiskyMethod, newCustomerBlock } from "../src/server/domain/paymentRisk.ts";
 import { ROBUX_PRICES } from "../src/server/domain/robuxPrices.ts";
 import { basePer1000 } from "../src/server/domain/robux.ts";
 
@@ -40,12 +40,10 @@ test("medios con contracargos: tarjeta sí; PSE, Pix, efectivo y transferencia d
   for (const m of ["dlocalgo_cash", "transferencia", "binance"] as const) assert.ok(!isRiskyMethod(m, "CL"));
 });
 
-test("firma: nombre y apellido, y un trazo de verdad", () => {
+test("titular: nombre y apellido", () => {
   assert.ok(isFullName("José Pérez"));
   assert.ok(!isFullName("José"));
   assert.ok(!isFullName("a b"));
-  assert.ok(isDrawnSignature([[[0, 0], [200, 50]]]));
-  assert.ok(!isDrawnSignature([[[10, 10]], [[20, 20], [24, 20]]]));
 });
 
 test("clientes nuevos: máximo diario hasta tener 2 pedidos entregados", () => {

@@ -229,15 +229,16 @@ export interface FeeOption {
   reason?: string;
   feeMinor: number;
   totalMinor: number;
-  /** Este medio permite contracargos: se firma el comprobante antes de pagar. */
+  /** Este medio permite contracargos: se pide el titular y su aceptación antes de pagar. */
   needsSignature?: boolean;
 }
 
-/** Comprobante firmado por el cliente antes de pagar. */
+/** Lo que aceptó el cliente antes de pagar con un medio que permite contracargos. */
 export interface OrderSignature {
   at: string;
   name: string;
-  strokes: Stroke[];
+  /** Solo en pedidos anteriores al 24/12/2026, cuando se firmaba a mano. */
+  strokes?: Stroke[];
   version: string;
   statements: string[];
 }

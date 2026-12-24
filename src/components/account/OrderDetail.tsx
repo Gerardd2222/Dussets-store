@@ -194,7 +194,7 @@ export function OrderDetail({ order: o, discordUrl }: { order: PublicOrderV2; di
             </>
           )}
           {err && <p className="field__error" role="alert">{err}</p>}
-          {!canPay && <Link href={`/cuenta/pedidos/${o.code}/comprobante`} className="btn btn--secondary btn--sm"><FileText size={14} aria-hidden="true" /> {o.signed ? "Ver comprobante firmado" : "Ver comprobante"}</Link>}
+          {!canPay && <Link href={`/cuenta/pedidos/${o.code}/comprobante`} className="btn btn--secondary btn--sm"><FileText size={14} aria-hidden="true" /> Ver comprobante</Link>}
           {o.attempts.length > 0 && (
             <details className="odsec__attempts">
               <summary>Intentos de pago ({o.attempts.length})</summary>
