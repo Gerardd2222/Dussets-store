@@ -66,8 +66,8 @@ export const DELIVERY_METHODS: DeliveryMethod[] = [
 ];
 
 export const PAYMENT_METHODS: PaymentMethod[] = [
-  { id: "wompi", name: "Wompi · Nequi, PSE, Bancolombia o tarjeta", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
-  { id: "mercadopago", name: "Mercado Pago · PSE, tarjeta o Efecty", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
+  { id: "wompi", name: "Wompi · Nequi, PSE, Bancolombia o tarjeta", countries: ["CO"], currencies: ["COP"], live: true, enabled: false },
+  { id: "mercadopago", name: "Mercado Pago · PSE, tarjeta o Efecty", countries: ["CO"], currencies: ["COP"], live: true, enabled: false },
   { id: "transferencia", name: "Transferencia directa · Nequi o Bancolombia, sin comisión", countries: ["CO"], currencies: ["COP"], live: true, enabled: true },
   { id: "dlocalgo", name: "Transferencia bancaria · PSE, SPEI, Pix o tu banco", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
   // La tarjeta es la que puede traer contracargos: pide firma y limita a clientes nuevos (domain/paymentRisk.ts).

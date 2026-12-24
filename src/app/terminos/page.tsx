@@ -36,7 +36,7 @@ export default function Terms() {
           </ul>
 
           <h2>5. Pagos</h2>
-          <p>Los pagos con tarjeta, PSE, Nequi y otros medios los procesa una pasarela autorizada (Wompi, Mercado Pago o dLocal Go): nosotros no vemos los datos de tu tarjeta. Un pedido se marca como pagado solo cuando la pasarela nos lo confirma (o, en la transferencia directa, cuando verificamos el ingreso en nuestra cuenta). Un pedido sin pagar vence sin cobro.</p>
+          <p>Los pagos con tarjeta, PSE y otros medios los procesa una pasarela autorizada (dLocal Go): nosotros no vemos los datos de tu tarjeta. Un pedido se marca como pagado solo cuando la pasarela nos lo confirma (o, en la transferencia directa, cuando verificamos el ingreso en nuestra cuenta). Un pedido sin pagar vence sin cobro.</p>
           <p>Con algunos medios, como la tarjeta, te pedimos firmar un comprobante antes de pagar y aplicamos un límite a las primeras compras. Es para confirmar que quien compra es el titular o tiene su permiso.</p>
 
           <h2>6. Entrega</h2>

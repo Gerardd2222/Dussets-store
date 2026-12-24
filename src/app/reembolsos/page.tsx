@@ -32,7 +32,7 @@ export default function Refunds() {
 
           <h2>Cómo se devuelve</h2>
           <ul>
-            <li><strong>Pagos con pasarela</strong> (tarjeta, PSE, Nequi, Mercado Pago, dLocal Go): al mismo medio de pago. Según tu banco puede tardar de unos días a algunas semanas en verse.</li>
+            <li><strong>Pagos con pasarela</strong> (tarjeta, transferencia bancaria o efectivo con dLocal Go): al mismo medio de pago. Según tu banco puede tardar de unos días a algunas semanas en verse.</li>
             <li><strong>Transferencia directa:</strong> a la misma cuenta desde la que transferiste, en máximo 5 días hábiles.</li>
             <li><strong>Saldo de la tienda:</strong> vuelve a tu billetera al instante.</li>
           </ul>

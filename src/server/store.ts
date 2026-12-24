@@ -839,6 +839,12 @@ async function load(): Promise<Db> {
       db.applied = [...(db.applied ?? []), "metodos-2026-12-24"];
       changed = true;
     }
+    // Decisión de Dussets (24/12/2026): sin Wompi ni Mercado Pago. También una sola vez.
+    if (!db.applied.includes("sin-wompi-mercadopago")) {
+      for (const m of db.paymentMethods) if (m.id === "wompi" || m.id === "mercadopago") m.enabled = false;
+      db.applied.push("sin-wompi-mercadopago");
+      changed = true;
+    }
     if (missing.length || changed) await persist(db);
     return db;
   } catch (err) {

@@ -27,7 +27,7 @@ export default function Privacy() {
           <ul>
             <li><strong>Cuenta:</strong> correo, nombre de usuario de la tienda y tu contraseña guardada como huella cifrada (nunca en texto).</li>
             <li><strong>Pedidos:</strong> el usuario de Roblox que recibe (y su identificador público), los productos, cantidades, importes, moneda, país y método de pago elegido.</li>
-            <li><strong>Pagos:</strong> los procesa la pasarela (Wompi, Mercado Pago o dLocal Go). Nosotros solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
+            <li><strong>Pagos:</strong> los procesa la pasarela (dLocal Go). Nosotros solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
             <li><strong>Transferencia directa:</strong> la referencia del comprobante y el nombre o celular desde el que transferiste, para comprobar el pago.</li>
             <li><strong>Prueba de la compra:</strong> la dirección IP y el navegador desde los que haces el pedido y, con medios como la tarjeta, tu nombre y tu firma en el comprobante. Los usamos para prevenir fraudes y los compartimos con la pasarela o el banco solo si hay una disputa por ese pago.</li>
             <li><strong>Soporte:</strong> los mensajes que nos escribes en el chat.</li>
@@ -48,7 +48,7 @@ export default function Privacy() {
           <h2>4. Con quién los compartimos (encargados) y transferencias internacionales</h2>
           <p>Solo con los proveedores necesarios para operar, que tratan los datos por nuestra cuenta y con medidas de seguridad:</p>
           <ul>
-            <li><strong>Pasarelas de pago</strong> (Wompi, Colombia; Mercado Pago; dLocal Go): procesan el pago.</li>
+            <li><strong>Pasarelas de pago</strong> (dLocal Go): procesan el pago.</li>
             <li><strong>Alojamiento</strong> (servidor contratado con Hostinger) y <strong>Cloudflare</strong> (protección y entrega de la página, Estados Unidos y otros países).</li>
             <li><strong>Resend</strong> (Estados Unidos): envío de correos de la cuenta y de los pedidos.</li>
             <li><strong>Roblox</strong>: consultamos su información pública (usuario y pases) para verificar la entrega.</li>

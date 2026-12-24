@@ -156,6 +156,11 @@ test("webhooks: firma falsa no cuenta y queda registrada", async () => {
 });
 
 test("un aviso del proveedor de prueba no puede pagar un pedido de otra pasarela", async (t) => {
+  // Wompi está apagado en la tienda: se enciende solo durante esta prueba.
+  const st = (await admin.call("/api/admin")).json.settings;
+  const wompi = (on) => admin.call("/api/admin", { action: "settings", settings: { supportHours: st.supportHours, deliveredRobuxClaim: st.deliveredRobuxClaim, paymentMethods: { wompi: on } } });
+  assert.equal((await wompi(true)).status, 200);
+  t.after(() => wompi(false));
   const q = await A.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }] });
   if (!q.json.quote.methods.some((m) => m.method === "wompi" && m.available)) return t.skip("Wompi sin claves de sandbox en este servidor");
   const o = await A.call("/api/checkout/order", { quoteId: q.json.quote.id, paymentMethod: "wompi", signature: { name: "Persona De Prueba", accept: true, strokes: [[[50, 100], [200, 60], [350, 140], [500, 80]]] }, useBalance: false, acceptTerms: true, idempotencyKey: crypto.randomUUID() });

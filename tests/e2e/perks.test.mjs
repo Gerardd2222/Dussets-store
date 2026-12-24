@@ -412,8 +412,8 @@ test("contracargos: firma obligatoria, límite a clientes nuevos, pruebas solo p
   assert.ok((await quote(500)).id);
 });
 
-test("métodos de pago: todos encendidos menos PayPal", async () => {
+test("métodos de pago: encendidos menos PayPal, Wompi y Mercado Pago", async () => {
   const on = Object.fromEntries((await admin.call("/api/admin")).json.paymentMethods.map((m) => [m.id, m.enabled]));
-  assert.equal(on.paypal, false);
-  for (const id of ["wompi", "mercadopago", "transferencia", "binance", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], true, id);
+  for (const id of ["paypal", "wompi", "mercadopago"]) assert.equal(on[id], false, id);
+  for (const id of ["transferencia", "binance", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], true, id);
 });
