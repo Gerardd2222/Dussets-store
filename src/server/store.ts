@@ -846,6 +846,16 @@ async function load(): Promise<Db> {
       db.applied.push("sin-wompi-mercadopago");
       changed = true;
     }
+    // Decisión de Dussets (24/12/2026): Perú sin tarjeta mientras no se pueda activar 3D Secure. Una sola vez.
+    if (!db.applied.includes("peru-sin-tarjeta")) {
+      const card = db.paymentMethods.find((m) => m.id === "dlocalgo_card");
+      if (card) {
+        card.countries = card.countries.filter((c) => c !== "PE");
+        card.currencies = card.currencies.filter((c) => c !== "PEN");
+      }
+      db.applied.push("peru-sin-tarjeta");
+      changed = true;
+    }
     if (missing.length || changed) await persist(db);
     return db;
   } catch (err) {

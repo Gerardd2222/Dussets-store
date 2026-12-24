@@ -72,7 +72,8 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   { id: "dlocalgo", name: "Transferencia bancaria · PSE, SPEI, Pix o tu banco", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
   // La tarjeta es la que puede traer contracargos: pide firma y limita a clientes nuevos (domain/paymentRisk.ts).
   { id: "dlocalgo_cash", name: "Efectivo · Efecty, OXXO, PagoEfectivo y más", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
-  { id: "dlocalgo_card", name: "Tarjeta de crédito o débito", countries: ["CO", "MX", "PE", "AR", "CL", "BR"], currencies: ["COP", "MXN", "PEN", "ARS", "CLP", "BRL"], live: true, enabled: true },
+  // Perú sin tarjeta por ahora: dLocal Go no deja activar 3D Secure allí.
+  { id: "dlocalgo_card", name: "Tarjeta de crédito o débito", countries: ["CO", "MX", "AR", "CL", "BR"], currencies: ["COP", "MXN", "ARS", "CLP", "BRL"], live: true, enabled: true },
   { id: "nequi", name: "Nequi", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "bancolombia", name: "Bancolombia", countries: ["CO"], currencies: ["COP"], live: false, enabled: true },
   { id: "binance", name: "Binance Pay · USDT, sin comisión", countries: ["CO", "MX", "PE", "AR", "CL", "BR", "GL"], currencies: ["USDT"], live: true, enabled: true },

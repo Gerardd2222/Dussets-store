@@ -417,3 +417,10 @@ test("métodos de pago: encendidos menos PayPal, Wompi y Mercado Pago", async ()
   for (const id of ["paypal", "wompi", "mercadopago"]) assert.equal(on[id], false, id);
   for (const id of ["transferencia", "binance", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], true, id);
 });
+
+test("tarjeta: en todos los países de dLocal Go menos Perú, que conserva transferencia y efectivo", async () => {
+  const pm = (await admin.call("/api/admin")).json.paymentMethods;
+  const of = (id) => pm.find((m) => m.id === id).countries;
+  assert.deepEqual([...of("dlocalgo_card")].sort(), ["AR", "BR", "CL", "CO", "MX"]);
+  for (const id of ["dlocalgo", "dlocalgo_cash"]) assert.ok(of(id).includes("PE"), id);
+});
