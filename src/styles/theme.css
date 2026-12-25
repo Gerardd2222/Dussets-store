@@ -138,6 +138,9 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .login__row { display: flex; justify-content: flex-end; margin-top: -6px; }
 .login__or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
 .login__or::before, .login__or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.social { display: grid; gap: 10px; }
+.social .field__hint { text-align: center; }
+.social .login__or { margin-top: 4px; }
 .login__switch { text-align: center; font-size: 14px; }
 .login__back { justify-self: start; display: inline-flex; gap: 6px; align-items: center; }
 .input-icon--action input { padding-right: 46px !important; }

@@ -25,7 +25,7 @@ export default function Privacy() {
 
           <h2>2. Qué datos recogemos</h2>
           <ul>
-            <li><strong>Cuenta:</strong> correo, nombre de usuario de la tienda y tu contraseña guardada como huella cifrada (nunca en texto).</li>
+            <li><strong>Cuenta:</strong> correo, nombre de usuario de la tienda y tu contraseña guardada como huella cifrada (nunca en texto). Si entras con Google o Discord, ese servicio nos da solo tu correo y un identificador de tu cuenta; nunca tu contraseña.</li>
             <li><strong>Pedidos:</strong> el usuario de Roblox que recibe (y su identificador público), los productos, cantidades, importes, moneda, país y método de pago elegido.</li>
             <li><strong>Pagos:</strong> los procesa la pasarela (dLocal Go). Nosotros solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
             <li><strong>Transferencia directa:</strong> la referencia del comprobante y el nombre o celular desde el que transferiste, para comprobar el pago.</li>
@@ -51,6 +51,7 @@ export default function Privacy() {
             <li><strong>Pasarelas de pago</strong> (dLocal Go): procesan el pago.</li>
             <li><strong>Alojamiento</strong> (servidor contratado con Hostinger) y <strong>Cloudflare</strong> (protección y entrega de la página, Estados Unidos y otros países).</li>
             <li><strong>Resend</strong> (Estados Unidos): envío de correos de la cuenta y de los pedidos.</li>
+            <li><strong>Google</strong> y <strong>Discord</strong> (Estados Unidos): solo si eliges entrar con ellos, confirman quién eres.</li>
             <li><strong>Roblox</strong>: consultamos su información pública (usuario y pases) para verificar la entrega.</li>
             {ai && <li><strong>Anthropic</strong> (Estados Unidos): responde el asistente automático del chat. Recibe solo los mensajes de esa conversación.</li>}
           </ul>

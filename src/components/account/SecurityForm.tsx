@@ -68,7 +68,7 @@ export function SecurityForm({ username: initialUsername, hasPassword }: { usern
         }}
       >
         <h3>{hasPassword ? "Cambiar contraseña" : "Crear contraseña"}</h3>
-        {!hasPassword && <p className="muted">Tu cuenta entra con código por correo. Ponle una contraseña para entrar también con tu correo o usuario.</p>}
+        {!hasPassword && <p className="muted">Tu cuenta no tiene contraseña: entras con Google, Discord o un código por correo. Ponle una contraseña para entrar también con tu correo o usuario.</p>}
         {hasPassword && <PasswordInput value={current} onChange={setCurrent} autoComplete="current-password" label="Contraseña actual" />}
         <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" label="Contraseña nueva" showMeter />
         <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" label="Repite la contraseña" />

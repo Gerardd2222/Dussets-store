@@ -32,7 +32,7 @@ export const emailDeliveryConfigured = () => emailProvider() !== null;
  * Dirección pública para los enlaces de los correos. En producción SOLO PUBLIC_URL: tomarla de la
  * petición permitiría a un atacante, con una cabecera Host falsa, recibir el enlace de otra persona.
  */
-function publicBase(origin: string): string {
+export function publicBase(origin: string): string {
   const env = process.env.PUBLIC_URL?.replace(/\/+$/, "");
   if (env) return env;
   if (process.env.NODE_ENV === "production") throw new DomainError("config", "Falta PUBLIC_URL para enviar correos.", 503);
@@ -87,6 +87,8 @@ export async function verifyLoginCode(email: string, code: string): Promise<User
       audit(db, "system", "user.create", u.id);
       linkReferral(db, u, refCode);
     }
+    // Con una contraseña sin comprobar no se marca: pudo ponerla otra persona (ver social.ts).
+    if (!u.passwordHash) u.emailVerifiedAt ??= new Date().toISOString();
     return u;
   });
   await startSession(user);
@@ -94,7 +96,7 @@ export async function verifyLoginCode(email: string, code: string): Promise<User
 }
 
 /** Abre una sesión en el servidor y entrega solo su identificador aleatorio en la cookie. */
-async function startSession(user: User, token?: string): Promise<void> {
+export async function startSession(user: User, token?: string): Promise<void> {
   const t = token ?? (await createSession("user", user.id, MAX_AGE));
   (await cookies()).set(cookieName("user"), t, cookieOptions("user", MAX_AGE));
 }
@@ -180,7 +182,7 @@ export async function loginWithPassword(identifier: string, password: string): P
         }
       });
     }
-    throw new DomainError("credentials", found && !found.passwordHash ? "Esta cuenta aún no tiene contraseña. Entra con un código por correo o usa «¿Olvidaste tu contraseña?» para crear una." : BAD_LOGIN, 401);
+    throw new DomainError("credentials", found && !found.passwordHash ? "Esta cuenta no tiene contraseña. Entra con Google, Discord o un código por correo, o usa «¿Olvidaste tu contraseña?» para crear una." : BAD_LOGIN, 401);
   }
   const upgraded = needsRehash(found.passwordHash) ? hashPassword(password) : null;
   const user = await mutateDb((d) => {
@@ -239,6 +241,7 @@ export async function resetPassword(token: string, password: string): Promise<Us
     if (!entry || entry.usedAt || Date.parse(entry.expiresAt) < Date.now()) throw new DomainError("token", "El enlace venció o ya se usó. Pide uno nuevo.", 400);
     const u = db.users.find((x) => x.id === entry.userId)!;
     entry.usedAt = new Date().toISOString();
+    u.emailVerifiedAt ??= entry.usedAt; // el enlace solo llega a ese correo
     // Un solo enlace válido: los demás de esta cuenta dejan de servir.
     db.passwordResets = db.passwordResets.filter((r) => r === entry || r.userId !== u.id);
     u.passwordHash = passwordHash;

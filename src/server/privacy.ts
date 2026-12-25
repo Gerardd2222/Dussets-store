@@ -23,6 +23,7 @@ export async function exportMyData(user: User) {
       creadaEl: user.createdAt,
       preferencias: user.prefs,
       tieneContraseña: !!user.passwordHash,
+      accesosUnidos: Object.keys(user.social ?? {}),
       codigoReferido: user.referralCode ?? null,
       invitadoPor: user.referredBy ? "sí" : "no",
       membresia: user.membership ?? null,
@@ -54,6 +55,8 @@ export async function deleteMyAccount(userId: string, input: z.infer<typeof dele
     u.email = anon;
     delete u.username;
     delete u.passwordHash;
+    delete u.social;
+    delete u.emailVerifiedAt;
     delete u.referralCode;
     u.adminTotp = null;
     u.adminTotpPending = null;

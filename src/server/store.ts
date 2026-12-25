@@ -1,4 +1,5 @@
 import type { Stroke } from "./domain/paymentRisk.ts";
+import type { SocialProvider } from "./domain/social.ts";
 import type { Session } from "./sessions.ts";
 import { ROBUX_PRICES } from "./domain/robuxPrices.ts";
 import { DEFAULT_MEMBERSHIP, DEFAULT_PROMOS, DEFAULT_REFERRAL, type DiscountReason, type MembershipPlan, type MembershipRules, type MembershipState, type PromoCode, type ReferralRules } from "./domain/perks.ts";
@@ -131,6 +132,10 @@ export interface User {
   username?: string;
   /** scrypt$N$r$p$sal$hash. Sin contraseña, la cuenta entra solo con código por correo. */
   passwordHash?: string;
+  /** Cuándo demostró que el correo es suyo (código, enlace de recuperación, Google o Discord). */
+  emailVerifiedAt?: string | null;
+  /** Cuentas de Google o Discord unidas: solo su identificador, nunca sus tokens. */
+  social?: Partial<Record<SocialProvider, { sub: string; at: string }>>;
   /** Sube al cambiar o restablecer la contraseña: invalida las sesiones abiertas. */
   sessionVersion?: number;
   /** 2FA del panel (solo cuentas de ADMIN_EMAILS): secreto cifrado de la app de autenticación. */

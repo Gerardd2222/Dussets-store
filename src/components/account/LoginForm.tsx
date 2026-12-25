@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { SocialButtons } from "./SocialButtons";
 import { HumanCheck, type HumanFields } from "./HumanCheck";
 import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, AtSign } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
@@ -136,6 +137,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
             <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-on" : ""} onClick={() => go("login")}>Iniciar sesión</button>
             <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "is-on" : ""} onClick={() => go("register")}>Crear cuenta</button>
           </div>
+          <SocialButtons />
         </>
       )}
 

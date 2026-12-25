@@ -97,7 +97,7 @@ test("cuenta creada con código: puede ponerse contraseña y usuario desde ajust
   assert.equal((await a.call("/api/auth/verify", { email: mail, code })).status, 200);
   const r = await client().call("/api/auth/login", { identifier: mail, password: PASS });
   assert.equal(r.status, 401);
-  assert.match(r.json.message, /aún no tiene contraseña/);
+  assert.match(r.json.message, /no tiene contraseña/);
   assert.equal((await a.call("/api/me/password", { password: PASS })).status, 200);
   assert.equal((await a.call("/api/me/username", { username: `cod_${uid}` })).status, 200);
   assert.equal((await a.call("/api/me")).json.user.hasPassword, true, "esta sesión sigue abierta");

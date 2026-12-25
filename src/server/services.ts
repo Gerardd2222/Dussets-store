@@ -1,4 +1,6 @@
 import "server-only";
+import { socialProviders } from "./social.ts";
+import type { SocialProvider } from "./domain/social.ts";
 import { basePer1000, quoteRobux } from "./domain/robux.ts";
 import { usableMethodIds } from "./payments/registry.ts";
 import { z } from "zod";
@@ -27,7 +29,7 @@ export interface PublicCatalog {
   packages: PublicPackage[];
   amounts: number[];
   commerceEnabled: boolean;
-  settings: Pick<Db["settings"], "supportHours" | "supportTimezone" | "deliveredRobuxClaim" | "community"> & { paymentsPaused: string | null; turnstileSiteKey: string | null };
+  settings: Pick<Db["settings"], "supportHours" | "supportTimezone" | "deliveredRobuxClaim" | "community"> & { paymentsPaused: string | null; turnstileSiteKey: string | null; socialLogin: SocialProvider[] };
   faqs: Db["faqs"];
   robuxLimits: Partial<Record<CurrencyCode, { min: number; max: number; perRobux: Record<DeliveryMethodId, number>; per1000: Record<DeliveryMethodId, number> }>>;
   games: Array<{ slug: string; name: string; icon: string | null }>;
@@ -58,7 +60,7 @@ export async function getCatalog(): Promise<PublicCatalog> {
     ),
     amounts,
     commerceEnabled: commerceEnabled(),
-    settings: { supportHours: db.settings.supportHours, supportTimezone: db.settings.supportTimezone, deliveredRobuxClaim: db.settings.deliveredRobuxClaim, community: db.settings.community, paymentsPaused: db.settings.payments?.paused ? (db.settings.payments.pausedReason || "Los pagos están en pausa por mantenimiento. Vuelve a intentarlo en un rato.") : null, turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || null },
+    settings: { supportHours: db.settings.supportHours, supportTimezone: db.settings.supportTimezone, deliveredRobuxClaim: db.settings.deliveredRobuxClaim, community: db.settings.community, paymentsPaused: db.settings.payments?.paused ? (db.settings.payments.pausedReason || "Los pagos están en pausa por mantenimiento. Vuelve a intentarlo en un rato.") : null, turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || null, socialLogin: socialProviders() },
     faqs: db.faqs,
     robuxLimits,
     games: db.games.filter((g) => g.status === "published").map((g) => ({ slug: g.slug, name: g.name, icon: g.icon })),
