@@ -31,7 +31,12 @@ export interface FinanceAccount {
   receives: boolean;
   /** false = la cuenta ya no se usa: no cuenta en la proyección. */
   active?: boolean;
+  /** Robux guardados en un grupo de Roblox: se pagan directo al cliente, sin el 30 % de los pases. */
+  group?: boolean;
 }
+
+/** Precio de venta de 1.000 Robux por Grupo, en COP. */
+export const GROUP_PER_1000 = 25_000;
 
 export interface FinanceExpense {
   id: string;
@@ -195,16 +200,16 @@ export function financeSummary(f: FinanceSettings, at = new Date()): { today: st
   const daysLeft = Math.max(0, daysBetween(today, until));
   const netPerRobux = (f.valuePer1000 * f.keepBps) / 10_000 / 1_000;
   const premiumNetPerRobux = Math.min(f.valuePer1000 / 1_000, netPerRobux / (1 - (f.premiumDiscountBps ?? 0) / 10_000));
-  const accountNet = (a: FinanceAccount, robux: number) => Math.round(robux * (a.premium ? premiumNetPerRobux : netPerRobux));
+  const accountNet = (a: FinanceAccount, robux: number) => Math.round(robux * (a.group ? GROUP_PER_1000 / 1_000 : a.premium ? premiumNetPerRobux : netPerRobux));
   const partners = f.partners.map((p): PartnerSummary => {
     const mine = f.accounts.filter((a) => a.owner === p.id && a.active !== false);
     const robuxAvailable = mine.reduce((s, a) => s + Math.max(0, a.balance), 0);
     const inTime = (a: FinanceAccount) => !a.pendingAt || a.pendingAt <= until;
     const robuxPending = mine.filter(inTime).reduce((s, a) => s + Math.max(0, a.pending), 0);
     const robuxLate = mine.filter((a) => !inTime(a)).reduce((s, a) => s + Math.max(0, a.pending), 0);
-    const robux = robuxAvailable + robuxPending;
-    const robuxGross = Math.round((robux * f.valuePer1000) / 1_000);
-    const robuxNet = mine.reduce((s, a) => s + accountNet(a, Math.max(0, a.balance) + (inTime(a) ? Math.max(0, a.pending) : 0)), 0);
+    const usable = (a: FinanceAccount) => Math.max(0, a.balance) + (inTime(a) ? Math.max(0, a.pending) : 0);
+    const robuxGross = Math.round(mine.reduce((s, a) => s + (usable(a) * (a.group ? GROUP_PER_1000 : f.valuePer1000)) / 1_000, 0));
+    const robuxNet = mine.reduce((s, a) => s + accountNet(a, usable(a)), 0);
     // Para lo que falta se usa la mejor cuenta del socio que aún recibe Robux (con Premium rinde más).
     const bestRate = mine.some((a) => a.premium && a.receives) ? premiumNetPerRobux : netPerRobux;
     const debtsNet = f.debts.reduce((s, d) => s + (d.to === p.id ? d.amount : 0) - (d.from === p.id ? d.amount : 0), 0);

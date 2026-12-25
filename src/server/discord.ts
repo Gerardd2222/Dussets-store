@@ -1,5 +1,7 @@
 import "server-only";
 import { readDb, type Order, type Review } from "./store.ts";
+import type { ExternalSale } from "./externalSales.ts";
+import { commerceEnabled } from "./errors.ts";
 import { maskUser } from "./services.ts";
 import { formatRobux } from "./domain/money.ts";
 
@@ -98,6 +100,24 @@ export async function announcePurchase(code: string): Promise<void> {
   if (!o || o.demo) return;
   const embed = purchaseEmbed(o);
   if (embed) await postWebhook(url, embed);
+}
+
+/** Venta por fuera registrada en /admin → canal de compras. Mismo aviso que un pedido: sin precio y con el usuario enmascarado. */
+export async function announceExternalSale(x: Pick<ExternalSale, "roblox" | "what" | "at">): Promise<void> {
+  const url = webhookUrl("DISCORD_WEBHOOK_COMPRAS");
+  if (!url || !commerceEnabled()) return;
+  const thumb = avatarUrl(x.roblox.userId);
+  await postWebhook(url, {
+    title: "🛒 Nueva compra",
+    color: BRAND,
+    fields: [
+      { name: "Usuario", value: maskUser(x.roblox.username), inline: true },
+      { name: "Compró", value: cut(x.what, 1000), inline: true },
+    ],
+    ...(thumb ? { thumbnail: { url: thumb } } : {}),
+    footer: { text: "Dussets Store" },
+    timestamp: x.at,
+  });
 }
 
 /** Reseña aprobada → canal de vouches. */

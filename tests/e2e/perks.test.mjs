@@ -424,3 +424,33 @@ test("tarjeta: en todos los países de dLocal Go menos Perú, que conserva trans
   assert.deepEqual([...of("dlocalgo_card")].sort(), ["AR", "BR", "CL", "CO", "MX"]);
   for (const id of ["dlocalgo", "dlocalgo_cash"]) assert.ok(of(id).includes("PE"), id);
 });
+
+test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y se puede quitar", async () => {
+  const get = async () => (await admin.call("/api/admin")).json;
+  const before = await get();
+  const acc = before.finance.settings.accounts[0];
+  const cashOf = (d) => d.finance.summary.partners.find((p) => p.id === "gerard").cash;
+  const today = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
+  const sale = { key: crypto.randomUUID(), username: "demo_grupo", robux: 1000, product: "", cop: 25_600, method: "Nequi", partner: "gerard", date: today, account: { id: acc.id, left: 1795 } };
+  const post = (s) => admin.call("/api/admin", { action: "externalSale", sale: s });
+  assert.equal((await client().call("/api/admin", { action: "externalSale", sale })).status, 403);
+  assert.equal((await post({ ...sale, key: crypto.randomUUID(), robux: 0 })).status, 422, "sin Robux ni producto");
+  assert.equal((await post({ ...sale, key: crypto.randomUUID(), date: "2099-01-01" })).status, 422, "fecha futura");
+  assert.equal((await post(sale)).status, 200);
+  assert.equal((await post(sale)).status, 200, "enviar dos veces no duplica");
+  const d = await get();
+  assert.equal(cashOf(d) - cashOf(before), 25_600);
+  assert.equal(d.finance.sales.total - before.finance.sales.total, 25_600);
+  assert.equal(d.finance.sales.robuxSold - before.finance.sales.robuxSold, 1000);
+  assert.equal(d.finance.settings.accounts[0].balance, 1795);
+  const c = d.crm.customers.find((x) => x.orders.some((o) => o.externalId === `ext_${sale.key}`));
+  assert.ok(c.roblox.includes("demo_grupo"));
+  assert.match(c.avatar, /^\/api\/roblox\/avatar\/\d+$/);
+  if (c.external) assert.equal((await admin.call("/api/admin", { action: "crmNote", userId: c.id, note: "Compra por Instagram", tags: [] })).status, 200);
+  assert.equal((await admin.call("/api/admin", { action: "externalSaleRemove", id: `ext_${sale.key}` })).status, 200);
+  const end = await get();
+  assert.equal(cashOf(end), cashOf(before));
+  assert.equal(end.finance.sales.total, before.finance.sales.total);
+  // Se deja la cuenta como estaba.
+  await admin.call("/api/admin", { action: "finance", finance: before.finance.settings });
+});

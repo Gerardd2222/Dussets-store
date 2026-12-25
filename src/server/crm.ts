@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import { audit, mutateDb, type Db } from "./store.ts";
-import { buildCustomer, crmTotals, followUps, type CrmNote } from "./domain/crm.ts";
+import { buildCustomer, crmTotals, followUps, type CrmNote, type CrmOrderIn } from "./domain/crm.ts";
+import type { ExternalSale } from "./externalSales.ts";
 import { overallStatus } from "./domain/lifecycle.ts";
 import { levelFor } from "./domain/ledger.ts";
 import { isMember } from "./domain/perks.ts";
@@ -11,6 +12,13 @@ import { DEFAULT_FINANCE } from "./domain/finance.ts";
 
 // CRM de /admin → Clientes. Solo lo ven las cuentas de administración.
 
+const EXT = "ext:";
+const saleAt = (x: ExternalSale) => (x.at.slice(0, 10) === x.date ? x.at : `${x.date}T17:00:00.000Z`);
+const asOrder = (x: ExternalSale): CrmOrderIn => ({
+  code: `Por fuera · ${x.method}`, createdAt: saleAt(x), currency: "COP", totalMinor: x.cop, payment: "paid", status: "delivered",
+  demo: false, robux: x.robux, what: x.what, recipients: [x.roblox.username], externalId: x.id,
+});
+
 export const crmNoteSchema = z.object({
   userId: z.string().min(3).max(80),
   note: z.string().trim().max(2000),
@@ -19,7 +27,7 @@ export const crmNoteSchema = z.object({
 
 export async function updateCustomerNote(input: z.infer<typeof crmNoteSchema>, actor: string) {
   return mutateDb((db) => {
-    if (!db.users.some((u) => u.id === input.userId)) throw new Error("Cliente no encontrado");
+    if (!db.users.some((u) => u.id === input.userId) && !db.externalSales?.some((x) => `${EXT}${x.roblox.userId}` === input.userId)) throw new Error("Cliente no encontrado");
     db.crm ??= {};
     const tags = [...new Set(input.tags)];
     if (!input.note && !tags.length) delete db.crm[input.userId];
@@ -31,6 +39,24 @@ export async function updateCustomerNote(input: z.infer<typeof crmNoteSchema>, a
 export function crmData(db: Db, now = new Date()) {
   const includeDemo = !commerceEnabled();
   const usdCop = (db.settings.finance ?? DEFAULT_FINANCE).usdCop;
+  // Cada venta por fuera va al cliente de la página que ya compró para esa cuenta de Roblox; si no hay, a una ficha propia.
+  const ownerOf = new Map<number, string>();
+  for (const o of db.orders) if (o.payment === "paid" && (includeDemo || !o.demo)) for (const l of o.lines) if (l.kind !== "membership" && !ownerOf.has(l.recipient.userId)) ownerOf.set(l.recipient.userId, o.userId);
+  const outside = new Map<string, ExternalSale[]>();
+  for (const x of db.externalSales ?? []) {
+    const k = ownerOf.get(x.roblox.userId) ?? `${EXT}${x.roblox.userId}`;
+    outside.set(k, [...(outside.get(k) ?? []), x]);
+  }
+  const photo = (id: number | undefined) => (id ? `/api/roblox/avatar/${id}` : null);
+  const externalCustomers = [...outside].filter(([k]) => k.startsWith(EXT)).map(([k, sales]) => ({
+    ...buildCustomer(
+      { id: k, email: "", username: sales[0]!.roblox.username, createdAt: sales.map(saleAt).sort()[0]!, deleted: false, plus: false, level: "Por fuera" },
+      sales.map(asOrder), [], db.crm?.[k], { now, usdCop, includeDemo },
+    ),
+    avatar: photo(sales[0]!.roblox.userId),
+    external: true,
+    blocked: null,
+  }));
   const customers = db.users
     .filter((u) => u.role === "customer" || db.orders.some((o) => o.userId === u.id))
     .map((u) => ({
@@ -58,7 +84,8 @@ export function crmData(db: Db, now = new Date()) {
             what: o.lines.map((l) => (l.robux ? `${l.robux.net.toLocaleString("es-CO")} Robux` : `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`)).join(", "),
             // La membresía Plus no va a una cuenta de Roblox: su "destinatario" es la cuenta de la tienda.
             recipients: o.lines.filter((l) => l.kind !== "membership").map((l) => l.recipient.username).filter(Boolean),
-          })),
+          } as CrmOrderIn))
+          .concat((outside.get(u.id) ?? []).map(asOrder)),
         db.conversations
           .filter((c) => c.userId === u.id)
           .map((c) => ({ id: c.id, status: c.status, updatedAt: c.updatedAt, messages: c.messages.slice(-12).map((m) => ({ role: m.role, text: m.text, at: m.at })) })),
@@ -66,7 +93,10 @@ export function crmData(db: Db, now = new Date()) {
         { now, usdCop, includeDemo },
       ),
       blocked: u.blocked?.reason ?? null,
+      avatar: photo(db.orders.find((o) => o.userId === u.id && o.payment === "paid")?.lines.find((l) => l.kind !== "membership")?.recipient.userId ?? outside.get(u.id)?.[0]?.roblox.userId),
+      external: false,
     }))
+    .concat(externalCustomers)
     .sort((a, b) => b.spentCop - a.spentCop || (b.lastPurchaseAt ?? b.createdAt).localeCompare(a.lastPurchaseAt ?? a.createdAt));
   return { customers, totals: crmTotals(customers), follow: followUps(customers), includeDemo };
 }

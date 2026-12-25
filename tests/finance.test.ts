@@ -87,3 +87,11 @@ test("finanzas: los Robux que llegan después de la fecha límite no cuentan", (
   assert.equal(g.robuxPending, 0);
   assert.equal(g.robuxLate, 30_000);
 });
+
+test("finanzas: los Robux de un grupo valen el precio de Grupo completo, sin el 30 %", () => {
+  const f = structuredClone(DEFAULT_FINANCE);
+  f.accounts = [{ id: "g", username: "Grupo", owner: "gerard", balance: 3_000, pending: 0, pendingAt: null, premium: false, receives: true, group: true }];
+  const g = financeSummary(f, new Date("2026-12-26T12:00:00Z")).partners[0]!;
+  assert.equal(g.robuxNet, 75_000);
+  assert.equal(g.robuxGross, 75_000);
+});

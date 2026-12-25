@@ -26,6 +26,8 @@ export interface CrmOrderIn {
   robux: number;
   what: string;
   recipients: string[];
+  /** Id de la venta por fuera (para poder quitarla). */
+  externalId?: string;
 }
 
 export interface CrmUserIn {
@@ -73,6 +75,10 @@ export interface Customer {
   note: string;
   tags: string[];
   noteUpdatedAt: string | null;
+  /** Foto de su cuenta de Roblox (servida por la tienda). */
+  avatar?: string | null;
+  /** true: compró por fuera y no tiene cuenta en la página. */
+  external?: boolean;
   /** Motivo del bloqueo (no puede comprar), o null. */
   blocked?: string | null;
   orders: Array<Omit<CrmOrderIn, "recipients" | "demo">>;

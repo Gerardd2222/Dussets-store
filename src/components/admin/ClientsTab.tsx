@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { CRM_TAGS, type Customer } from "@/server/domain/crm";
 import { formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import { OVERALL_LABEL } from "@/server/domain/lifecycle";
+import type { FinanceSettings } from "@/server/domain/finance";
+import { ExternalSaleForm } from "./ExternalSaleForm";
 import s from "./FinanceTab.module.css";
 
 export interface CrmData {
@@ -30,6 +32,14 @@ const other = (c: Customer) =>
     .map(([cur, minor]) => formatMoney(minor!, cur as CurrencyCode))
     .join(" + ");
 
+/** Foto de Roblox del cliente; sin foto, su inicial. */
+function Photo({ c, size }: { c: Customer; size: number }) {
+  const [broken, setBroken] = useState(false);
+  const st = { width: size, height: size };
+  // eslint-disable-next-line @next/next/no-img-element
+  return c.avatar && !broken ? <img src={c.avatar} alt="" className={s.photo} style={st} loading="lazy" onError={() => setBroken(true)} /> : <span className={s.photo} style={st} aria-hidden="true">{c.name[0]?.toUpperCase()}</span>;
+}
+
 function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => void }) {
   const [note, setNote] = useState(c.note);
   const [tags, setTags] = useState<string[]>(c.tags);
@@ -41,12 +51,12 @@ function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => voi
   return (
     <section className={s.card} aria-label={`Ficha de ${c.name}`}>
       <header className={s.sectionHead}>
-        <div>
+        <div className={s.who}><Photo c={c} size={56} /><div>
           <h3>{c.name} {c.plus && <span className={s.pill}>Plus</span>} <span className={s.pill}>{c.level}</span> {c.blocked && <span className={s.pill}>Bloqueado</span>}</h3>
           <p className={s.muted}>{c.email || "—"} · cliente desde {when(c.createdAt)}{c.roblox.length ? ` · Roblox: ${c.roblox.join(", ")}` : ""}</p>
-        </div>
+        </div></div>
         <div className={s.inline}>
-          <button type="button" className={s.ghost} onClick={() => { if (c.blocked || confirm(`¿Bloquear a ${c.name}? No podrá hacer pedidos ni pagar.`)) void act({ action: "blockUser", userId: c.id, blocked: !c.blocked }, c.blocked ? "Cliente desbloqueado" : "Cliente bloqueado"); }}>{c.blocked ? "Desbloquear" : "Bloquear compras"}</button>
+          {!c.external && <button type="button" className={s.ghost} onClick={() => { if (c.blocked || confirm(`¿Bloquear a ${c.name}? No podrá hacer pedidos ni pagar.`)) void act({ action: "blockUser", userId: c.id, blocked: !c.blocked }, c.blocked ? "Cliente desbloqueado" : "Cliente bloqueado"); }}>{c.blocked ? "Desbloquear" : "Bloquear compras"}</button>}
           <button type="button" className={s.ghost} onClick={onClose}>Cerrar</button>
         </div>
       </header>
@@ -66,9 +76,12 @@ function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => voi
           {c.orders.length ? (
             <ul className={s.list}>
               {c.orders.map((o) => (
-                <li key={o.code}>
+                <li key={o.externalId ?? o.code}>
                   <div><strong>{o.what}</strong><small className={s.muted}>{o.code} · {when(o.createdAt)} · {STATUS[o.status] ?? o.status}</small></div>
-                  <span>{formatMoney(o.totalMinor, o.currency)}</span>
+                  <span className={s.inline}>
+                    <span>{formatMoney(o.totalMinor, o.currency)}</span>
+                    {o.externalId && <button type="button" className={s.x} aria-label={`Quitar venta ${o.what}`} onClick={() => { if (confirm("¿Quitar esta venta y su entrada de efectivo? Los Robux de la cuenta se corrigen a mano en Finanzas.")) void act({ action: "externalSaleRemove", id: o.externalId }, "Venta quitada"); }}>×</button>}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -142,7 +155,7 @@ function FollowList({ title, hint, items, value, onOpen }: { title: string; hint
   );
 }
 
-export function ClientsTab({ data, act }: { data: CrmData; act: Act }) {
+export function ClientsTab({ data, finance, act }: { data: CrmData; finance: FinanceSettings; act: Act }) {
   const [q, setQ] = useState("");
   const [seg, setSeg] = useState<"" | Customer["segments"][number]>("");
   const [tag, setTag] = useState("");
@@ -165,8 +178,9 @@ export function ClientsTab({ data, act }: { data: CrmData; act: Act }) {
       <div className={s.top}>
         <div>
           <h2 className={s.title}>Clientes</h2>
-          <p className={s.muted}>{data.includeDemo ? "Modo demostración: incluye pedidos de prueba." : "Solo pedidos reales (sin demostración)."}</p>
+          <p className={s.muted}>{data.includeDemo ? "Modo demostración: incluye pedidos de prueba." : "Pedidos reales de la página y ventas por fuera."}</p>
         </div>
+        <ExternalSaleForm finance={finance} act={act} />
       </div>
 
       <section className={`${s.card} ${s.kpis}`}>
@@ -209,7 +223,7 @@ export function ClientsTab({ data, act }: { data: CrmData; act: Act }) {
               <tbody>
                 {list.map((c) => (
                   <tr key={c.id} className={open === c.id ? s.sel : undefined}>
-                    <td><button type="button" className={s.rowBtn} onClick={() => setOpen(c.id)}><strong>{c.name}</strong>{c.plus && <span className={s.pill}>Plus</span>}<small className={s.muted}>{c.email}</small></button></td>
+                    <td><button type="button" className={s.rowBtn} onClick={() => setOpen(c.id)}><span className={s.who}><Photo c={c} size={34} /><span><strong>{c.name}</strong>{c.plus && <span className={s.pill}>Plus</span>}<small className={s.muted}>{c.email || "Sin cuenta en la página"}</small></span></span></button></td>
                     <td>{c.roblox.slice(0, 2).join(", ") || <span className={s.muted}>—</span>}{c.roblox.length > 2 ? ` +${c.roblox.length - 2}` : ""}</td>
                     <td>{c.level}</td>
                     <td className={s.num}>{c.paidOrders}{c.unpaid ? <small className={s.neg}> · {c.unpaid} sin pagar</small> : null}</td>

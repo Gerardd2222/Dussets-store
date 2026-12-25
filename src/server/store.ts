@@ -26,6 +26,7 @@ import type { ItemRates } from "./domain/itemPricing.ts";
 import type { RobuxPricing, RobuxMethod } from "./domain/robux.ts";
 import { DEFAULT_FINANCE, type FinanceSettings } from "./domain/finance.ts";
 import type { CrmNote } from "./domain/crm.ts";
+import type { ExternalSale } from "./externalSales.ts";
 
 // Almacén de la demo: un archivo JSON con escritura atómica y una cola para no pisar escrituras.
 // La interfaz (readDb / mutateDb) es la frontera que se cambia por PostgreSQL + Prisma en producción
@@ -474,6 +475,8 @@ export interface Db {
   settings: Settings;
   /** CRM: notas y etiquetas del equipo por cliente (solo /admin). */
   crm?: Record<string, CrmNote>;
+  /** Ventas hechas por fuera de la página, registradas por el equipo. */
+  externalSales?: ExternalSale[];
   /** Grupos de Roblox: primera vez que la tienda vio a cada miembro (solo si Roblox no da la fecha exacta). */
   groupSeen?: Record<string, { syncedAt: string; members: Record<string, string> }>;
 }

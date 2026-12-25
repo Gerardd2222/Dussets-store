@@ -184,7 +184,7 @@ export function AdminPanel() {
         <p className="muted" role="status" aria-live="polite">{msg}</p>
       </div>
       {tab === "Finanzas" && <FinanceTab key={JSON.stringify(data.finance.settings)} data={data.finance} act={act} />}
-      {tab === "Clientes" && <ClientsTab data={data.crm} act={act} />}
+      {tab === "Clientes" && <ClientsTab data={data.crm} finance={data.finance.settings} act={act} />}
       {tab === "Cola de entrega" && <QueueTab data={data} act={act} sendPhoto={sendPhoto} />}
       {tab === "Transferencias" && <TransfersTab data={data} act={act} />}
       {tab === "Pedidos" && <OrdersTab data={data} act={act} sendPhoto={sendPhoto} />}

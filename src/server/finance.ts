@@ -30,6 +30,7 @@ export const financeSchema = z.object({
         premium: z.boolean(),
         receives: z.boolean(),
         active: z.boolean().optional(),
+        group: z.boolean().optional(),
       }),
     )
     .max(30),
@@ -88,25 +89,32 @@ function salesOf(db: Db, f: FinanceSettings, at: Date) {
       robuxRevenue += lv;
     }
   }
+  const outside = db.externalSales ?? [];
+  for (const x of outside) {
+    total += x.cop;
+    if (byDay.has(x.date)) byDay.set(x.date, byDay.get(x.date)! + x.cop);
+    if (x.robux) { robuxSold += x.robux; robuxRevenue += x.cop; }
+  }
   const last7 = days.slice(-7).reduce((s, d) => s + byDay.get(d)!, 0);
   return {
     days: days.map((d) => ({ date: d, cop: byDay.get(d)! })),
     today: byDay.get(today) ?? 0,
     last7,
     total,
-    orders: paid.length,
+    orders: paid.length + outside.length,
     otherCurrencyOrders: other,
     robuxSold,
     /** Precio real por 1.000 Robux vendidos (mezcla de 27.000, 26.000 y descuentos). */
     avgPer1000: robuxSold > 0 ? Math.round((robuxRevenue / robuxSold) * 1_000) : null,
-    recent: paid.slice(0, 8).map((o) => ({
+    recent: [...outside.slice(0, 8).map((x) => ({ code: `Por fuera · @${x.roblox.username}`, id: x.id, what: x.what, cop: x.cop as number | null, amountMinor: x.cop, currency: "COP" as const, at: x.date === bogotaDate(new Date(x.at)) ? x.at : `${x.date}T17:00:00.000Z` })), ...paid.slice(0, 8).map((o) => ({
+      id: o.id,
       code: o.code,
       what: o.lines.map((l) => (l.robux ? `${l.robux.net.toLocaleString("es-CO")} Robux` : `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`)).join(", "),
       cop: inCop(o.accepted.totalMinor, o.currency),
       amountMinor: o.accepted.totalMinor,
       currency: o.currency,
       at: o.createdAt,
-    })),
+    }))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8),
   };
 }
 

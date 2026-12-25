@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { bogotaDate, financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
+import { GROUP_PER_1000, bogotaDate, financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
 import { formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import s from "./FinanceTab.module.css";
 
@@ -16,7 +16,7 @@ export interface FinanceData {
     otherCurrencyOrders: number;
     robuxSold: number;
     avgPer1000: number | null;
-    recent: Array<{ code: string; what: string; cop: number | null; amountMinor: number; currency: CurrencyCode; at: string }>;
+    recent: Array<{ id: string; code: string; what: string; cop: number | null; amountMinor: number; currency: CurrencyCode; at: string }>;
   };
 }
 type Act = (body: unknown, ok?: string) => Promise<boolean>;
@@ -166,7 +166,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
       </section>
 
       <section className={s.card}>
-        <header className={s.sectionHead}><h3>Ventas reales de la tienda</h3><span className={s.muted}>Pedidos pagados, sin demostración</span></header>
+        <header className={s.sectionHead}><h3>Ventas reales</h3><span className={s.muted}>Pedidos pagados en la página y ventas por fuera (se registran en Clientes)</span></header>
         <div className={s.kpis}>
           <div><p className={s.label}>Hoy</p><p className={s.mid}>{cop(sales.today)}</p></div>
           <div><p className={s.label}>Últimos 7 días</p><p className={s.mid}>{cop(sales.last7)}</p></div>
@@ -178,7 +178,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
         {sales.recent.length ? (
           <ul className={s.list}>
             {sales.recent.map((r) => (
-              <li key={r.code}><div><strong>{r.what}</strong><small className={s.muted}>{r.code} · {new Date(r.at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</small></div><span>{formatMoney(r.amountMinor, r.currency)}</span></li>
+              <li key={r.id}><div><strong>{r.what}</strong><small className={s.muted}>{r.code} · {new Date(r.at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" })}</small></div><span>{formatMoney(r.amountMinor, r.currency)}</span></li>
             ))}
           </ul>
         ) : (
@@ -191,7 +191,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
         <header className={s.sectionHead}><h3>Cuentas de Roblox</h3><button type="button" className={s.ghost} onClick={() => set({ accounts: [...draft.accounts, { id: uid(), username: "", owner: "gerard", balance: 0, pending: 0, pendingAt: null, premium: false, receives: true }] })}>+ Cuenta</button></header>
         <div className={s.tableWrap}>
           <table className={s.table}>
-            <thead><tr><th>Cuenta</th><th>De</th><th className={s.num}>Disponibles</th><th className={s.num}>Por llegar</th><th>Llegan</th><th>Premium</th><th>Recibe más</th><th>En uso</th><th className={s.num}>Valen</th><th /></tr></thead>
+            <thead><tr><th>Cuenta</th><th>De</th><th className={s.num}>Disponibles</th><th className={s.num}>Por llegar</th><th>Llegan</th><th>Premium</th><th>Grupo</th><th>Recibe más</th><th>En uso</th><th className={s.num}>Valen</th><th /></tr></thead>
             <tbody>
               {draft.accounts.map((a, i) => (
                 <tr key={a.id} className={a.active === false ? s.off : undefined}>
@@ -201,9 +201,10 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
                   <td className={s.num}><input className={`${s.in} ${s.numIn}`} inputMode="numeric" value={a.pending} onChange={(e) => editList("accounts", i, { pending: Math.max(0, intOf(e.target.value)) })} aria-label="Robux por llegar" /></td>
                   <td><input className={s.in} type="date" value={a.pendingAt ?? ""} onChange={(e) => editList("accounts", i, { pendingAt: e.target.value || null })} aria-label="Fecha en que llegan" /></td>
                   <td><input type="checkbox" checked={a.premium} onChange={(e) => editList("accounts", i, { premium: e.target.checked })} aria-label="Tiene Premium" /></td>
+                  <td><input type="checkbox" checked={!!a.group} onChange={(e) => editList("accounts", i, { group: e.target.checked })} aria-label="Son Robux de un grupo" /></td>
                   <td><input type="checkbox" checked={a.receives} onChange={(e) => editList("accounts", i, { receives: e.target.checked })} aria-label="Recibe más Robux" /></td>
                   <td><input type="checkbox" checked={a.active !== false} onChange={(e) => editList("accounts", i, { active: e.target.checked })} aria-label="Cuenta en uso" /></td>
-                  <td className={s.num}>{a.active === false ? <span className={s.muted}>no cuenta</span> : cop(((a.balance + a.pending) * (gross ? draft.valuePer1000 : netPer1000(a.premium))) / 1_000)}</td>
+                  <td className={s.num}>{a.active === false ? <span className={s.muted}>no cuenta</span> : cop(((a.balance + a.pending) * (a.group ? GROUP_PER_1000 : gross ? draft.valuePer1000 : netPer1000(a.premium))) / 1_000)}</td>
                   <td><button type="button" className={s.x} onClick={() => removeFrom("accounts", i)} aria-label={`Quitar ${a.username}`}>×</button></td>
                 </tr>
               ))}
