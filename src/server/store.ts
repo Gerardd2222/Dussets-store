@@ -401,6 +401,8 @@ export interface Review {
   gameSlug?: string;
   /** Autor (nunca se publica). */
   userId?: string;
+  /** Venta por fuera que respalda «Compra verificada» (nunca se publica). */
+  externalSaleId?: string;
 }
 
 export interface AuditLog {

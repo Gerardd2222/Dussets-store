@@ -4,7 +4,7 @@ import { configProblems } from "./config.ts";
 import { z } from "zod";
 import { audit, mutateDb, readDb, type GiftingStatus, type Product } from "./store.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
-import { DomainError } from "./errors.ts";
+import { commerceEnabled, DomainError } from "./errors.ts";
 import { openTransfers, publicOrder, sweepExpired } from "./checkout.ts";
 import { itemPriceMinor } from "./domain/itemPricing.ts";
 import { announceReview } from "./discord.ts";
@@ -33,6 +33,7 @@ export async function getAdminData() {
     deliveryMethods: db.deliveryMethods,
     paymentMethods: db.paymentMethods,
     reviews: db.reviews,
+    externalSales: (db.externalSales ?? []).map((x) => ({ id: x.id, label: `@${x.roblox.username} · ${x.what} · ${x.date}` })),
     faqs: db.faqs,
     settings: db.settings,
     audit: db.audit.slice(0, 80),
@@ -227,6 +228,24 @@ export async function moderateReview(id: string, status: "approved" | "rejected"
   });
   // Al canal de vouches solo la primera vez que se aprueba (sin esperar a Discord).
   if (firstApproval) void announceReview(id);
+}
+
+export const reviewPurchaseSchema = z.object({ saleId: z.string().max(60).nullable() });
+
+/** «Compra verificada» para quien compró por fuera: solo uniendo la reseña a una venta registrada, y cada venta respalda una sola reseña. */
+export async function linkReviewToSale(id: string, saleId: string | null, actor: string) {
+  return mutateDb((db) => {
+    const r = db.reviews.find((x) => x.id === id);
+    if (!r) throw new DomainError("not_found", "Reseña no encontrada", 404);
+    if ((r.demo && commerceEnabled()) || r.orderCode) throw new DomainError("review", "Esta reseña ya depende de su pedido en la página.", 409);
+    if (saleId) {
+      if (!db.externalSales?.some((x) => x.id === saleId)) throw new DomainError("not_found", "Esa venta ya no existe.", 404);
+      if (db.reviews.some((x) => x !== r && x.externalSaleId === saleId)) throw new DomainError("review", "Esa venta ya respalda otra reseña.", 409);
+      r.externalSaleId = saleId;
+    } else delete r.externalSaleId;
+    r.verified = !!saleId;
+    audit(db, actor, "review.purchase", `${id} -> ${saleId ?? "sin compra"}`);
+  });
 }
 
 export const settingsSchema = z.object({

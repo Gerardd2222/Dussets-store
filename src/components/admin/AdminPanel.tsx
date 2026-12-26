@@ -37,6 +37,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
   finance: FinanceData;
   crm: CrmData;
+  externalSales: Array<{ id: string; label: string }>;
 };
 
 type LoginMode = "token" | "enroll" | "otp";
@@ -200,14 +201,22 @@ export function AdminPanel() {
       {tab === "Reseñas" && (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Usuario</th><th>Nota</th><th>Comentario</th><th>Pedido</th><th>Estado</th><th>Acción</th></tr></thead>
+            <thead><tr><th>Usuario</th><th>Nota</th><th>Comentario</th><th>Compra</th><th>Estado</th><th>Acción</th></tr></thead>
             <tbody>
               {data.reviews.map((r) => (
                 <tr key={r.id}>
                   <td>{r.name}{r.demo && <> <span className="tag tag--demo">Demo</span></>}</td>
                   <td>{r.rating}/5</td>
                   <td style={{ maxWidth: 380 }}>{r.comment}</td>
-                  <td>{r.orderCode ?? "—"}</td>
+                  <td>
+                    {r.orderCode ?? (r.demo ? "—" : data.externalSales.length ? (
+                      <select className="input" value={r.externalSaleId ?? ""} aria-label={`Compra de ${r.name}`} onChange={(e) => act({ action: "reviewPurchase", id: r.id, saleId: e.target.value || null }, e.target.value ? "Compra verificada" : "Reseña sin compra verificada")}>
+                        <option value="">Sin compra verificada</option>
+                        {data.externalSales.filter((x) => x.id === r.externalSaleId || !data.reviews.some((y) => y.externalSaleId === x.id)).map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                      </select>
+                    ) : <span className="muted">Para verificarla, registra su venta en Clientes</span>)}
+                    {r.verified && <div><small>✓ Compra verificada</small></div>}
+                  </td>
                   <td>{r.status}</td>
                   <td style={{ display: "flex", gap: 6 }}>
                     <button className="mini-btn" onClick={() => act({ action: "review", id: r.id, status: "approved" })}>Aprobar</button>

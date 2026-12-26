@@ -25,6 +25,8 @@ export interface ExternalSale {
   partner: "gerard" | "gabo";
   /** Movimiento de efectivo que creó esta venta. */
   movementId: string;
+  /** false = no se muestra en la página ni en Discord. Sin dato (ventas anteriores a esta opción), se muestra. */
+  public?: boolean;
 }
 
 export const externalSaleSchema = z.object({
@@ -40,7 +42,7 @@ export const externalSaleSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige la fecha."),
   /** Opcional: con cuántos Robux quedó la cuenta desde la que se entregó. */
   account: z.object({ id: z.string().min(1).max(40), left: z.number().int().min(0).max(100_000_000) }).nullable().optional(),
-  /** Publicar la compra en el canal de compras de Discord. */
+  /** Publicar la compra en la página (últimas entregas) y en el canal de compras de Discord. */
   announce: z.boolean().default(true),
 });
 
@@ -67,7 +69,7 @@ export async function addExternalSale(input: z.infer<typeof externalSaleSchema>,
     db.externalSales.unshift({
       id, date: input.date, at: new Date().toISOString(), by: actor,
       roblox: { userId: r.userId, username: r.username, displayName: r.displayName },
-      robux: input.robux, what, cop: input.cop, method: input.method, partner: input.partner, movementId,
+      robux: input.robux, what, cop: input.cop, method: input.method, partner: input.partner, movementId, public: input.announce,
     });
     audit(db, actor, "sale.external", `${what} · ${input.cop} COP · @${r.username}`);
     return db.externalSales[0]!;
@@ -83,6 +85,8 @@ export async function removeExternalSale(id: string, actor: string) {
     const x = db.externalSales?.find((e) => e.id === id);
     if (!x) throw new DomainError("not_found", "Esa venta ya no existe.", 404);
     db.externalSales = db.externalSales!.filter((e) => e !== x);
+    // Sin la venta, su reseña deja de ser compra verificada.
+    for (const r of db.reviews) if (r.externalSaleId === id) { delete r.externalSaleId; r.verified = false; }
     const f = db.settings.finance;
     if (f?.movements) f.movements = f.movements.filter((m) => m.id !== x.movementId);
     audit(db, actor, "sale.external_removed", `${x.what} · ${x.cop} COP · @${x.roblox.username}`);

@@ -436,6 +436,8 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
   assert.equal((await client().call("/api/admin", { action: "externalSale", sale })).status, 403);
   assert.equal((await post({ ...sale, key: crypto.randomUUID(), robux: 0 })).status, 422, "sin Robux ni producto");
   assert.equal((await post({ ...sale, key: crypto.randomUUID(), date: "2099-01-01" })).status, 422, "fecha futura");
+  const seen = async () => (await client().call("/api/activity")).json.items.filter((i) => i.user === "de*****" && i.amount === 1000 && i.method === "gamepass" && !i.demo).length;
+  const seenBefore = await seen();
   assert.equal((await post(sale)).status, 200);
   assert.equal((await post(sale)).status, 200, "enviar dos veces no duplica");
   const d = await get();
@@ -445,10 +447,27 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
   assert.equal(d.finance.settings.accounts[0].balance, 1795);
   const c = d.crm.customers.find((x) => x.orders.some((o) => o.externalId === `ext_${sale.key}`));
   assert.ok(c.roblox.includes("demo_grupo"));
+  assert.equal(await seen(), seenBefore + 1, "sale en las últimas compras, con el usuario tapado");
   assert.match(c.avatar, /^\/api\/roblox\/avatar\/\d+$/);
   if (c.external) assert.equal((await admin.call("/api/admin", { action: "crmNote", userId: c.id, note: "Compra por Instagram", tags: [] })).status, 200);
+  // Una reseña sin pedido se verifica solo uniéndola a una venta registrada; al quitar la venta pierde el sello.
+  const author = client();
+  assert.equal((await register(author, "verif")).status, 200);
+  const comment = `Compré por Instagram y llegó bien ${uid}`;
+  assert.equal((await author.call("/api/reviews", { orderCode: null, rating: 5, comment })).status, 200);
+  const rid = (await get()).reviews.find((r) => r.comment === comment).id;
+  await admin.call("/api/admin", { action: "review", id: rid, status: "approved" });
+  const pub = async () => (await client().call("/api/reviews")).json.items.find((r) => r.id === rid);
+  assert.equal((await pub()).verified, false);
+  assert.equal((await admin.call("/api/admin", { action: "reviewPurchase", id: rid, saleId: "ext_no-existe" })).status, 404);
+  assert.equal((await admin.call("/api/admin", { action: "reviewPurchase", id: rid, saleId: `ext_${sale.key}` })).status, 200);
+  assert.equal((await pub()).verified, true);
+  assert.equal((await pub()).externalSaleId, undefined, "la venta no se publica");
   assert.equal((await admin.call("/api/admin", { action: "externalSaleRemove", id: `ext_${sale.key}` })).status, 200);
+  assert.equal((await pub()).verified, false);
+  await admin.call("/api/admin", { action: "review", id: rid, status: "rejected" });
   const end = await get();
+  assert.equal(await seen(), seenBefore, "al quitarla desaparece de la página");
   assert.equal(cashOf(end), cashOf(before));
   assert.equal(end.finance.sales.total, before.finance.sales.total);
   // Se deja la cuenta como estaba.

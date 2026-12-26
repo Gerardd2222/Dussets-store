@@ -110,16 +110,32 @@ export async function getActivity(limit = 8): Promise<ActivityItem[]> {
       });
     }
   }
+  // Ventas por fuera registradas por el equipo: ya entregadas y cobradas en pesos colombianos.
+  for (const x of db.externalSales ?? []) {
+    if (x.public === false) continue;
+    out.push({
+      user: maskUser(x.roblox.username),
+      amount: x.robux || 1,
+      label: x.robux ? "Robux" : x.what,
+      country: "CO",
+      method: x.robux ? (x.what.endsWith("Grupo") ? "group" : "gamepass") : "item",
+      status: "COMPLETED",
+      at: x.at.slice(0, 10) === x.date ? x.at : `${x.date}T17:00:00.000Z`,
+      demo: false,
+      image: null,
+      game: null,
+    });
+  }
   return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, limit);
 }
 
 // ---------- Reseñas ----------
 
-export type PublicReview = Omit<Review, "orderCode" | "status" | "userId">;
+export type PublicReview = Omit<Review, "orderCode" | "status" | "userId" | "externalSaleId">;
 
 export async function getApprovedReviews(): Promise<PublicReview[]> {
   const db = await readDb();
-  return db.reviews.filter((r) => r.status === "approved" && !(r.demo && commerceEnabled())).map(({ orderCode: _c, status: _s, userId: _u, ...r }) => r);
+  return db.reviews.filter((r) => r.status === "approved" && !(r.demo && commerceEnabled())).map(({ orderCode: _c, status: _s, userId: _u, externalSaleId: _x, ...r }) => r);
 }
 
 export const reviewSchema = z.object({

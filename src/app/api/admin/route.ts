@@ -8,7 +8,7 @@ import {
   priceSchema,
   productUpdateSchema,
   ratesSchema,
-  reviewModerationSchema,
+  linkReviewToSale, reviewPurchaseSchema, reviewModerationSchema,
   rewardsSchema,
   settingsSchema,
   transferAccountsSchema,
@@ -50,6 +50,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("reply"), conversationId: z.string(), text: z.string().trim().min(2).max(1000) }),
   z.object({ action: z.literal("price"), price: priceSchema }),
   z.object({ action: z.literal("review"), id: z.string(), ...reviewModerationSchema.shape }),
+  z.object({ action: z.literal("reviewPurchase"), id: z.string(), ...reviewPurchaseSchema.shape }),
   z.object({ action: z.literal("settings"), settings: settingsSchema }),
   z.object({ action: z.literal("faqs"), ...faqSchema.shape }),
   z.object({ action: z.literal("transfer"), ...transferReviewSchema.shape }),
@@ -110,6 +111,9 @@ export async function POST(req: Request) {
         break;
       case "review":
         await moderateReview(a.id, a.status, actor);
+        break;
+      case "reviewPurchase":
+        await linkReviewToSale(a.id, a.saleId, actor);
         break;
       case "settings":
         await updateSettings(a.settings, actor);

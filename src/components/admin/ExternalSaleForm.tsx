@@ -51,7 +51,7 @@ export function ExternalSaleForm({ finance, act }: { finance: FinanceSettings; a
         <label className={s.field}><span>Entregado desde (opcional)</span><select className={s.in} value={account} onChange={(e) => setAccount(e.target.value)}><option value="">No cambiar ninguna cuenta</option>{finance.accounts.map((a) => <option key={a.id} value={a.id}>{a.username}</option>)}</select></label>
         {account && <label className={s.field}><span>Robux que le quedaron a esa cuenta</span><input className={s.in} required inputMode="numeric" value={v.left} onChange={(e) => set({ left: e.target.value.replace(/\D/g, "") })} placeholder="El saldo que muestra Roblox" /></label>}
       </div>
-      <label className={s.inline}><input type="checkbox" checked={v.announce} onChange={(e) => set({ announce: e.target.checked })} /> <span>Publicar en el canal de compras de Discord (sin el precio)</span></label>
+      <label className={s.inline}><input type="checkbox" checked={v.announce} onChange={(e) => set({ announce: e.target.checked })} /> <span>Mostrar en la página y en Discord (usuario tapado, sin el precio)</span></label>
       <div className={s.inline}><button className={s.primary} style={{ flex: "0 0 auto" }} disabled={busy || !ready}>{busy ? "Guardando…" : "Registrar venta"}</button></div>
     </form>
   );
