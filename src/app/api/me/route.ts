@@ -1,5 +1,6 @@
 import { api } from "@/server/security";
 import { currentUser, requireUser } from "@/server/auth";
+import { contactEmail } from "@/server/guests";
 import { accountSummary, prefsSchema, updatePrefs } from "@/server/account";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return api({}, async () => {
     const u = await currentUser();
-    return { user: u ? { email: u.email, username: u.username ?? null, hasPassword: !!u.passwordHash, role: u.role, prefs: u.prefs } : null, summary: u ? await accountSummary(u) : null };
+    return { user: u ? { email: contactEmail(u), guest: !!u.guest, username: u.username ?? null, hasPassword: !!u.passwordHash, role: u.role, prefs: u.prefs } : null, summary: u ? await accountSummary(u) : null };
   });
 }
 

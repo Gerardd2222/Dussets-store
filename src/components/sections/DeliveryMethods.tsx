@@ -15,14 +15,14 @@ const COPY: Record<DeliveryMethodId, { img: string; badge: string; lead: string;
   group: {
     img: "/img/method-group.webp",
     badge: "Precio más bajo",
-    lead: "Te unes a nuestro grupo de Roblox. Cuando llevas 14 días dentro ya puedes comprar, y los Robux te llegan desde el grupo.",
+    lead: "Más barato, solo si ya llevas 14 días en nuestro grupo de Roblox. Los Robux te llegan desde el grupo.",
     steps: ["Únete hoy al grupo de Dussets en Roblox.", "Espera 14 días sin salirte.", "Compra y recibe los Robux desde el grupo."],
     icon: Users,
   },
   gamepass: {
     img: "/img/method-gamepass.webp",
     badge: "Sin unirte a un grupo",
-    lead: "Creas un Gamepass con el precio que te indicamos y lo compramos. Roblox cobra su 30 % y deja los Robux pendientes.",
+    lead: "Un pase es un artículo de tu juego. Nosotros lo compramos y así Roblox te da los Robux. Roblox cobra su 30 % y los deja pendientes unos días.",
     steps: ["Crea un Gamepass en tu experiencia.", "Ponle el precio que te damos.", "Lo compramos y Roblox lo acredita."],
     icon: Ticket,
   },

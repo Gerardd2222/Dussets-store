@@ -1,4 +1,7 @@
 import "server-only";
+import type { ExternalSale } from "./externalSales.ts";
+import { bogotaDate } from "./domain/finance.ts";
+import { contactEmail } from "./guests.ts";
 import { socialProviders } from "./social.ts";
 import type { SocialProvider } from "./domain/social.ts";
 import { basePer1000, quoteRobux } from "./domain/robux.ts";
@@ -83,6 +86,9 @@ export interface ActivityItem {
   game?: string | null;
 }
 
+export const externalMethod = (x: Pick<ExternalSale, "what">): DeliveryMethodId => (x.what.endsWith("Grupo") ? "group" : "gamepass");
+export const externalAt = (x: Pick<ExternalSale, "at" | "date">) => (bogotaDate(new Date(x.at)) === x.date ? x.at : `${x.date}T17:00:00.000Z`);
+
 export function maskUser(name: string): string {
   if (name.length <= 2) return `${name[0] ?? "*"}*****`;
   return `${name.slice(0, 2)}*****`;
@@ -118,9 +124,9 @@ export async function getActivity(limit = 8): Promise<ActivityItem[]> {
       amount: x.robux || 1,
       label: x.robux ? "Robux" : x.what,
       country: "CO",
-      method: x.robux ? (x.what.endsWith("Grupo") ? "group" : "gamepass") : "item",
+      method: x.robux ? externalMethod(x) : "item",
       status: "COMPLETED",
-      at: x.at.slice(0, 10) === x.date ? x.at : `${x.date}T17:00:00.000Z`,
+      at: externalAt(x),
       demo: false,
       image: null,
       game: null,
@@ -181,7 +187,7 @@ export async function submitReview(userId: string, input: z.infer<typeof reviewS
     if (recent) throw new DomainError("review", "Ya enviaste una reseña general este mes. Puedes reseñar cada pedido entregado.", 409);
     db.reviews.unshift({
       id: newId(),
-      name: maskName(user?.username ?? user?.email.split("@")[0] ?? "Cliente"),
+      name: maskName(user?.username ?? (user ? contactEmail(user) : undefined)?.split("@")[0] ?? "Cliente"),
       rating: input.rating,
       comment: input.comment,
       createdAt: new Date().toISOString(),

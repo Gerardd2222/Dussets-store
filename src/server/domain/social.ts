@@ -14,6 +14,7 @@ export const SOCIAL_ERRORS = {
   correo: "Esa cuenta no tiene un correo verificado. Verifícalo allí o entra con tu correo aquí.",
   otra: "El correo de esa cuenta ya está unido a otra cuenta de ese servicio. Entra con tu correo o escríbenos a soporte.",
   intentos: "Demasiados intentos. Espera unos minutos.",
+  enlace: "Ese enlace no es válido. Usa el del último correo o entra con tu correo para ver tu pedido.",
   error: "No pudimos conectar con ese servicio. Intenta de nuevo en un momento.",
 } as const;
 export type SocialErrorCode = keyof typeof SOCIAL_ERRORS;

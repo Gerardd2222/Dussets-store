@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, CheckCircle2, Clock, Lock, Pencil, Receipt, ShoppingCart, Sparkles, TrendingDown, Wallet } from "lucide-react";
 import { RobloxAvatar, RobloxUserLookup, type RobloxRecipient } from "@/components/roblox/RobloxUserLookup";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
@@ -104,9 +104,11 @@ const fromSlider = (v: number, min: number, max: number) => {
   return Math.max(min, Math.min(max, Math.round(raw / step) * step));
 };
 
+const RECIPIENT_KEY = "ds_robux_recipient";
+
 function Section({ n, title, done, locked, children, aside }: { n: number; title: string; done: boolean; locked?: boolean; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className={`bstep ${done ? "is-done" : ""} ${locked ? "is-locked" : ""}`} aria-disabled={locked || undefined}>
+    <section id={`paso-${n}`} className={`bstep ${done ? "is-done" : ""} ${locked ? "is-locked" : ""}`} aria-disabled={locked || undefined}>
       <header className="bstep__head">
         <span className="bstep__n" aria-hidden="true">{done ? <Check size={15} /> : n}</span>
         <h2>{title}</h2>
@@ -136,7 +138,27 @@ export function RobuxFlow() {
     apiFetch<{ recipients: Saved[] }>("/api/me/recipients").then((d) => setSaved(d.recipients)).catch(() => setSaved([]));
   }, [user]);
 
+  // Si la persona sale a Roblox o entra con Google y vuelve, encuentra lo que había elegido.
+  useEffect(() => {
+    try {
+      const r = JSON.parse(sessionStorage.getItem(RECIPIENT_KEY) ?? "null") as Recipient | null;
+      if (r && typeof r.userId === "number" && typeof r.username === "string") setRecipient(r);
+    } catch { /* sin almacenamiento */ }
+  }, []);
+  const choose = (r: Recipient | null) => {
+    setRecipient(r);
+    try { if (r) sessionStorage.setItem(RECIPIENT_KEY, JSON.stringify(r)); else sessionStorage.removeItem(RECIPIENT_KEY); } catch { /* sin almacenamiento */ }
+  };
+
   const quote = q.quote;
+  useEffect(() => {
+    if (!quote) return;
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("net") === String(quote.net) && u.searchParams.get("method") === method) return;
+    u.searchParams.set("net", String(quote.net));
+    u.searchParams.set("method", method);
+    window.history.replaceState(null, "", u);
+  }, [quote, method]);
   // Cambiar cantidad, método o destinatario invalida el pase verificado (el servidor también lo exige).
   useEffect(() => setVerification(null), [quote?.net, method, recipient?.userId]);
 
@@ -149,6 +171,19 @@ export function RobuxFlow() {
   const groupReady = group.data?.status === "ready";
   const ready = !!quote && !!recipient && (method === "group" ? groupReady : !!verification);
   const step = !quote ? 1 : !recipient ? 3 : (method === "gamepass" ? !verification : !groupReady) ? 4 : 5;
+
+  // Qué falta para pagar y en qué paso está.
+  const missing = ready ? null
+    : !quote ? { text: "Elige cuántos Robux", n: 1 }
+    : !user ? { text: "Falta tu correo", n: 3 }
+    : !recipient ? { text: "Falta tu usuario de Roblox", n: 3 }
+    : method === "gamepass" ? { text: "Falta tu pase", n: 4 }
+    : { text: "Faltan los 14 días en el grupo", n: 4 };
+  const goToMissing = (n: number) => {
+    const el = document.getElementById(`paso-${n}`);
+    el?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    el?.querySelector<HTMLElement>(".bstep__body input:not([type=hidden]):not([tabindex='-1']), .bstep__body button")?.focus({ preventScroll: true });
+  };
 
   const addLine = () => {
     if (!quote || !recipient) return;
@@ -164,7 +199,9 @@ export function RobuxFlow() {
     });
   };
 
-  const recent = useMemo(() => [...(store?.recent ?? []), ...(store?.recent ?? [])], [store?.recent]);
+  // Con pocas entregas no se repiten: la barra se queda quieta. La copia solo sirve para que la animación no tenga corte.
+  const loop = (store?.recent.length ?? 0) >= 5;
+  const recent = loop ? [...store!.recent, ...store!.recent] : (store?.recent ?? []);
 
   if (!catalog.robuxLimits[currency]) {
     return <div className="notice">Aún no hay precios de Robux en {currency}. Cambia la moneda a COP en el selector de arriba.</div>;
@@ -189,7 +226,7 @@ export function RobuxFlow() {
       {store?.recent.length ? (
         <div className="rb__ticker" aria-label="Entregas recientes">
           <span className="rb__ticker-label"><span className="dot" aria-hidden="true" /> Entregas recientes</span>
-          <div className="rb__ticker-track">
+          <div className={`rb__ticker-track ${loop ? "" : "is-still"}`}>
             <ul>
               {recent.map((r, i) => (
                 <li key={i} aria-hidden={i >= (store?.recent.length ?? 0) || undefined}>
@@ -252,7 +289,7 @@ export function RobuxFlow() {
                   <Image src={METHOD_ART[m]} alt="" width={320} height={170} className="way__art" sizes="(max-width: 700px) 90vw, 300px" />
                   <span className="way__body">
                     <strong>{m === "gamepass" ? "Gamepass" : "Grupo"} {method === m && <Check size={16} aria-hidden="true" />}</strong>
-                    <small>{m === "gamepass" ? "Creas un pase y lo compramos. Llegan como pendientes en unos días." : "Para cuentas con 14 días o más en nuestro grupo de Roblox. Si acabas de entrar, elige Gamepass."}</small>
+                    <small>{m === "gamepass" ? "Un pase es un artículo de tu juego. Nosotros lo compramos y así Roblox te da los Robux. Te guiamos paso a paso." : "Más barato, solo si ya llevas 14 días en nuestro grupo de Roblox."}</small>
                     {store?.perThousand && (
                       <span className="way__price">
                         <Money minor={store.perThousand[m]} currency={currency} /> por 1.000
@@ -270,13 +307,13 @@ export function RobuxFlow() {
             title="¿Para qué cuenta de Roblox?"
             done={!!recipient}
             locked={!quote}
-            aside={recipient ? <button type="button" className="mini-btn" onClick={() => setRecipient(null)}><Pencil size={13} aria-hidden="true" /> Cambiar</button> : null}
+            aside={recipient ? <button type="button" className="mini-btn" onClick={() => choose(null)}><Pencil size={13} aria-hidden="true" /> Cambiar</button> : null}
           >
             {!user ? (
               sessionLoaded && (
                 <div className="bstep__login">
-                  <p className="muted"><Lock size={14} aria-hidden="true" /> Entra a tu cuenta de Dussets para seguir. Lo que elegiste se conserva.</p>
-                  <LoginForm compact onDone={() => {}} />
+                  <p className="muted"><Lock size={14} aria-hidden="true" /> No necesitas registrarte: con tu correo basta. Lo que elegiste se conserva.</p>
+                  <LoginForm compact guest onDone={() => {}} />
                 </div>
               )
             ) : recipient ? (
@@ -286,12 +323,12 @@ export function RobuxFlow() {
               </div>
             ) : (
               <>
-                <RobloxUserLookup label="Usuario de Roblox" note="Es la cuenta que recibe los Robux. Nunca pedimos su contraseña." onConfirm={setRecipient} compact />
+                <RobloxUserLookup label="Usuario de Roblox" note="Es la cuenta que recibe los Robux. Nunca pedimos su contraseña." onConfirm={choose} compact />
                 {saved.length > 0 && (
                   <div className="whom__saved">
                     <span className="muted">Usadas antes:</span>
                     {saved.map((s) => (
-                      <button key={s.userId} type="button" className="whom__chip" onClick={() => setRecipient({ ...s, mode: "live" })}>
+                      <button key={s.userId} type="button" className="whom__chip" onClick={() => choose({ ...s, mode: "live" })}>
                         <RobloxAvatar r={s} size={24} /> @{s.username}
                       </button>
                     ))}
@@ -349,8 +386,8 @@ export function RobuxFlow() {
               {cashback > 0 && <div><dt><Wallet size={13} aria-hidden="true" /> Te devolvemos</dt><dd>+<Money minor={cashback} currency={currency} /></dd></div>}
             </dl>
             <div className="receipt__total"><span>Total</span><strong>{quote ? <Money minor={quote.totalMinor} currency={currency} /> : "—"}</strong></div>
-            <button type="button" className="btn btn--primary btn--block" disabled={!ready} onClick={() => { addLine(); router.push("/checkout"); }}>
-              {ready ? <>Pagar <ArrowRight size={17} aria-hidden="true" /></> : "Completa los pasos"}
+            <button type="button" className="btn btn--primary btn--block" onClick={() => { if (missing) return goToMissing(missing.n); addLine(); router.push("/checkout"); }}>
+              {missing ? missing.text : "Pagar"} <ArrowRight size={17} aria-hidden="true" />
             </button>
             {ready && (
               <button type="button" className="btn btn--secondary btn--block" onClick={() => { addLine(); toast("Robux en tu carrito", { label: "Ver carrito", onClick: () => setCartOpen(true) }); }}>

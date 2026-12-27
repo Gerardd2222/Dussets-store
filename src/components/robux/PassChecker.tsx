@@ -3,12 +3,13 @@
 // Busca, verifica y ayuda a corregir el pase del destinatario. Siempre lo lee Roblox el servidor.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, Check, Copy, ExternalLink, FlaskConical, Loader2, RefreshCw, ShieldQuestion, Ticket } from "lucide-react";
+import { ArrowRight, Check, Copy, ExternalLink, FlaskConical, ListChecks, Loader2, RefreshCw, ShieldQuestion, Ticket } from "lucide-react";
 import { apiFetch } from "@/features/store/StoreProvider";
 import { Robux } from "@/components/ui/RobuxIcon";
 import { formatRobux } from "@/server/domain/money";
 import type { RobloxRecipient } from "@/components/roblox/RobloxUserLookup";
 import type { PassCandidate, VerificationResult } from "@/server/robux";
+import { PassTutorial, type PassScan } from "./PassTutorial";
 
 type Recipient = RobloxRecipient;
 
@@ -30,6 +31,12 @@ export function PassIcon({ src, size = 56 }: { src: string | null | undefined; s
 
 // ---------- Entrega por Gamepass: buscar, verificar y corregir el pase ----------
 
+/** Pases que son de la persona (los de un grupo no sirven: los Robux irían al grupo). */
+const usable = (list: PassCandidate[]) => list.filter((p) => !p.problems.includes("group_owned") && !p.problems.includes("not_owner"));
+const TUT_KEY = "ds_pass_tutorial";
+const seenTutorial = (id: number) => { try { return (sessionStorage.getItem(TUT_KEY) ?? "").split(",").includes(String(id)); } catch { return false; } };
+const markTutorial = (id: number) => { try { sessionStorage.setItem(TUT_KEY, `${sessionStorage.getItem(TUT_KEY) ?? ""},${id}`); } catch { /* sin almacenamiento */ } };
+
 export function PassChecker({ net, recipient, onVerified }: { net: number; recipient: Recipient; onVerified: (v: VerificationResult) => void }) {
   const [state, setState] = useState<"searching" | "done" | "error">("searching");
   const [passes, setPasses] = useState<PassCandidate[]>([]);
@@ -41,26 +48,41 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
   const [lastTarget, setLastTarget] = useState<{ pass: number | string; universeId?: number } | null>(null);
   const [checks, setChecks] = useState(0);
   const [browse, setBrowse] = useState(false);
+  const [experiences, setExperiences] = useState(0);
+  const [tutorial, setTutorial] = useState(false);
 
-  const search = useCallback(async () => {
-    setState("searching");
+  /** Lee en Roblox los pases y juegos públicos. `quiet`: sin tocar la pantalla de atrás (lo usa el tutorial). */
+  const search = useCallback(async (quiet = false): Promise<PassScan | null> => {
+    if (!quiet) setState("searching");
     setErr(null);
     try {
-      const d = await apiFetch<{ required: number; passes: PassCandidate[] }>("/api/robux/passes", { recipientUserId: recipient.userId, net });
+      const d = await apiFetch<{ required: number; experiences: number; passes: PassCandidate[] }>("/api/robux/passes", { recipientUserId: recipient.userId, net });
       setPasses(d.passes);
+      setExperiences(d.experiences);
       setRequired(d.required);
       setState("done");
+      return { passes: usable(d.passes), experiences: d.experiences };
     } catch (e) {
+      if (quiet) return null;
       setErr((e as Error).message);
       setState("error");
+      return null;
     }
   }, [recipient.userId, net]);
 
+  // Sin ningún pase propio, el tutorial se abre solo (una vez por cuenta en esta visita).
   useEffect(() => {
-    void search();
-  }, [search]);
+    let live = true;
+    void search().then((s) => {
+      if (!live || !s || s.passes.length || seenTutorial(recipient.userId)) return;
+      markTutorial(recipient.userId);
+      setTutorial(true);
+    });
+    return () => { live = false; };
+  }, [search, recipient.userId]);
 
-  const verify = async (pass: number | string, universeId?: number) => {
+  /** Devuelve null si el pase quedó verificado, o el motivo si no. */
+  const verify = async (pass: number | string, universeId?: number): Promise<string | null> => {
     setChecking(pass);
     setErr(null);
     setLastTarget({ pass, universeId });
@@ -68,9 +90,11 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
       const v = await apiFetch<VerificationResult>("/api/robux/verify", { recipientUserId: recipient.userId, net, pass, universeId });
       setLast(v);
       setChecks((c) => c + 1);
-      if (v.status === "valid") onVerified(v);
+      if (v.status === "valid") { onVerified(v); return null; }
+      return v.problemText[0] ?? "Ese pase todavía no sirve.";
     } catch (e) {
       setErr((e as Error).message);
+      return (e as Error).message;
     } finally {
       setChecking(null);
     }
@@ -94,12 +118,27 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
           <CopyBtn text={String(required)} />
         </div>
       )}
+      {required != null && !good && (
+        <button type="button" className="btn btn--secondary btn--sm gp2__help" onClick={() => setTutorial(true)}><ListChecks size={15} aria-hidden="true" /> Muéstrame cómo, paso a paso</button>
+      )}
+      {required != null && (
+        <PassTutorial
+          open={tutorial}
+          onClose={() => setTutorial(false)}
+          username={recipient.username}
+          required={required}
+          scan={{ passes: usable(passes), experiences }}
+          rescan={() => search(true)}
+          verify={(p) => verify(p.passId, p.universeId)}
+          checking={checking !== null}
+        />
+      )}
 
       {state === "searching" && <p className="gp__status"><Loader2 size={16} className="spin" aria-hidden="true" /> Buscando los pases de @{recipient.username}…</p>}
       {state === "error" && (
         <div className="notice notice--bad" role="alert">
           <p>{err}</p>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={search}><RefreshCw size={14} aria-hidden="true" /> Reintentar</button>
+          <button type="button" className="btn btn--secondary btn--sm" onClick={() => void search()}><RefreshCw size={14} aria-hidden="true" /> Reintentar</button>
         </div>
       )}
 
@@ -197,14 +236,10 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
         ) : (
           <div className="gp__none">
             <strong>@{recipient.username} todavía no tiene un pase público</strong>
-            <ol className="dash-steps">
-              <li>Abre el Creator Hub → Creations → tu experiencia → Monetization → Passes → <strong>Create a Pass</strong>.</li>
-              <li>En Sales activa <strong>Item for Sale</strong> con el precio de arriba y desactiva Regional Pricing.</li>
-              <li>Vuelve y toca <strong>Ya lo creé, buscar de nuevo</strong>.</li>
-            </ol>
+            <p className="muted">Un pase es un artículo de tu juego. Nosotros lo compramos y así Roblox te da los Robux.</p>
             <div className="btn-row">
-              <a href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener noreferrer" className="btn btn--secondary"><ExternalLink size={15} aria-hidden="true" /> Abrir Creator Hub</a>
-              <button type="button" className="btn btn--primary" onClick={search}><RefreshCw size={15} aria-hidden="true" /> Ya lo creé, buscar de nuevo</button>
+              <button type="button" className="btn btn--primary" onClick={() => setTutorial(true)}><ListChecks size={15} aria-hidden="true" /> Crear mi pase paso a paso</button>
+              <button type="button" className="btn btn--secondary" onClick={() => void search()}><RefreshCw size={15} aria-hidden="true" /> Ya lo creé, buscar de nuevo</button>
             </div>
             <Link href="/ayuda/crear-pase" target="_blank" className="link">Guía con imágenes</Link>
           </div>

@@ -8,6 +8,8 @@ import { audit, mutateDb, newId, readDb, type User } from "./store.ts";
 import { DomainError } from "./errors.ts";
 import { emailProvider, loginCodeEmail, resetPasswordEmail, sendEmail } from "./email.ts";
 import { sessionSecret } from "./config.ts";
+import { claimGuestsIn, createGuestIn, guestsOf, validOrderToken } from "./guests.ts";
+import { rateLimit } from "./security.ts";
 import { linkReferral, REF_COOKIE } from "./referrals.ts";
 import { cookieName, cookieOptions, createSession, createSessionIn, readSession, revokeAllIn, revokeSession } from "./sessions.ts";
 import { hashPassword, needsRehash, passwordProblem, PASSWORD_MAX, STORE_USERNAME, verifyPassword } from "./domain/password.ts";
@@ -44,6 +46,7 @@ export function publicBase(origin: string): string {
  * esas dos opciones responden "no disponible" y se entra con contraseña.
  */
 const demoShortcuts = () => !emailDeliveryConfigured() && process.env.NODE_ENV !== "production";
+const GUEST_NO = "Estás comprando sin cuenta. Crea la tuya para usar esta opción: tus pedidos se conservan.";
 const NO_EMAIL = "Esta opción necesita el envío de correos, que aún no está conectado. Entra con tu contraseña.";
 
 export const requestCodeSchema = z.object({ email: z.string().trim().toLowerCase().max(254).email("Escribe un correo válido") });
@@ -97,8 +100,44 @@ export async function verifyLoginCode(email: string, code: string): Promise<User
 
 /** Abre una sesión en el servidor y entrega solo su identificador aleatorio en la cookie. */
 export async function startSession(user: User, token?: string): Promise<void> {
+  // Lo que compró como invitado (en este navegador o con este correo ya comprobado) pasa a su cuenta.
+  if (!user.guest) {
+    const before = await currentUser();
+    const guestId = before?.guest ? before.id : null;
+    if (guestsOf(await readDb(), user, guestId).length) await mutateDb((db) => claimGuestsIn(db, user.id, guestId));
+  }
   const t = token ?? (await createSession("user", user.id, MAX_AGE));
   (await cookies()).set(cookieName("user"), t, cookieOptions("user", MAX_AGE));
+}
+
+// ---------- Compra sin registro ----------
+
+export const guestSchema = z.object({
+  email: z.string().trim().toLowerCase().max(254).email("Escribe un correo válido"),
+  acceptTerms: z.literal(true, { message: "Acepta los términos para continuar." }),
+});
+
+export async function startGuest(email: string): Promise<void> {
+  if (await currentUser()) return; // ya hay sesión: se compra con ella
+  await startSession(await mutateDb((db) => createGuestIn(db, email)));
+}
+
+/** Enlace del correo: abre solo ese pedido de invitado. Si el pedido ya está en una cuenta, hay que entrar a ella. */
+export async function followOrder(code: string, token: string, origin: string): Promise<Response> {
+  const base = publicBase(origin);
+  const go = (path: string) => new Response(null, { status: 302, headers: { location: `${base}${path}`, "cache-control": "no-store", "referrer-policy": "no-referrer" } });
+  if (!(await rateLimit("order-link", 30, 10 * 60_000))) return go("/entrar");
+  const db = await readDb();
+  const o = db.orders.find((x) => x.code === code.toUpperCase());
+  if (!o || !validOrderToken(o.id, token)) return go("/entrar?acceso=enlace");
+  const page = `/cuenta/pedidos/${o.code}`;
+  const owner = db.users.find((u) => u.id === o.userId);
+  const me = await currentUser();
+  if (!owner?.guest || me?.id === owner.id) return go(me ? page : `/entrar?next=${encodeURIComponent(page)}`);
+  // Con la cuenta del mismo correo abierta, el pedido pasa a ella (el enlace demuestra que lee ese correo).
+  if (me && !me.guest && me.email === owner.guest.email) await mutateDb((d) => claimGuestsIn(d, me.id, owner.id));
+  else await startSession(owner);
+  return go(page);
 }
 
 const currentToken = async () => (await cookies()).get(cookieName("user"))?.value ?? null;
@@ -262,6 +301,7 @@ export async function changePassword(userId: string, current: string | undefined
   const db0 = await readDb();
   const u0 = db0.users.find((u) => u.id === userId);
   if (!u0) throw new DomainError("auth", "Entra a tu cuenta para continuar.", 401);
+  if (u0.guest) throw new DomainError("guest", GUEST_NO, 403);
   if (u0.passwordHash && !verifyPassword(current ?? "", u0.passwordHash)) throw new DomainError("current", "La contraseña actual no es correcta.", 400);
   const problem = passwordProblem(password, { email: u0.email, username: u0.username });
   if (problem) throw new DomainError("password", problem, 422);
@@ -296,6 +336,7 @@ export async function setUsername(userId: string, username: string): Promise<voi
     if (db.users.some((u) => u.id !== userId && sameName(u.username, username))) throw new DomainError("username", "Ese usuario ya está en uso.", 409);
     const u = db.users.find((x) => x.id === userId);
     if (!u) throw new DomainError("auth", "Entra a tu cuenta para continuar.", 401);
+    if (u.guest) throw new DomainError("guest", GUEST_NO, 403);
     u.username = username;
   });
 }

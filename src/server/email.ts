@@ -147,8 +147,8 @@ const discordBlock = (url: string, code: string) =>
 </td></tr></table>`;
 
 /** Aviso al cliente sobre su pedido (pago confirmado, reembolso, entrega). Sin datos bancarios. */
-export function orderEmail(opts: { to: string; base: string; code: string; title: string; intro: string; lines: string[]; cta: string; discordUrl?: string | null }): Email {
-  const link = `${opts.base}/cuenta/pedidos/${opts.code}`;
+export function orderEmail(opts: { to: string; base: string; code: string; title: string; intro: string; lines: string[]; cta: string; discordUrl?: string | null; link?: string }): Email {
+  const link = opts.link ?? `${opts.base}/cuenta/pedidos/${opts.code}`;
   return {
     to: opts.to,
     subject: `${opts.title} · ${opts.code} · Dussets Store`,

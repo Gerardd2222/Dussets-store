@@ -34,6 +34,7 @@ export async function createReferralCode(userId: string, desired?: string): Prom
   return mutateDb((db) => {
     const u = db.users.find((x) => x.id === userId);
     if (!u) throw new DomainError("auth", "Entra a tu cuenta para continuar.", 401);
+    if (u.guest) throw new DomainError("guest", "Necesitas una cuenta para usar códigos de amigo. Créala con tu correo.", 403);
     const taken = (c: string) => db.users.some((x) => x.id !== userId && x.referralCode === c);
     if (desired && desired.trim()) {
       const c = normalizeCode(desired);
@@ -54,6 +55,7 @@ export async function applyReferralCode(userId: string, code: string) {
   return mutateDb((db) => {
     const u = db.users.find((x) => x.id === userId);
     if (!u) throw new DomainError("auth", "Entra a tu cuenta para continuar.", 401);
+    if (u.guest) throw new DomainError("guest", "Necesitas una cuenta para usar códigos de amigo. Créala con tu correo.", 403);
     if (u.referredBy) throw new DomainError("code", "Ya tienes un código de amigo aplicado.", 409);
     if (hasPaid(db, userId)) throw new DomainError("code", "El código de amigo es para la primera compra.", 409);
     const ref = findReferrer(db, code);

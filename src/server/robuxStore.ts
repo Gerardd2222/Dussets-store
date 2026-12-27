@@ -5,7 +5,7 @@ import { isMember } from "./domain/perks.ts";
 import type { CurrencyCode } from "./domain/money.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus } from "./domain/lifecycle.ts";
-import { maskUser } from "./services.ts";
+import { externalAt, externalMethod, maskUser } from "./services.ts";
 import { commerceEnabled } from "./errors.ts";
 
 /** Paquetes que se muestran en la página de Robux (además de la cantidad personalizada). */
@@ -54,10 +54,13 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
   const counts = new Map<number, number>();
   for (const { l } of robuxLines) counts.set(l.robux!.net, (counts.get(l.robux!.net) ?? 0) + 1);
   const popular = [...counts.entries()].filter(([n]) => ROBUX_PACKS.includes(n)).sort((a, b) => b[1] - a[1])[0];
+  // Igual que la portada: pedidos entregados y ventas por fuera marcadas para mostrarse.
+  const outside = (db.externalSales ?? []).filter((x) => x.public !== false && x.robux > 0);
   const recent = robuxLines
-    .sort((a, b) => Date.parse(b.o.updatedAt) - Date.parse(a.o.updatedAt))
-    .slice(0, 6)
-    .map(({ o, l }) => ({ name: maskUser(l.recipient.username), avatar: avatarPath(l.recipient.userId), net: l.robux!.net, method: l.robux!.method, at: o.updatedAt, demo: o.demo }));
+    .map(({ o, l }) => ({ name: maskUser(l.recipient.username), avatar: avatarPath(l.recipient.userId), net: l.robux!.net, method: l.robux!.method, at: o.updatedAt, demo: o.demo }))
+    .concat(outside.map((x) => ({ name: maskUser(x.roblox.username), avatar: avatarPath(x.roblox.userId), net: x.robux, method: externalMethod(x), at: externalAt(x), demo: false })))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, 6);
 
   const reviews = db.reviews.filter((r) => r.status === "approved" && !(r.demo && commerceEnabled()));
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : null;
@@ -79,7 +82,7 @@ export async function robuxStorefront(currency: CurrencyCode, userId: string | n
       : null,
     member: !!opts.tierFromOverride,
     popular: popular && popular[1] >= 3 ? popular[0] : null,
-    deliveredCount: robuxLines.length,
+    deliveredCount: robuxLines.length + outside.length,
     recent,
     reviews: { count: reviews.length, avg: avg ? Math.round(avg * 10) / 10 : null, demo: reviews.some((r) => r.demo) },
     cashbackBps,

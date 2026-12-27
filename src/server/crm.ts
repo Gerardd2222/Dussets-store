@@ -1,4 +1,6 @@
 import "server-only";
+import { externalAt } from "./services.ts";
+import { contactEmail } from "./guests.ts";
 import { z } from "zod";
 import { audit, mutateDb, type Db } from "./store.ts";
 import { buildCustomer, crmTotals, followUps, type CrmNote, type CrmOrderIn } from "./domain/crm.ts";
@@ -13,7 +15,7 @@ import { DEFAULT_FINANCE } from "./domain/finance.ts";
 // CRM de /admin → Clientes. Solo lo ven las cuentas de administración.
 
 const EXT = "ext:";
-const saleAt = (x: ExternalSale) => (x.at.slice(0, 10) === x.date ? x.at : `${x.date}T17:00:00.000Z`);
+const saleAt = externalAt;
 const asOrder = (x: ExternalSale): CrmOrderIn => ({
   code: `Por fuera · ${x.method}`, createdAt: saleAt(x), currency: "COP", totalMinor: x.cop, payment: "paid", status: "delivered",
   demo: false, robux: x.robux, what: x.what, recipients: [x.roblox.username], externalId: x.id,
@@ -63,7 +65,7 @@ export function crmData(db: Db, now = new Date()) {
       ...buildCustomer(
         {
           id: u.id,
-          email: u.email,
+          email: contactEmail(u),
           username: u.username ?? null,
           createdAt: u.createdAt,
           deleted: !!u.deletedAt,

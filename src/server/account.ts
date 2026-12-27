@@ -1,4 +1,5 @@
 import "server-only";
+import { contactEmail } from "./guests.ts";
 import { z } from "zod";
 import { mutateDb, readDb, type User } from "./store.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
@@ -42,7 +43,7 @@ export async function accountSummary(user: User) {
   const orders = db.orders.filter((o) => o.userId === user.id).map((o) => publicOrder(o, db));
   const count = (s: OverallStatus[]) => orders.filter((o) => s.includes(o.status)).length;
   return {
-    email: user.email,
+    email: contactEmail(user),
     since: user.createdAt,
     prefs: user.prefs,
     totals: {

@@ -1,4 +1,5 @@
 import "server-only";
+import { contactEmail } from "./guests.ts";
 import { z } from "zod";
 import { audit, mutateDb, readDb, type User } from "./store.ts";
 import { publicOrder } from "./checkout.ts";
@@ -18,7 +19,7 @@ export async function exportMyData(user: User) {
     generadoEl: new Date().toISOString(),
     explicacion: "Datos que Dussets Store guarda de tu cuenta. Las contraseñas no se guardan en texto: solo una huella cifrada, que no se incluye.",
     cuenta: {
-      correo: user.email,
+      correo: contactEmail(user),
       usuario: user.username ?? null,
       creadaEl: user.createdAt,
       preferencias: user.prefs,
@@ -56,6 +57,7 @@ export async function deleteMyAccount(userId: string, input: z.infer<typeof dele
     delete u.username;
     delete u.passwordHash;
     delete u.social;
+    delete u.guest;
     delete u.emailVerifiedAt;
     delete u.referralCode;
     u.adminTotp = null;

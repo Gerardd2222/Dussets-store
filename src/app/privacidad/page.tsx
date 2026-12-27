@@ -25,7 +25,7 @@ export default function Privacy() {
 
           <h2>2. Qué datos recogemos</h2>
           <ul>
-            <li><strong>Cuenta:</strong> correo, nombre de usuario de la tienda y tu contraseña guardada como huella cifrada (nunca en texto). Si entras con Google o Discord, ese servicio nos da solo tu correo y un identificador de tu cuenta; nunca tu contraseña.</li>
+            <li><strong>Cuenta:</strong> correo, nombre de usuario de la tienda y tu contraseña guardada como huella cifrada (nunca en texto). Si entras con Google o Discord, ese servicio nos da solo tu correo y un identificador de tu cuenta; nunca tu contraseña. Si compras sin registrarte, guardamos solo tu correo para enviarte el pedido y un enlace para seguirlo.</li>
             <li><strong>Pedidos:</strong> el usuario de Roblox que recibe (y su identificador público), los productos, cantidades, importes, moneda, país y método de pago elegido.</li>
             <li><strong>Pagos:</strong> los procesa la pasarela (dLocal Go). Nosotros solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
             <li><strong>Transferencia directa:</strong> la referencia del comprobante y el nombre o celular desde el que transferiste, para comprobar el pago.</li>

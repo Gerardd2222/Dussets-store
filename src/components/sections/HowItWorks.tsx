@@ -17,7 +17,7 @@ const STEPS = [
 
 export function HowItWorks() {
   const ref = useRef<HTMLOListElement>(null);
-  const [tab, setTab] = useState<"group" | "gamepass">("group");
+  const [tab, setTab] = useState<"group" | "gamepass">("gamepass");
 
   // La línea que une los pasos se dibuja con el scroll (scrub); los números aparecen en secuencia.
   useGSAP(

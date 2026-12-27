@@ -45,6 +45,7 @@ import {
 } from "./domain/lifecycle.ts";
 import { PAYMENT_METHOD_IDS, type CountryCode, type PaymentMethodId } from "./domain/catalogSeed.ts";
 
+import { contactEmail } from "./guests.ts";
 import { assertNotBlocked, chargebackRecipients } from "./chargebacks.ts";
 import { LEGAL_UPDATED } from "./legal.ts";
 import { DEFAULT_RISKY_NEW_MAX } from "./store.ts";
@@ -92,8 +93,13 @@ function riskBlock(db: Db, userId: string, p: { method: PaymentMethodId; country
   if (!isRiskyMethod(p.method, p.country)) return null;
   const flagged = chargebackRecipients(db);
   if (p.recipients.some((id) => flagged.has(id))) return "No disponible para este pedido. Usa otro medio de pago.";
+  // Un invitado no reinicia el límite con otra compra: cuentan también las de su mismo correo y las que reciben las mismas cuentas de Roblox.
+  const me = db.users.find((u) => u.id === userId);
+  const mail = me?.guest?.email;
+  const same = new Set(mail ? db.users.filter((u) => contactEmail(u) === mail).map((u) => u.id) : []);
   const mine = db.orders.filter((o) => o.userId === userId);
-  const recent = mine.filter((o) => isRiskyMethod(o.accepted.paymentMethod, o.country) && !o.cancelledAt && (o.payment === "paid" || o.payment === "pending") && Date.now() - Date.parse(o.createdAt) < 86_400_000);
+  const near = db.orders.filter((o) => o.userId === userId || same.has(o.userId) || (!!mail && o.lines.some((l) => l.kind !== "membership" && p.recipients.includes(l.recipient.userId))));
+  const recent = near.filter((o) => isRiskyMethod(o.accepted.paymentMethod, o.country) && !o.cancelledAt && (o.payment === "paid" || o.payment === "pending") && Date.now() - Date.parse(o.createdAt) < 86_400_000);
   return newCustomerBlock({
     completed: mine.filter((o) => o.payment === "paid" && !o.chargeback && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length,
     used: recent.reduce((s, o) => s + robuxValue(db, o), 0),
@@ -144,6 +150,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
     if (l.kind === "membership") {
       const r = db.settings.membership;
       if (!r.enabled) throw new DomainError("membership", "La membresía no está disponible ahora.", 409);
+      if (buyer?.guest) throw new DomainError("guest", "Dussets Plus necesita una cuenta. Créala con tu correo: tu carrito se conserva.", 409);
       const prices = membershipPricesIn(r, currency);
       if (!prices) throw new DomainError("currency", `La membresía aún no tiene precio en ${currency}. Elige otra moneda.`, 409);
       const price = membershipPrice(l.plan, !!buyer?.everMember, prices);
@@ -155,7 +162,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
         quantity: 1,
         unitPriceMinor: price,
         totalMinor: price,
-        recipient: { userId: 0, username: buyer?.username ?? buyer?.email.split("@")[0] ?? "tu-cuenta", displayName: "Tu cuenta de Dussets", avatarUrl: null },
+        recipient: { userId: 0, username: buyer?.username ?? (buyer ? contactEmail(buyer) : undefined)?.split("@")[0] ?? "tu-cuenta", displayName: "Tu cuenta de Dussets", avatarUrl: null },
         membership: { plan: l.plan },
       });
       continue;
@@ -224,6 +231,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
   const hasPaidBefore = db.orders.some((o) => o.userId === userId && (o.payment === "paid" || o.payment === "refund_pending" || o.payment === "refunded"));
   let promo: { code: string; bps: number } | null = null;
   if (input.promoCode && normalizePromo(input.promoCode)) {
+    if (buyer?.guest) throw new DomainError("promoCode", "Los códigos son uno por cliente: entra con tu cuenta para usarlo. Tu carrito se conserva.", 422);
     const r = checkPromo(db.settings.promos ?? [], input.promoCode, buyer?.promosUsed ?? []);
     if (!r.ok) throw new DomainError("promoCode", r.message, 422);
     if (goods <= 0) throw new DomainError("promoCode", "El código aplica a Robux e ítems, no a la membresía.", 422);
@@ -392,6 +400,8 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
     return { retry: false as const, order, paidWithBalance: false };
   });
   if (result.retry) return placeOrder(userId, input, origin, client);
+  // Sin cuenta: el enlace para seguir el pedido llega por correo (sin esperar al envío).
+  if (db0.users.find((u) => u.id === userId)?.guest) void notifyOrder(result.order.code, "created");
   if (result.paidWithBalance) return { code: result.order.code, redirectUrl: `/cuenta/pedidos/${result.order.code}` };
   return startAttempt(result.order.id, origin);
 }
@@ -433,7 +443,7 @@ async function startAttempt(orderId: string, origin: string) {
       country: order.country,
       method: order.accepted.paymentMethod,
       description: `Dussets ${order.code}: ${order.lines.length === 1 ? order.lines[0]!.name : `${order.lines.length} productos`}`,
-      payerEmail: user?.email ?? null,
+      payerEmail: user ? contactEmail(user) : null,
       expiresAt,
       returnUrl: `${process.env.PUBLIC_URL?.replace(/\/+$/, "") || origin}/cuenta/pedidos/${order.code}`,
       origin,

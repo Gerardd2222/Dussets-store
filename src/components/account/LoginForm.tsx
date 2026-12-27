@@ -9,7 +9,7 @@ import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCi
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { safeNextPath } from "@/lib/safeNext";
 
-type Mode = "login" | "register" | "forgot" | "code";
+type Mode = "guest" | "login" | "register" | "forgot" | "code";
 
 /** Fuerza orientativa de 0 a 4 para la barra; la validación real la hace el servidor. */
 export function passwordStrength(p: string): number {
@@ -49,7 +49,7 @@ export function PasswordInput({ value, onChange, autoComplete, label = "Contrase
  * Acceso a la cuenta de Dussets: correo o usuario + contraseña, crear cuenta, recuperar contraseña
  * y, como alternativa, código por correo. Lo que había en el carrito se conserva.
  */
-export function LoginForm({ compact = false, onDone, initialMode = "login" }: { compact?: boolean; onDone?: () => void; initialMode?: Mode }) {
+export function LoginForm({ compact = false, guest = false, onDone, initialMode = guest ? "guest" : "login" }: { compact?: boolean; /** En la compra: permite seguir solo con el correo, sin registrarse. */ guest?: boolean; onDone?: () => void; initialMode?: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = params.get("next");
@@ -105,6 +105,10 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
     await apiFetch("/api/auth/register", { email, username, password, acceptTerms: terms, ...human });
     await finish();
   });
+  const buyAsGuest = run(async () => {
+    await apiFetch("/api/auth/guest", { email, acceptTerms: terms, ...human });
+    await finish();
+  });
   const forgot = run(async () => {
     const d = await apiFetch<{ demoLink: string | null }>("/api/auth/forgot", { email, ...human });
     setForgotSent(d);
@@ -123,6 +127,30 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
 
   return (
     <div className={`login ${compact ? "login--compact" : ""}`}>
+      {mode === "guest" && (
+        <>
+          <SocialButtons />
+          <form onSubmit={buyAsGuest} className="form">
+            <label className="field">
+              <span>Tu correo</span>
+              <span className="input-icon">
+                <Mail size={16} aria-hidden="true" />
+                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" />
+              </span>
+              <span className="field__hint">Revísalo bien: ahí te llega el enlace para seguir tu pedido.</span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} required />
+              <span>Acepto los <Link href="/terminos" className="link" target="_blank">términos</Link> y la <Link href="/privacidad" className="link" target="_blank">política de privacidad y tratamiento de datos</Link>.</span>
+            </label>
+            <HumanCheck value={human} onChange={setHuman} />
+            {err}
+            <button className="btn btn--primary btn--block" disabled={busy || !terms}>{busy ? "Un momento…" : "Comprar solo con mi correo"} <ArrowRight size={16} className="arrow" aria-hidden="true" /></button>
+            <p className="muted login__switch">¿Ya tienes cuenta? <button type="button" className="link-btn" onClick={() => go("login")}>Inicia sesión</button></p>
+          </form>
+        </>
+      )}
+
       {(mode === "login" || mode === "register") && (
         <>
           {!compact && (
@@ -162,7 +190,7 @@ export function LoginForm({ compact = false, onDone, initialMode = "login" }: { 
           <button type="button" className="btn btn--secondary btn--block" onClick={() => go("code")}>
             <Mail size={16} aria-hidden="true" /> Entrar con un código por correo
           </button>
-          <p className="muted login__switch">¿No tienes cuenta? <button type="button" className="link-btn" onClick={() => go("register")}>Créala gratis</button></p>
+          <p className="muted login__switch">¿No tienes cuenta? <button type="button" className="link-btn" onClick={() => go(guest ? "guest" : "register")}>{guest ? "Compra solo con tu correo" : "Créala gratis"}</button></p>
         </form>
       )}
 

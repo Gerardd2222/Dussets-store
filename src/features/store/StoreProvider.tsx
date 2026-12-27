@@ -144,7 +144,7 @@ const isLine = (x: unknown): x is CartLine =>
 export function StoreProvider({ catalog, initialCurrency = "COP", children }: { catalog: PublicCatalog; initialCurrency?: CurrencyCode; children: ReactNode }) {
   // La moneda inicial es la de la cookie que también lee el servidor: así lo que se dibuja en el servidor y
   // en el navegador coincide (evita el error de hidratación al cambiar de moneda).
-  const [prefs, setPrefs] = useState<Prefs>(() => ({ country: catalog.countries.find((c) => c.currencies.includes(initialCurrency))?.code ?? "CO", currency: initialCurrency, language: "es", method: "group", amount: null }));
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ country: catalog.countries.find((c) => c.currencies.includes(initialCurrency))?.code ?? "CO", currency: initialCurrency, language: "es", method: "gamepass", amount: null }));
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -167,7 +167,8 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
           // Arregla preferencias guardadas incoherentes (p. ej. país Brasil con moneda COP).
           country: countryForCurrency(catalog.countries, currency, country.code),
           currency,
-          method: saved.method === "gamepass" ? "gamepass" : "group",
+          // «delivery»: la clave anterior guardaba Grupo aunque nadie lo hubiera elegido.
+          method: (saved as { delivery?: string }).delivery === "group" ? "group" : "gamepass",
         }));
       }
     } else if (!/(?:^|;\s*)ds_currency=/.test(document.cookie)) {
@@ -187,7 +188,7 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
   }, [catalog.countries]);
 
   useEffect(() => {
-    if (ready) writeJson(PREFS_KEY, { country: prefs.country, currency: prefs.currency, language: prefs.language, method: prefs.method });
+    if (ready) writeJson(PREFS_KEY, { country: prefs.country, currency: prefs.currency, language: prefs.language, delivery: prefs.method });
   }, [prefs.country, prefs.currency, prefs.language, prefs.method, ready]);
 
   useEffect(() => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { contactEmail } from "./guests.ts";
 import { z } from "zod";
 import { audit, mutateDb, newId, readDb, type Db, type Order } from "./store.ts";
 import { DomainError } from "./errors.ts";
@@ -14,7 +15,9 @@ const now = () => new Date().toISOString();
 
 /** Una cuenta bloqueada puede entrar, ver sus pedidos y escribir a soporte, pero no comprar ni pagar. */
 export function assertNotBlocked(db: Db, userId: string) {
-  if (db.users.find((u) => u.id === userId)?.blocked) {
+  // Un invitado no esquiva el bloqueo de la cuenta con ese correo.
+  const me = db.users.find((u) => u.id === userId);
+  if (me && db.users.some((u) => u.blocked && (u.id === me.id || (!!me.guest && contactEmail(u) === me.guest.email)))) {
     throw new DomainError("blocked", "Tu cuenta no puede hacer compras por ahora. Escríbenos a soporte para revisarlo.", 403);
   }
 }
@@ -91,7 +94,7 @@ export async function orderFile(code: string) {
   return {
     order: o,
     status: o.cancelledAt ? ("cancelled" as const) : overallStatus(o.payment, o.lines.map((l) => l.fulfillment)),
-    customer: { email: u?.deletedAt ? null : (u?.email ?? null), username: u?.username ?? null, createdAt: u?.createdAt ?? null },
+    customer: { email: u?.deletedAt ? null : (u ? contactEmail(u) : null), username: u?.username ?? null, createdAt: u?.createdAt ?? null },
     attempts: db.attempts.filter((a) => a.orderId === o.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     previousPaid: before.length,
     messages: db.conversations

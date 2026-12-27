@@ -26,7 +26,7 @@ export default function Terms() {
           <p>Los Robux y los ítems de juegos están sujetos a los Términos de uso de Roblox y de cada juego, que pueden cambiar en cualquier momento. Léelos antes de comprar. Nunca pedimos tu contraseña de Roblox, códigos de verificación ni cookies de sesión: solo tu nombre de usuario.</p>
 
           <h2>3. Cuenta y edad</h2>
-          <p>Para comprar necesitas una cuenta con un correo que controles. Debes ser mayor de 18 años o comprar con autorización y acompañamiento de tu padre, madre o representante legal. Eres responsable de mantener segura tu contraseña.</p>
+          <p>Para comprar necesitas un correo que controles; crear una cuenta es opcional. Debes ser mayor de 18 años o comprar con autorización y acompañamiento de tu padre, madre o representante legal. Eres responsable de mantener segura tu contraseña.</p>
 
           <h2>4. Precios, moneda y cargos</h2>
           <ul>

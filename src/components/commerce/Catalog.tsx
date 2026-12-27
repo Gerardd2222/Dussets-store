@@ -54,7 +54,7 @@ export function DeliveryMethodSelector() {
           onClick={() => setMethod(m.id)}
         >
           {m.short}
-          <small>{m.id === "group" ? "más barato" : "más directo"}</small>
+          <small>{m.id === "group" ? "más barato, con 14 días" : "más directo"}</small>
         </button>
       ))}
     </div>

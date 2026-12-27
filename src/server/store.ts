@@ -131,6 +131,8 @@ export interface User {
   notificationsSeenAt: string | null;
   /** Nombre de usuario de la tienda (no es el de Roblox). Único, sin distinguir mayúsculas. */
   username?: string;
+  /** Compra sin registro: cuenta temporal con el correo de contacto (sin comprobar). Su `email` es interno. */
+  guest?: { email: string } | null;
   /** scrypt$N$r$p$sal$hash. Sin contraseña, la cuenta entra solo con código por correo. */
   passwordHash?: string;
   /** Cuándo demostró que el correo es suyo (código, enlace de recuperación, Google o Discord). */

@@ -27,11 +27,11 @@ export function SocialButtons() {
   const params = useSearchParams();
   const [blocked, setBlocked] = useState(false);
   const list = catalog.settings.socialLogin;
-  if (!list.length) return null;
   // En /entrar manda ?next=; en los formularios dentro de otra página se vuelve a esa misma página.
   const next = pathname === "/entrar" ? params.get("next") ?? "/cuenta" : `${pathname}${params.size ? `?${params}` : ""}`;
   const code = params.get("acceso");
   const error = code && Object.hasOwn(SOCIAL_ERRORS, code) ? SOCIAL_ERRORS[code as SocialErrorCode] : null;
+  if (!list.length) return error ? <p className="field__error" role="alert">{error}</p> : null;
   return (
     <div className="social">
       {error && <p className="field__error" role="alert">{error}</p>}

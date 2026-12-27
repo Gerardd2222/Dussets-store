@@ -168,9 +168,9 @@ export function CheckoutFlow() {
   if (!user) {
     return (
       <div className="checkout-login card">
-        <h2>Entra para continuar</h2>
-        <p className="muted">Tu carrito se conserva. Necesitamos una cuenta para guardar tu pedido y mostrarte su estado.</p>
-        <LoginForm compact onDone={() => {}} />
+        <h2>¿A dónde te avisamos?</h2>
+        <p className="muted">No necesitas registrarte: con tu correo guardamos el pedido y te enviamos un enlace para seguirlo. Tu carrito se conserva.</p>
+        <LoginForm compact guest={!cart.some((l) => (l.kind as string) === "membership")} onDone={() => {}} />
       </div>
     );
   }

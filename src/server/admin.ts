@@ -1,4 +1,5 @@
 import "server-only";
+import { contactEmail } from "./guests.ts";
 import { gatewayStatus } from "./payments/registry.ts";
 import { configProblems } from "./config.ts";
 import { z } from "zod";
@@ -15,7 +16,7 @@ import { crmData } from "./crm.ts";
 export async function getAdminData() {
   await sweepExpired();
   const db = await readDb();
-  const orders = db.orders.slice(0, 200).map((o) => ({ ...publicOrder(o, db), email: db.users.find((u) => u.id === o.userId)?.email ?? null, chargeback: o.chargeback ?? null }));
+  const orders = db.orders.slice(0, 200).map((o) => ({ ...publicOrder(o, db), email: ((u) => (u ? contactEmail(u) : null))(db.users.find((u) => u.id === o.userId)), chargeback: o.chargeback ?? null }));
   const queue = db.fulfillments
     .filter((f) => f.status !== "delivered" && f.status !== "cancelled")
     .map((f) => {
