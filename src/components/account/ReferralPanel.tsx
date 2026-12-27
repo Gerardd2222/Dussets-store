@@ -23,9 +23,9 @@ const pct = (bps: number) => `${(bps / 100).toLocaleString("es-CO")} %`;
 
 function Stepper({ value, onChange, min, max, step, label, format }: { value: number; onChange: (n: number) => void; min: number; max: number; step: number; label: string; format: (n: number) => React.ReactNode }) {
   return (
-    <div className="stepper">
-      <span className="stepper__label">{label}</span>
-      <div className="stepper__ctl">
+    <div className="rstep">
+      <span className="rstep__label">{label}</span>
+      <div className="rstep__ctl">
         <button type="button" aria-label={`Menos: ${label}`} onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}><Minus size={16} /></button>
         <strong>{format(value)}</strong>
         <button type="button" aria-label={`Más: ${label}`} onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}><Plus size={16} /></button>

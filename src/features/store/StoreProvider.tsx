@@ -82,6 +82,8 @@ interface StoreValue extends Prefs {
   cartOpen: boolean;
   setCartOpen(o: boolean): void;
   // Sesión
+  /** Llegó con el enlace de un amigo y aún no tiene cuenta. */
+  invite: { discountBps: number } | null;
   user: SessionUser | null;
   sessionLoaded: boolean;
   refreshSession(): Promise<void>;
@@ -149,6 +151,7 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
   const [cartOpen, setCartOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [invite, setInvite] = useState<{ discountBps: number } | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -217,8 +220,9 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
   const refreshSession = useCallback(async () => {
     try {
       const r = await fetch("/api/me", { cache: "no-store" });
-      const d = (await r.json()) as { user: SessionUser | null };
+      const d = (await r.json()) as { user: SessionUser | null; invite?: { discountBps: number } | null };
       setUser(d.user);
+      setInvite(d.invite ?? null);
     } catch {
       setUser(null);
     } finally {
@@ -313,6 +317,7 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
       clearCart: () => setCart([]),
       cartOpen,
       setCartOpen,
+      invite,
       user,
       sessionLoaded,
       refreshSession,
@@ -324,7 +329,7 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
       recentGames,
       rememberGame,
     }),
-    [prefs, catalog, ready, setCountry, cart, addItem, addRobux, cartOpen, user, sessionLoaded, refreshSession, toasts, toast, favorites, toggleFavorite, recentGames, rememberGame],
+    [prefs, catalog, ready, setCountry, cart, addItem, addRobux, cartOpen, user, invite, sessionLoaded, refreshSession, toasts, toast, favorites, toggleFavorite, recentGames, rememberGame],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

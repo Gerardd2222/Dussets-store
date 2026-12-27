@@ -128,3 +128,20 @@ test("pase: se rechaza si el juego es privado o no tiene cuestionario, aunque pe
   assert.deepEqual((await verify(9_000_002, "https://www.roblox.com/game-pass/5000008/x")).json.problems, ["not_public"]);
   assert.deepEqual((await verify(9_000_005, 5_000_009)).json.problems, ["not_rated"]);
 });
+
+test("enlace de amigo: lleva a la dirección pública, avisa del descuento y lo aplica al crear la cuenta", async () => {
+  const a = client();
+  await register(a, `inv-${uid}@test.dev`, `inv_${uid}`);
+  const code = `INV${uid.toUpperCase()}`;
+  assert.equal((await a.call("/api/referrals/code", { code })).status, 200);
+  const f = client();
+  assert.equal((await f.call(`/r/${code}`)).to, `${BASE}/entrar?modo=registro&amigo=${code}`);
+  assert.equal((await f.call("/api/me")).json.invite.discountBps, 500);
+  assert.equal((await client().call("/api/me")).json.invite, null);
+  await guest(f, `fri-${uid}@test.dev`);
+  assert.equal((await quote(f)).json.quote.discountMinor, 0, "sin cuenta no hay descuento de amigo");
+  await register(f, `fri-${uid}@test.dev`, `fri_${uid}`);
+  const q = (await quote(f)).json.quote;
+  assert.equal(q.discountMinor, Math.floor(q.subtotalMinor * 0.05));
+  assert.equal((await f.call("/api/me")).json.invite, null);
+});

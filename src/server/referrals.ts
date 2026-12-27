@@ -17,6 +17,14 @@ export function findReferrer(db: Db, code: string | null | undefined): User | nu
   return c ? (db.users.find((u) => u.referralCode === c) ?? null) : null;
 }
 
+/** Para quien llega con el enlace de un amigo y aún no entra: el descuento que le espera. null si el código no sirve. */
+export async function inviteFor(code: string | null | undefined): Promise<{ discountBps: number } | null> {
+  if (!code) return null;
+  const db = await readDb();
+  const r = db.settings.referral;
+  return r.enabled && r.friendDiscountBps > 0 && findReferrer(db, code) ? { discountBps: r.friendDiscountBps } : null;
+}
+
 /** Vincula a quien invitó (solo una vez, nunca a sí mismo, y antes de su primera compra). */
 export function linkReferral(db: Db, user: User, code: string | null | undefined): boolean {
   if (user.referredBy) return false;

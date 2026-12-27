@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SocialButtons } from "./SocialButtons";
 import { HumanCheck, type HumanFields } from "./HumanCheck";
-import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, AtSign } from "lucide-react";
+import { Mail, KeyRound, ArrowRight, User, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2, AtSign, Gift } from "lucide-react";
 import { apiFetch, useStore } from "@/features/store/StoreProvider";
 import { safeNextPath } from "@/lib/safeNext";
 
@@ -54,7 +54,8 @@ export function LoginForm({ compact = false, guest = false, onDone, initialMode 
   const params = useSearchParams();
   const next = params.get("next");
   const safeNext = safeNextPath(next);
-  const { refreshSession } = useStore();
+  const { refreshSession, invite } = useStore();
+  const pct = invite ? `${(invite.discountBps / 100).toLocaleString("es-CO")} %` : "";
   const [mode, setMode] = useState<Mode>(params.get("modo") === "registro" ? "register" : initialMode);
   const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
@@ -127,6 +128,13 @@ export function LoginForm({ compact = false, guest = false, onDone, initialMode 
 
   return (
     <div className={`login ${compact ? "login--compact" : ""}`}>
+      {invite && (mode === "guest" || mode === "register") && (
+        <div className="notice notice--ok">
+          <p><Gift size={16} aria-hidden="true" /> <strong>Un amigo te invitó: {pct} menos en tu primera compra.</strong> {mode === "guest" ? "Es solo con cuenta; comprando solo con el correo no se aplica." : "Se aplica solo al crear tu cuenta."}</p>
+          {mode === "guest" && <button type="button" className="btn btn--primary btn--sm" onClick={() => go("register")}>Crear cuenta y pagar {pct} menos</button>}
+        </div>
+      )}
+
       {mode === "guest" && (
         <>
           <SocialButtons />
