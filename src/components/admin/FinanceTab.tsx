@@ -13,6 +13,8 @@ export interface FinanceData {
     last7: number;
     total: number;
     orders: number;
+    profit: number;
+    withCost: number;
     otherCurrencyOrders: number;
     robuxSold: number;
     avgPer1000: number | null;
@@ -172,6 +174,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
           <div><p className={s.label}>Últimos 7 días</p><p className={s.mid}>{cop(sales.last7)}</p></div>
           <div><p className={s.label}>Total</p><p className={s.mid}>{cop(sales.total)}</p></div>
           <div><p className={s.label}>Pedidos pagados</p><p className={s.mid}>{sales.orders}</p></div>
+          {sales.withCost > 0 && <div><p className={s.label}>Ganancia anotada</p><p className={s.mid}>{cop(sales.profit)}</p><small className={s.muted}>{sales.withCost} venta(s) con costo</small></div>}
           <div><p className={s.label}>Precio real por 1.000</p><p className={s.mid}>{sales.avgPer1000 ? cop(sales.avgPer1000) : "—"}</p></div>
         </div>
         <Chart days={sales.days} />

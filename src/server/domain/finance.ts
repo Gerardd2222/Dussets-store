@@ -249,3 +249,34 @@ export function financeSummary(f: FinanceSettings, at = new Date()): { today: st
   });
   return { today, partners };
 }
+
+export interface SaleSplitInput {
+  /** Lo que pagó el cliente. */
+  cop: number;
+  /** A quién le llegó la plata. */
+  receivedBy: PartnerId;
+  /** Lo que costaron los Robux y quién los pagó. */
+  cost: number;
+  paidBy: PartnerId;
+  /** Repartir la ganancia mitad y mitad. Si no, es toda de quien puso los Robux. */
+  half: boolean;
+}
+export interface SaleSplit {
+  /** Negativa si se vendió por menos de lo que costó. */
+  profit: number;
+  /** Con cuánto queda cada uno, ya descontado lo que puso. */
+  share: Record<PartnerId, number>;
+  /** Lo que uno tiene que pasarle al otro para quedar a mano, o null. */
+  transfer: { from: PartnerId; to: PartnerId; amount: number } | null;
+}
+/** Reparto de una venta: quien pagó los Robux recupera su costo y la ganancia se reparte. */
+export function splitSale(i: SaleSplitInput): SaleSplit {
+  const profit = i.cop - i.cost;
+  const other = (p: PartnerId): PartnerId => (p === "gerard" ? "gabo" : "gerard");
+  const small = i.half ? Math.trunc(profit / 2) : 0;
+  const share = { [i.paidBy]: profit - small, [other(i.paidBy)]: small } as Record<PartnerId, number>;
+  const has = i.cop - (i.paidBy === i.receivedBy ? i.cost : 0);
+  const gives = has - share[i.receivedBy];
+  const to = other(i.receivedBy);
+  return { profit, share, transfer: gives > 0 ? { from: i.receivedBy, to, amount: gives } : gives < 0 ? { from: to, to: i.receivedBy, amount: -gives } : null };
+}

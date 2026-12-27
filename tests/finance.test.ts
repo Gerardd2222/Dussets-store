@@ -95,3 +95,15 @@ test("finanzas: los Robux de un grupo valen el precio de Grupo completo, sin el 
   assert.equal(g.robuxNet, 75_000);
   assert.equal(g.robuxGross, 75_000);
 });
+
+test("finanzas: reparto de una venta (quien pagó los Robux recupera su costo)", async () => {
+  const { splitSale } = await import("../src/server/domain/finance.ts");
+  // El caso real: entran 130.000 a Gerard, Gabo puso 87.000 y van a medias.
+  assert.deepEqual(splitSale({ cop: 130_000, receivedBy: "gerard", cost: 87_000, paidBy: "gabo", half: true }), { profit: 43_000, share: { gabo: 21_500, gerard: 21_500 }, transfer: { from: "gerard", to: "gabo", amount: 108_500 } });
+  assert.deepEqual(splitSale({ cop: 130_000, receivedBy: "gerard", cost: 87_000, paidBy: "gerard", half: true }).transfer, { from: "gerard", to: "gabo", amount: 21_500 });
+  assert.equal(splitSale({ cop: 130_000, receivedBy: "gerard", cost: 87_000, paidBy: "gerard", half: false }).transfer, null);
+  assert.equal(splitSale({ cop: 130_000, receivedBy: "gerard", cost: 87_000, paidBy: "gabo", half: false }).transfer!.amount, 130_000);
+  assert.deepEqual(splitSale({ cop: 50_000, receivedBy: "gerard", cost: 60_000, paidBy: "gerard", half: true }), { profit: -10_000, share: { gerard: -5_000, gabo: -5_000 }, transfer: { from: "gabo", to: "gerard", amount: 5_000 } });
+  const odd = splitSale({ cop: 101, receivedBy: "gabo", cost: 100, paidBy: "gabo", half: true });
+  assert.equal(odd.share.gerard + odd.share.gabo, 1, "no se pierde ni un peso");
+});

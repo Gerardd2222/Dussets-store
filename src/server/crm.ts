@@ -18,7 +18,7 @@ const EXT = "ext:";
 const saleAt = externalAt;
 const asOrder = (x: ExternalSale): CrmOrderIn => ({
   code: `Por fuera · ${x.method}`, createdAt: saleAt(x), currency: "COP", totalMinor: x.cop, payment: "paid", status: "delivered",
-  demo: false, robux: x.robux, what: x.what, recipients: [x.roblox.username], externalId: x.id,
+  demo: false, robux: x.robux, what: x.what, recipients: [x.roblox.username], externalId: x.id, external: { partner: x.partner, profit: x.split?.profit ?? null },
 });
 
 export const crmNoteSchema = z.object({

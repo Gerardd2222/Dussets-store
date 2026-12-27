@@ -473,3 +473,32 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
   // Se deja la cuenta como estaba.
   await admin.call("/api/admin", { action: "finance", finance: before.finance.settings });
 });
+
+test("venta por fuera: costo y reparto, al registrarla o después, y se deshace al quitarla", async () => {
+  const get = async () => (await admin.call("/api/admin")).json;
+  const cash = (d, id) => d.finance.summary.partners.find((p) => p.id === id).cash;
+  const start = await get();
+  const today = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10);
+  const sale = (extra) => ({ key: crypto.randomUUID(), username: "demo_grupo", robux: 5000, product: "", cop: 130_000, method: "Nequi", partner: "gerard", date: today, announce: false, ...extra });
+  const split = { cost: 87_000, paidBy: "gabo", half: true, settled: true };
+  const one = sale({ split });
+  assert.equal((await admin.call("/api/admin", { action: "externalSale", sale: one })).status, 200);
+  let d = await get();
+  assert.equal(cash(d, "gerard") - cash(start, "gerard"), 21_500);
+  assert.equal(cash(d, "gabo") - cash(start, "gabo"), 21_500);
+  assert.equal(d.finance.sales.profit - start.finance.sales.profit, 43_000);
+  assert.equal(d.finance.settings.debts.length, start.finance.settings.debts.length, "sin deuda");
+  // Después de registrada, y dejando la parte como deuda.
+  const two = sale();
+  await admin.call("/api/admin", { action: "externalSale", sale: two });
+  const later = (s) => admin.call("/api/admin", { action: "externalSaleSplit", id: `ext_${two.key}`, split: s });
+  assert.equal((await client().call("/api/admin", { action: "externalSaleSplit", id: `ext_${two.key}`, split })).status, 403);
+  assert.equal((await later({ ...split, settled: false })).status, 200);
+  assert.equal((await later(split)).status, 409, "no se anota dos veces");
+  d = await get();
+  assert.equal(d.finance.settings.debts.at(-1).amount, 108_500);
+  for (const s of [one, two]) assert.equal((await admin.call("/api/admin", { action: "externalSaleRemove", id: `ext_${s.key}` })).status, 200);
+  const end = await get();
+  for (const p of ["gerard", "gabo"]) assert.equal(cash(end, p), cash(start, p), p);
+  assert.deepEqual(end.finance.settings.debts, start.finance.settings.debts);
+});

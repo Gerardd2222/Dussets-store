@@ -28,6 +28,8 @@ export interface CrmOrderIn {
   recipients: string[];
   /** Id de la venta por fuera (para poder quitarla). */
   externalId?: string;
+  /** A quién le llegó la plata, y la ganancia si ya se anotó el costo. */
+  external?: { partner: "gerard" | "gabo"; profit: number | null };
 }
 
 export interface CrmUserIn {

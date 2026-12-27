@@ -6,6 +6,7 @@ import { formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/mon
 import { OVERALL_LABEL } from "@/server/domain/lifecycle";
 import type { FinanceSettings } from "@/server/domain/finance";
 import { ExternalSaleForm } from "./ExternalSaleForm";
+import { AddSplit } from "./SaleSplit";
 import s from "./FinanceTab.module.css";
 
 export interface CrmData {
@@ -40,7 +41,7 @@ function Photo({ c, size }: { c: Customer; size: number }) {
   return c.avatar && !broken ? <img src={c.avatar} alt="" className={s.photo} style={st} loading="lazy" onError={() => setBroken(true)} /> : <span className={s.photo} style={st} aria-hidden="true">{c.name[0]?.toUpperCase()}</span>;
 }
 
-function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => void }) {
+function Detail({ c, finance, act, onClose }: { c: Customer; finance: FinanceSettings; act: Act; onClose: () => void }) {
   const [note, setNote] = useState(c.note);
   const [tags, setTags] = useState<string[]>(c.tags);
   const [custom, setCustom] = useState("");
@@ -76,12 +77,13 @@ function Detail({ c, act, onClose }: { c: Customer; act: Act; onClose: () => voi
           {c.orders.length ? (
             <ul className={s.list}>
               {c.orders.map((o) => (
-                <li key={o.externalId ?? o.code}>
-                  <div><strong>{o.what}</strong><small className={s.muted}>{o.code} · {when(o.createdAt)} · {STATUS[o.status] ?? o.status}</small></div>
+                <li key={o.externalId ?? o.code} style={o.external && o.external.profit == null ? { flexWrap: "wrap" } : undefined}>
+                  <div><strong>{o.what}</strong><small className={s.muted}>{o.code} · {when(o.createdAt)} · {STATUS[o.status] ?? o.status}{o.external?.profit != null ? ` · Ganancia ${cop(o.external.profit)}` : ""}</small></div>
                   <span className={s.inline}>
                     <span>{formatMoney(o.totalMinor, o.currency)}</span>
-                    {o.externalId && <button type="button" className={s.x} aria-label={`Quitar venta ${o.what}`} onClick={() => { if (confirm("¿Quitar esta venta y su entrada de efectivo? Los Robux de la cuenta se corrigen a mano en Finanzas.")) void act({ action: "externalSaleRemove", id: o.externalId }, "Venta quitada"); }}>×</button>}
+                    {o.externalId && <button type="button" className={s.x} aria-label={`Quitar venta ${o.what}`} onClick={() => { if (confirm("¿Quitar esta venta, su entrada de efectivo y su reparto? Los Robux de la cuenta se corrigen a mano en Finanzas.")) void act({ action: "externalSaleRemove", id: o.externalId }, "Venta quitada"); }}>×</button>}
                   </span>
+                  {o.externalId && o.external && o.external.profit == null && <AddSplit id={o.externalId} cop={o.totalMinor} receivedBy={o.external.partner} finance={finance} act={act} />}
                 </li>
               ))}
             </ul>
@@ -191,7 +193,7 @@ export function ClientsTab({ data, finance, act }: { data: CrmData; finance: Fin
         <div><p className={s.label}>Ticket promedio</p><p className={s.mid}>{t.avgTicketCop ? cop(t.avgTicketCop) : "—"}</p></div>
       </section>
 
-      {selected && <Detail key={selected.id + selected.noteUpdatedAt} c={selected} act={act} onClose={() => setOpen(null)} />}
+      {selected && <Detail key={selected.id + selected.noteUpdatedAt} c={selected} finance={finance} act={act} onClose={() => setOpen(null)} />}
 
       <section className={s.cols3}>
         <FollowList title="Pago pendiente" hint="Hicieron un pedido y no pagaron: escríbeles." items={data.follow.unpaid} value={(c) => `${c.unpaid + c.abandoned} pedido(s)`} onOpen={setOpen} />

@@ -102,6 +102,9 @@ function salesOf(db: Db, f: FinanceSettings, at: Date) {
     last7,
     total,
     orders: paid.length + outside.length,
+    /** Ganancia de las ventas por fuera con costo anotado. */
+    profit: outside.reduce((s, x) => s + (x.split?.profit ?? 0), 0),
+    withCost: outside.filter((x) => x.split).length,
     otherCurrencyOrders: other,
     robuxSold,
     /** Precio real por 1.000 Robux vendidos (mezcla de 27.000, 26.000 y descuentos). */

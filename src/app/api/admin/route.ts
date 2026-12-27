@@ -28,7 +28,7 @@ import { agentReply } from "@/server/assistant";
 import { currentAdmin, errorResponse, forbidden, isAdmin, sameOrigin } from "@/server/security";
 import { verifyAdminCode } from "@/server/adminAuth";
 import { alertAdmins } from "@/server/alerts";
-import { addExternalSale, externalSaleSchema, removeExternalSale } from "@/server/externalSales";
+import { addExternalSale, externalSaleSchema, removeExternalSale, saleSplitSchema, splitExternalSale } from "@/server/externalSales";
 import { financeSchema, updateFinance } from "@/server/finance";
 import { blockUserSchema, chargebackResultSchema, chargebackSchema, markChargeback, resolveChargeback, setUserBlocked } from "@/server/chargebacks";
 import { crmNoteSchema, updateCustomerNote } from "@/server/crm";
@@ -58,6 +58,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("payments"), payments: paymentSafetySchema }),
   z.object({ action: z.literal("finance"), finance: financeSchema }),
   z.object({ action: z.literal("externalSale"), sale: externalSaleSchema }),
+  z.object({ action: z.literal("externalSaleSplit"), id: z.string().max(60), split: saleSplitSchema }),
   z.object({ action: z.literal("externalSaleRemove"), id: z.string().max(60) }),
   z.object({ action: z.literal("crmNote"), ...crmNoteSchema.shape }),
   z.object({ action: z.literal("chargeback"), ...chargebackSchema.shape }),
@@ -135,6 +136,9 @@ export async function POST(req: Request) {
         break;
       case "externalSale":
         result = await addExternalSale(a.sale, actor);
+        break;
+      case "externalSaleSplit":
+        await splitExternalSale(a.id, a.split, actor);
         break;
       case "externalSaleRemove":
         await removeExternalSale(a.id, actor);
