@@ -11,14 +11,16 @@ import type { PassCandidate } from "@/server/robux";
 
 const HUB = "https://create.roblox.com/dashboard/creations";
 /** Videos de Dussets por paso. */
-const VIDEO: Partial<Record<StepId, string>> = { publico: "https://www.youtube.com/watch?v=Wc2J0EUHfVA" };
+const VIDEO_PUBLIC = "https://www.youtube.com/watch?v=Wc2J0EUHfVA";
+const VIDEO: Partial<Record<StepId, string>> = { cuestionario: VIDEO_PUBLIC, publico: VIDEO_PUBLIC, pase: "https://www.youtube.com/watch?v=qAwBFVAjqDc" };
 
-type StepId = "juego" | "publico" | "pase" | "precio" | "regional";
+type StepId = "juego" | "cuestionario" | "pase" | "precio" | "regional" | "publico";
 type Have = "nada" | "juego" | "pase";
+// El orden de los videos de Dussets: cuestionario, pase, precio y al final abrir el juego a mayores de 16.
 const PATH: Record<Have, StepId[]> = {
-  nada: ["juego", "publico", "pase", "precio", "regional"],
-  juego: ["publico", "pase", "precio", "regional"],
-  pase: ["publico", "precio", "regional"],
+  nada: ["juego", "cuestionario", "pase", "precio", "regional", "publico"],
+  juego: ["cuestionario", "pase", "precio", "regional", "publico"],
+  pase: ["cuestionario", "precio", "regional", "publico"],
 };
 export interface PassScan { passes: PassCandidate[]; experiences: number }
 
@@ -74,15 +76,12 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
   const next = async () => {
     if (!step) return;
     setMsg(null);
-    if (step === "juego" || step === "precio") return setI(i + 1);
+    // Mientras el juego no sea público, Roblox no deja leer nada desde fuera: esos pasos se comprueban al final.
+    if (!last && (step !== "pase" || (!scan.experiences && !scan.passes.length))) return setI(i + 1);
     setBusy(true);
     const s = await rescan();
     setBusy(false);
     if (!s) return setMsg("Roblox no respondió. Espera unos segundos y toca otra vez.");
-    if (step === "publico") {
-      if (s.passes.length || s.experiences > 0) return setI(i + 1);
-      return setMsg(`Roblox todavía no muestra un juego público de @${username}. Puede tardar un minuto: revisa que guardaste el cambio.`);
-    }
     if (step === "pase") {
       if (s.passes.length) return setI(i + 1);
       return setMsg("Todavía no vemos tu pase. Revisa que lo creaste en tu juego, no en el de un grupo, y toca otra vez en unos segundos.");
@@ -97,7 +96,7 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
     const near = s.passes.filter((p) => p.priceInRobux != null).sort((a, b) => Math.abs(a.priceInRobux! - required) - Math.abs(b.priceInRobux! - required))[0];
     setMsg(near
       ? near.priceInRobux === required ? `«${near.name}»: ${near.problemText[0]}` : `«${near.name}» vale ${formatRobux(near.priceInRobux!)} y debe valer ${formatRobux(required)}. Roblox puede tardar unos segundos en mostrar el cambio.`
-      : s.passes.length ? "Tu pase aún no está a la venta. Activa «Item for Sale», pon el precio y guarda." : "Todavía no vemos tu pase en Roblox. Revisa que tu juego sea público.");
+      : s.passes.length ? "Tu pase aún no está a la venta. Activa «Item for Sale», pon el precio y guarda." : s.experiences > 0 ? "Tu juego ya se ve, pero no encontramos tu pase. Revisa que lo creaste en ese mismo juego." : `Roblox todavía no muestra un juego público de @${username}. Revisa que respondiste el cuestionario, que «Friends» quedó apagado y que guardaste. Puede tardar un minuto.`);
   };
 
   const copy = () => navigator.clipboard?.writeText(String(required)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => {});
@@ -106,17 +105,24 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
   const VIEW: Record<StepId, { title: string; text: React.ReactNode; shot: React.ReactNode; action: React.ReactNode; note?: React.ReactNode }> = {
     juego: {
       title: "Crea un juego vacío",
-      text: <>Abre Roblox Studio, elige <strong>Baseplate</strong> y publícalo con <strong>File → Publish to Roblox</strong>.</>,
-      shot: <Shot path="Roblox Studio › File" rows={[{ label: "New" }, { label: "Publish to Roblox" }, { label: "Save to file" }]} hot={1} />,
+      text: <>Abre Roblox Studio, elige <strong>Baseplate</strong> y guárdalo en Roblox con <strong>File → Publish</strong>. Ponle cualquier nombre.</>,
+      shot: <Shot path="Roblox Studio › File" rows={[{ label: "New" }, { label: "Publish" }, { label: "Publish As" }]} hot={1} />,
       action: openHub("https://create.roblox.com/", "Abrir Roblox Studio"),
       note: <><Monitor size={15} aria-hidden="true" /> Roblox Studio solo funciona en computador. No tienes que construir nada.</>,
     },
-    publico: {
-      title: "Pon tu juego en público",
-      text: <>En Creator Hub abre tu juego → <strong>Publish settings → Manage Audience → Manage access</strong>, elige <strong>Public</strong> y guarda.</>,
-      shot: <Shot path="Tu juego › Manage Audience" rows={[{ label: "Private" }, { label: "Public", on: true }, { label: "Save Changes" }]} hot={1} />,
+    cuestionario: {
+      title: "Responde el cuestionario",
+      text: <>En Creator Hub abre tu juego → <strong>Publish settings → Content ratings</strong> y toca <strong>Get a rating</strong>. Sin esto, Roblox no te deja abrirlo al público.</>,
+      shot: <Shot path="Tu juego › Publish settings" rows={[{ label: "Game details" }, { label: "Content ratings", value: "Get a rating" }, { label: "Manage Audience" }]} hot={1} />,
       action: openHub(HUB, "Abrir Creator Hub"),
-      note: <>Roblox puede pedirte comprobar tu edad y que la cuenta tenga al menos 2 días. Hazlo solo dentro de Roblox: nosotros nunca te lo pedimos.</>,
+      note: <>Responde según lo que tiene tu juego. Si está vacío, no tiene contenido restringido por edad. ¿Ya lo respondiste al publicar? Sigue al otro paso.</>,
+    },
+    publico: {
+      title: "Ábrelo a mayores de 16",
+      text: <>En tu juego entra a <strong>Publish settings → Manage Audience → Manage access</strong>. En la pestaña <strong>Public</strong> deja <strong>Friends</strong> apagado y guarda.</>,
+      shot: <Shot path="Manage access › Public" rows={[{ label: "Friends", on: false }, { label: "Save Changes" }]} hot={0} />,
+      action: openHub(HUB, "Abrir Creator Hub"),
+      note: <>Con 16+ basta: no pagues los 1.000 Robux que Roblox ofrece para «todas las edades». Puede pedirte comprobar tu edad y que la cuenta tenga 2 días; hazlo solo dentro de Roblox.</>,
     },
     pase: {
       title: "Crea el pase",
@@ -154,7 +160,7 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
           <h2>¿Qué tienes ya en Roblox?</h2>
           <p className="muted">No vemos un juego público de @{username}. Elige y te mostramos solo lo que te falta.</p>
           <div className="tut__opts">
-            {([["nada", "No tengo nada", "Empezamos desde cero", Gamepad2], ["juego", "Tengo un juego, sin pase", "Lo ponemos en público y creamos el pase", Gamepad2], ["pase", "Ya tengo un pase", "Falta que tu juego sea público", Ticket]] as const).map(([k, t, d, Icon]) => (
+            {([["nada", "No tengo nada", "Empezamos desde cero", Gamepad2], ["juego", "Tengo un juego, sin pase", "Cuestionario, pase, precio y público", Gamepad2], ["pase", "Ya tengo un pase", "Revisamos el precio y abrimos tu juego", Ticket]] as const).map(([k, t, d, Icon]) => (
               <button key={k} type="button" onClick={() => { setSteps(PATH[k]); setI(0); }}>
                 <Icon size={20} aria-hidden="true" /><span><strong>{t}</strong><small>{d}</small></span><ArrowRight size={16} aria-hidden="true" />
               </button>

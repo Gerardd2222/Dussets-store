@@ -52,6 +52,25 @@ export const HELP_ARTICLES: HelpArticle[] = [
     sources: ["https://create.roblox.com/docs/production/monetization/passes"],
   },
   {
+    slug: "juego-publico",
+    title: "Poner tu juego en público (16+)",
+    summary: "Para que veamos y compremos tu pase, tu juego debe tener el cuestionario respondido y estar abierto al público.",
+    topic: "robux",
+    steps: [
+      "Creator Hub → Creations → tu juego → Publish settings → Content ratings → Get a rating, y responde el cuestionario.",
+      "Crea el pase y ponle el precio exacto (ver las otras guías).",
+      "Publish settings → Manage Audience → Manage access → pestaña Public: deja Friends apagado y pulsa Save Changes.",
+      "Vuelve a Dussets y verifica tu pase.",
+    ],
+    body: [
+      "Con el juego abierto a mayores de 16 años basta. El pago de 1.000 Robux es solo para llegar a todas las edades: no lo necesitas para vendernos el pase.",
+      "Roblox pide que la cuenta tenga al menos 2 días y que compruebes tu edad. Hazlo solo dentro de Roblox: nosotros nunca te lo pedimos.",
+    ],
+    links: [{ href: "https://create.roblox.com/dashboard/creations", label: "Abrir Creations en el Creator Hub" }],
+    verifyCta: true,
+    sources: ["https://create.roblox.com/docs/production/publishing/publish-games-and-places", "https://create.roblox.com/docs/production/promotion/content-ratings"],
+  },
+  {
     slug: "crear-pase",
     title: "Crear un pase (Game Pass)",
     summary: "El pase debe ser tuyo, no de un grupo, y estar en una experiencia tuya.",
