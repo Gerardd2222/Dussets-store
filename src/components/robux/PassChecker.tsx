@@ -9,6 +9,7 @@ import { Robux } from "@/components/ui/RobuxIcon";
 import { formatRobux } from "@/server/domain/money";
 import type { RobloxRecipient } from "@/components/roblox/RobloxUserLookup";
 import type { PassCandidate, VerificationResult } from "@/server/robux";
+import { GAME_PROBLEMS } from "@/server/domain/passRules";
 import { PassTutorial, type PassScan } from "./PassTutorial";
 
 type Recipient = RobloxRecipient;
@@ -123,6 +124,7 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
       )}
       {required != null && (
         <PassTutorial
+          focus={last?.problems.length && last.problems.every((x) => GAME_PROBLEMS.includes(x)) ? "juego" : null}
           open={tutorial}
           onClose={() => setTutorial(false)}
           username={recipient.username}
@@ -157,18 +159,21 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
             </dl>
           ) : null}
           <ul className="verify-bad__list">{last.problemText.map((t) => <li key={t}>{t}</li>)}</ul>
+          {last.problems.some((x) => !GAME_PROBLEMS.includes(x)) && (
           <ol className="dash-steps">
             <li>Toca <strong>Cambiar precio en Roblox</strong>: se abre la página de ventas de este pase en el Creator Hub.</li>
             <li>Activa <strong>Item for Sale</strong> y escribe <strong>{formatRobux(last.required)}</strong>. Desactiva Regional Pricing.</li>
             <li>Guarda y vuelve aquí: <strong>Ya lo cambié, verificar</strong>.</li>
           </ol>
+          )}
           <div className="btn-row">
-            <a href={last.editUrl} target="_blank" rel="noopener noreferrer" className="btn btn--secondary"><ExternalLink size={15} aria-hidden="true" /> Cambiar precio en Roblox</a>
+            {last.problems.some((x) => GAME_PROBLEMS.includes(x)) && <button type="button" className="btn btn--secondary" onClick={() => setTutorial(true)}><ListChecks size={15} aria-hidden="true" /> Cómo abrir mi juego</button>}
+            {last.problems.some((x) => !GAME_PROBLEMS.includes(x)) && <a href={last.editUrl} target="_blank" rel="noopener noreferrer" className="btn btn--secondary"><ExternalLink size={15} aria-hidden="true" /> Cambiar precio en Roblox</a>}
             <button type="button" className="btn btn--primary" disabled={checking !== null} onClick={() => lastTarget && verify(lastTarget.pass, lastTarget.universeId)}>
               {checking !== null ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />} Ya lo cambié, verificar
             </button>
           </div>
-          <p className="muted">Roblox puede tardar unos segundos en mostrar el precio nuevo. No avanzamos hasta leer el precio correcto.</p>
+          <p className="muted">Roblox puede tardar unos segundos en mostrar el cambio. No avanzamos hasta ver tu juego en público y el precio correcto.</p>
           {last.mode === "mock" && (
             <button type="button" className="link-btn" onClick={() => apiFetch("/api/robux/mock-price", { passId: last.pass.passId, price: last.required }).catch(() => {})}>
               Simulación: hacer como si cambiara el precio en Roblox
@@ -179,9 +184,10 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
 
       {state === "done" && !last && !browse && (good || closest) && (() => {
         const p = (good ?? closest)!;
+        const priceOk = p.priceInRobux === required;
         return (
           <div className={`pcheck ${good ? "" : "pcheck--warn"}`}>
-            <h3>{good ? "Este pase sirve" : "Este pase tiene otro precio"}</h3>
+            <h3>{good ? "Este pase sirve" : priceOk ? "Falta abrir tu juego" : "Este pase tiene otro precio"}</h3>
             <div className="pcheck__card">
               <PassIcon src={p.iconUrl} size={60} />
               <div>
@@ -191,22 +197,26 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
             </div>
             <div className="pcheck__price">
               <span>Precio</span>
-              <span className={good ? "is-ok" : "is-bad"}><Robux amount={p.priceInRobux} size={17} /> {good ? <><Check size={15} aria-hidden="true" /> Correcto</> : <>· debe ser {formatRobux(required ?? 0)}</>}</span>
+              <span className={priceOk ? "is-ok" : "is-bad"}><Robux amount={p.priceInRobux} size={17} /> {priceOk ? <><Check size={15} aria-hidden="true" /> Correcto</> : <>· debe ser {formatRobux(required ?? 0)}</>}</span>
             </div>
             {good ? (
               <>
-                <p className="muted">No borres el pase ni le cambies el precio hasta recibir tus Robux.</p>
+                <ul className="pcheck__oks"><li><Check size={14} aria-hidden="true" /> Juego en público</li>{p.minimumAge != null && <li><Check size={14} aria-hidden="true" /> Edad {p.minimumAge}+</li>}</ul>
+                <p className="muted">No borres el pase, no le cambies el precio y deja el juego en público hasta recibir tus Robux.</p>
                 <button type="button" className="btn btn--primary btn--block" disabled={checking !== null} onClick={() => verify(p.passId, p.universeId)}>
                   {checking === p.passId ? <Loader2 size={16} className="spin" aria-hidden="true" /> : null} Confirmar este pase <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </>
             ) : (
+              <>
+              {priceOk && <p className="is-warn">{p.problemText.at(-1)}</p>}
               <div className="btn-row">
-                <a href={p.salesUrl} target="_blank" rel="noopener noreferrer" className="btn btn--secondary"><ExternalLink size={15} aria-hidden="true" /> Cambiar precio en Roblox</a>
+                {priceOk ? <button type="button" className="btn btn--secondary" onClick={() => setTutorial(true)}><ListChecks size={15} aria-hidden="true" /> Cómo abrir mi juego</button> : <a href={p.salesUrl} target="_blank" rel="noopener noreferrer" className="btn btn--secondary"><ExternalLink size={15} aria-hidden="true" /> Cambiar precio en Roblox</a>}
                 <button type="button" className="btn btn--primary" disabled={checking !== null} onClick={() => verify(p.passId, p.universeId)}>
                   {checking === p.passId ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />} Ya lo cambié, verificar
                 </button>
               </div>
+              </>
             )}
             <button type="button" className="link-btn pcheck__other" onClick={() => setBrowse(true)}>Usar otro pase</button>
           </div>

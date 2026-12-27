@@ -1,5 +1,5 @@
 import "server-only";
-import type { PassFacts } from "../domain/passRules.ts";
+import type { GameAge, PassFacts } from "../domain/passRules.ts";
 
 // Adaptador de Roblox. Solo lectura de APIs públicas, sin credenciales y desde el servidor.
 // Endpoints comprobados con respuestas reales el 2026-12-13:
@@ -52,6 +52,8 @@ export interface RobloxGateway {
   listPasses(universeId: number, pageToken?: string): Promise<{ items: UniversePass[]; next: string | null }>;
   getPass(passId: number): Promise<Omit<PassFacts, "universeId" | "experienceName" | "iconImageUrl"> | null>;
   passIconUrl(passId: number): Promise<string | null>;
+  /** Edad mínima del juego según su cuestionario. */
+  gameAge(universeId: number): Promise<GameAge | null>;
   /** joinedAt: fecha exacta de ingreso, o null si Roblox no la da (sin clave de Open Cloud). */
   groupMembership(groupId: number, userId: number): Promise<{ member: boolean; joinedAt: string | null }>;
   listGroupMembers(groupId: number): Promise<number[]>;
@@ -196,6 +198,16 @@ class LiveGateway implements RobloxGateway {
     return url;
   }
 
+  async gameAge(universeId: number): Promise<GameAge | null> {
+    // API pública que usa la página del juego. Sin cuestionario responde contentMaturity "unrated".
+    const d = await this.request<{ ageRecommendationDetails?: { summary?: { ageRecommendation?: { minimumAge?: number; contentMaturity?: string } } } }>(
+      "https://apis.roblox.com/experience-guidelines-api/experience-guidelines/get-age-recommendation",
+      { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ universeId: String(universeId) }) },
+    );
+    const a = d?.ageRecommendationDetails?.summary?.ageRecommendation;
+    return a?.contentMaturity && typeof a.minimumAge === "number" ? { rated: a.contentMaturity !== "unrated", minimumAge: a.minimumAge } : null;
+  }
+
   async groupMembership(groupId: number, userId: number) {
     const key = process.env.ROBLOX_OPEN_CLOUD_KEY?.trim();
     if (key) {
@@ -239,6 +251,7 @@ class LiveGateway implements RobloxGateway {
 
 interface MockPass extends UniversePass {
   universeId: number;
+  privateGame?: boolean;
   /** Cambio de precio pendiente de propagarse: Roblox lo refleja tras `propagateAfter` lecturas. */
   pendingPrice?: { price: number; readsLeft: number };
 }
@@ -258,6 +271,8 @@ function mockPasses(): MockPass[] {
   mockState.__dsMockPasses ??= [
     { universeId: 7_000_001, passId: 5_000_001, name: "Robux Dussets", isForSale: true, priceInRobux: 9, creatorType: "User", creatorId: 9_000_001 },
     { universeId: 7_000_002, passId: 5_000_002, name: "Pase listo", isForSale: true, priceInRobux: 1_429, creatorType: "User", creatorId: 9_000_002 },
+    { universeId: 7_000_008, passId: 5_000_008, name: "Pase privado", isForSale: true, priceInRobux: 1_429, creatorType: "User", creatorId: 9_000_002, privateGame: true },
+    { universeId: 7_000_009, passId: 5_000_009, name: "Pase sin cuestionario", isForSale: true, priceInRobux: 1_429, creatorType: "User", creatorId: 9_000_005 },
     { universeId: 7_000_004, passId: 5_000_004, name: "Pase del grupo", isForSale: true, priceInRobux: 1_429, creatorType: "Group", creatorId: 77 },
     { universeId: 7_000_005, passId: 5_000_005, name: "Pase oculto", isForSale: false, priceInRobux: 1_429, creatorType: "User", creatorId: 9_000_005 },
   ];
@@ -300,7 +315,7 @@ class MockGateway implements RobloxGateway {
   }
   async listExperiences(userId: number) {
     this.guard(userId);
-    const own = mockPasses().filter((p) => p.creatorId === userId || (p.creatorType === "Group" && userId === 9_000_004));
+    const own = mockPasses().filter((p) => !p.privateGame && p.creatorId === userId || (p.creatorType === "Group" && userId === 9_000_004));
     return { items: [...new Set(own.map((p) => p.universeId))].map((u) => ({ universeId: u, name: `Experiencia de prueba ${u % 1000}` })), next: null };
   }
   async listPasses(universeId: number) {
@@ -323,6 +338,9 @@ class MockGateway implements RobloxGateway {
   }
   async passIconUrl() {
     return null;
+  }
+  async gameAge(universeId: number) {
+    return universeId === 7_000_009 ? { rated: false, minimumAge: 13 } : { rated: true, minimumAge: 16 };
   }
   // demo_cliente entró hace 3 días, demo_sinpase no está en el grupo y los demás llevan 30 días.
   async groupMembership(_groupId: number, userId: number) {

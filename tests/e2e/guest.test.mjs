@@ -117,3 +117,14 @@ test("un invitado nuevo no reinicia el límite de los medios con contracargo", a
   await guest(b, `lim2-${uid}@test.dev`);
   assert.equal(card(await q(b)).available, false, "otro correo, misma cuenta de Roblox");
 });
+
+test("pase: se rechaza si el juego es privado o no tiene cuestionario, aunque peguen el enlace", async () => {
+  const c = client();
+  await guest(c, `pase-${uid}@test.dev`);
+  const verify = (recipientUserId, pass) => c.call("/api/robux/verify", { recipientUserId, net: 1000, pass });
+  const ok = await verify(9_000_002, 5_000_002);
+  assert.equal(ok.json.status, "valid");
+  assert.equal(ok.json.pass.minimumAge, 16);
+  assert.deepEqual((await verify(9_000_002, "https://www.roblox.com/game-pass/5000008/x")).json.problems, ["not_public"]);
+  assert.deepEqual((await verify(9_000_005, 5_000_009)).json.problems, ["not_rated"]);
+});

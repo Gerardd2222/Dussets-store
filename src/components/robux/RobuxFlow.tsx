@@ -344,7 +344,7 @@ export function RobuxFlow() {
                 verification ? (
                   <div className="whom">
                     <PassIcon src={verification.pass.iconUrl} size={56} />
-                    <div><strong>{verification.pass.name}</strong><span className="muted">{verification.pass.experienceName ?? "Pase verificado"} · <Robux amount={verification.required} size={12} /></span></div>
+                    <div><strong>{verification.pass.name}</strong><span className="muted">{verification.pass.experienceName ?? "Pase verificado"} · <Robux amount={verification.required} size={12} /> · Público{verification.pass.minimumAge != null ? ` ${verification.pass.minimumAge}+` : ""}</span></div>
                     <span className="tag tag--ok"><CheckCircle2 size={13} aria-hidden="true" /> Verificado</span>
                   </div>
                 ) : (

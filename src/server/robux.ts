@@ -4,7 +4,7 @@ import { z } from "zod";
 import { mutateDb, newId, readDb, audit, type PassVerification, type RobloxRecipient } from "./store.ts";
 import { DomainError } from "./errors.ts";
 import { roblox, RobloxUnavailable, type UniversePass } from "./roblox/gateway.ts";
-import { evaluatePass, parsePassId, PROBLEM_TEXT, ROBLOX_USERNAME, type PassProblem } from "./domain/passRules.ts";
+import { evaluatePass, parsePassId, PROBLEM_TEXT, ROBLOX_USERNAME, type GameAccess, type PassProblem } from "./domain/passRules.ts";
 import { grossPassPrice, PASS_POLICY_2026, quoteRobux, robuxForBudget, type RobuxMethod } from "./domain/robux.ts";
 import type { CurrencyCode } from "./domain/money.ts";
 
@@ -80,6 +80,8 @@ export interface PassCandidate {
   /** Ícono servido por la tienda y enlace directo a la página de ventas del pase en el Creator Hub. */
   iconUrl: string;
   salesUrl: string;
+  /** Edad mínima del juego (16 = «16+»). */
+  minimumAge?: number | null;
 }
 
 const MAX_EXPERIENCES = 100;
@@ -107,6 +109,16 @@ export async function findPasses(recipientUserId: number, net: number) {
     } while (cursor && experiences <= MAX_EXPERIENCES);
   } catch (e) {
     return wrap(e);
+  }
+  // Edad de los juegos que tienen pases de la persona (si Roblox no responde, no se bloquea).
+  const games = [...new Set(out.filter((p) => !p.problems.includes("group_owned") && !p.problems.includes("not_owner")).map((p) => p.universeId))].slice(0, 10);
+  const ages = new Map(await Promise.all(games.map(async (id) => [id, await gw.gameAge(id).catch(() => null)] as const)));
+  for (const p of out) {
+    const age = ages.get(p.universeId);
+    if (!age) continue;
+    p.minimumAge = age.rated ? age.minimumAge : null;
+    const extra: PassProblem | null = !age.rated ? "not_rated" : age.minimumAge >= 18 ? "adults_only" : null;
+    if (extra) { p.problems.push(extra); p.problemText.push(PROBLEM_TEXT[extra]); }
   }
   // Primero los que cumplen; luego por cercanía al precio requerido.
   out.sort((a, b) => a.problems.length - b.problems.length || Math.abs((a.priceInRobux ?? 0) - required) - Math.abs((b.priceInRobux ?? 0) - required));
@@ -138,7 +150,7 @@ export interface VerificationResult {
   problemText: string[];
   required: number;
   observed: number | null;
-  pass: { passId: number; name: string; universeId: number | null; experienceName: string | null; iconUrl: string | null; creatorName: string };
+  pass: { passId: number; name: string; universeId: number | null; experienceName: string | null; iconUrl: string | null; creatorName: string; minimumAge: number | null };
   recipient: { userId: number; username: string; displayName: string };
   managedPricing: "unverified";
   expiresAt: string;
@@ -157,6 +169,28 @@ export function passSalesUrl(universeId: number | null | undefined, passId: numb
 /** Ícono del pase servido por la tienda (la política de seguridad no permite imágenes de Roblox directas). */
 export const passIconPath = (passId: number) => `/api/roblox/pass-icon/${passId}`;
 
+/** Busca el juego del pase entre los PÚBLICOS de la persona. Si no está, el juego es privado (o el pase es de otro). */
+async function gameOfPass(userId: number, passId: number, hint: number | null): Promise<GameAccess & { universeId: number | null; name: string | null }> {
+  const gw = roblox();
+  const games = [];
+  let cursor: string | undefined;
+  do {
+    const page = await gw.listExperiences(userId, cursor);
+    games.push(...page.items);
+    cursor = page.next ?? undefined;
+  } while (cursor && games.length < MAX_EXPERIENCES);
+  games.sort((a, b) => Number(b.universeId === hint) - Number(a.universeId === hint));
+  for (const e of games.slice(0, MAX_EXPERIENCES)) {
+    let token: string | undefined;
+    do {
+      const pp = await gw.listPasses(e.universeId, token);
+      if (pp.items.some((p) => p.passId === passId)) return { isPublic: true, universeId: e.universeId, name: e.name, age: await gw.gameAge(e.universeId).catch(() => null) };
+      token = pp.next ?? undefined;
+    } while (token);
+  }
+  return { isPublic: false, universeId: null, name: null, age: null };
+}
+
 export async function verifyPass(userId: string, input: z.infer<typeof verifySchema>): Promise<VerificationResult> {
   const passId = typeof input.pass === "number" ? input.pass : parsePassId(input.pass);
   if (!passId) throw new DomainError("pass", "Pega el enlace del pase (roblox.com/game-pass/…) o su número.", 422);
@@ -170,31 +204,25 @@ export async function verifyPass(userId: string, input: z.infer<typeof verifySch
   let experienceName: string | null = null;
   let universeId: number | null = input.universeId ?? null;
   let iconUrl: string | null = null;
+  let access: GameAccess | undefined;
   try {
     // El destinatario se vuelve a leer por id estable: si la cuenta cambió o se eliminó, no se verifica.
     recipient = await gw.getUser(input.recipientUserId);
     if (!recipient || recipient.isBanned) throw new DomainError("recipient", "La cuenta destinataria ya no está disponible en Roblox.", 409);
     facts = await gw.getPass(passId);
     if (!facts) throw new DomainError("pass_not_found", "Roblox no encontró ese pase. Revisa el enlace o crea el pase y vuelve a verificar.", 404);
-    // Experiencia del pase: se busca entre las experiencias públicas del destinatario (product-info no la trae).
     if (facts.creatorType === "User" && facts.creatorTargetId === recipient.userId) {
-      const exps = await gw.listExperiences(recipient.userId);
-      for (const e of exps.items) {
-        if (universeId && e.universeId !== universeId) continue;
-        const pp = await gw.listPasses(e.universeId);
-        if (pp.items.some((p) => p.passId === passId)) {
-          universeId = e.universeId;
-          experienceName = e.name;
-          break;
-        }
-      }
+      const g = await gameOfPass(recipient.userId, passId, universeId);
+      access = { isPublic: g.isPublic, age: g.age };
+      universeId = g.universeId ?? universeId;
+      experienceName = g.name;
     }
     iconUrl = ((await gw.passIconUrl(passId).catch(() => null)) || gw.mode === "mock") ? passIconPath(passId) : null;
   } catch (e) {
     if (e instanceof DomainError) throw e;
     return wrap(e);
   }
-  const ev = evaluatePass({ ...facts, universeId, experienceName, iconImageUrl: iconUrl }, recipient.userId, required);
+  const ev = evaluatePass({ ...facts, universeId, experienceName, iconImageUrl: iconUrl, access }, recipient.userId, required);
   const now = Date.now();
   const v: PassVerification = {
     id: newId("pv_"),
@@ -228,7 +256,7 @@ export async function verifyPass(userId: string, input: z.infer<typeof verifySch
     problemText: ev.problems.map((p) => PROBLEM_TEXT[p]),
     required,
     observed: facts.priceInRobux,
-    pass: { passId, name: facts.name, universeId, experienceName, iconUrl, creatorName: facts.creatorName },
+    pass: { passId, name: facts.name, universeId, experienceName, iconUrl, creatorName: facts.creatorName, minimumAge: access?.age?.rated ? access.age.minimumAge : null },
     recipient: { userId: recipient.userId, username: recipient.username, displayName: recipient.displayName },
     managedPricing: "unverified",
     expiresAt: v.expiresAt,
@@ -265,7 +293,9 @@ export async function recheckPass(recipientUserId: number, passId: number, net: 
   try {
     const facts = await gw.getPass(passId);
     if (!facts) return { ok: false, problems: ["not_a_pass"], observed: null };
-    const ev = evaluatePass({ ...facts, universeId: null, experienceName: null, iconImageUrl: null }, recipientUserId, grossPassPrice(net));
+    const mine = facts.creatorType === "User" && facts.creatorTargetId === recipientUserId;
+    const access = mine ? await gameOfPass(recipientUserId, passId, null) : undefined;
+    const ev = evaluatePass({ ...facts, universeId: null, experienceName: null, iconImageUrl: null, access }, recipientUserId, grossPassPrice(net));
     return { ok: ev.ok, problems: ev.problems, observed: facts.priceInRobux };
   } catch (e) {
     return wrap(e);

@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, ExternalLink, Gamepad2, Loader2, Mo
 import { Dialog } from "@/components/ui/Dialog";
 import { Robux } from "@/components/ui/RobuxIcon";
 import { formatRobux } from "@/server/domain/money";
+import { GAME_PROBLEMS, type PassProblem } from "@/server/domain/passRules";
 import type { PassCandidate } from "@/server/robux";
 
 const HUB = "https://create.roblox.com/dashboard/creations";
@@ -23,6 +24,10 @@ const PATH: Record<Have, StepId[]> = {
   pase: ["cuestionario", "precio", "regional", "publico"],
 };
 export interface PassScan { passes: PassCandidate[]; experiences: number }
+/** Qué abrir primero: el juego (público, cuestionario) cuando el pase ya está bien. */
+export type TutorialFocus = "juego" | null;
+
+const isGame = (p: PassProblem) => GAME_PROBLEMS.includes(p);
 
 /** Dibujo sencillo de la pantalla de Roblox con el lugar que hay que tocar resaltado. */
 function Shot({ path, rows, hot }: { path: string; rows: Array<{ label: string; value?: React.ReactNode; on?: boolean }>; hot: number }) {
@@ -42,7 +47,8 @@ function Shot({ path, rows, hot }: { path: string; rows: Array<{ label: string; 
   );
 }
 
-export function PassTutorial({ open, onClose, username, required, scan, rescan, verify, checking }: {
+export function PassTutorial({ focus, open, onClose, username, required, scan, rescan, verify, checking }: {
+  focus: TutorialFocus;
   open: boolean;
   onClose: () => void;
   username: string;
@@ -65,7 +71,7 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
     if (!open) return;
     setMsg(null);
     setI(0);
-    setSteps(scan.passes.length ? ["precio", "regional"] : scan.experiences > 0 ? ["pase", "precio", "regional"] : null);
+    setSteps(focus === "juego" || scan.passes.some((p) => p.problems.some(isGame)) ? ["cuestionario", "publico"] : scan.passes.length ? ["precio", "regional"] : scan.experiences > 0 ? ["pase", "precio", "regional"] : null);
     // Solo al abrir: cada paso vuelve a leer Roblox y no debe reiniciar el recorrido.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -94,7 +100,9 @@ export function PassTutorial({ open, onClose, username, required, scan, rescan, 
       return bad ? setMsg(bad) : undefined;
     }
     const near = s.passes.filter((p) => p.priceInRobux != null).sort((a, b) => Math.abs(a.priceInRobux! - required) - Math.abs(b.priceInRobux! - required))[0];
-    setMsg(near
+    const game = s.passes.find((p) => p.priceInRobux === required && p.problems.some(isGame));
+    setMsg(game ? game.problemText.at(-1)!
+      : near
       ? near.priceInRobux === required ? `«${near.name}»: ${near.problemText[0]}` : `«${near.name}» vale ${formatRobux(near.priceInRobux!)} y debe valer ${formatRobux(required)}. Roblox puede tardar unos segundos en mostrar el cambio.`
       : s.passes.length ? "Tu pase aún no está a la venta. Activa «Item for Sale», pon el precio y guarda." : s.experiences > 0 ? "Tu juego ya se ve, pero no encontramos tu pase. Revisa que lo creaste en ese mismo juego." : `Roblox todavía no muestra un juego público de @${username}. Revisa que respondiste el cuestionario, que «Friends» quedó apagado y que guardaste. Puede tardar un minuto.`);
   };

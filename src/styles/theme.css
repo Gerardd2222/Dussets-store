@@ -1354,3 +1354,5 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 }
 @keyframes tut-up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dlg__panel.tut, .tut__body { animation: none; } }
+.pcheck__oks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--ok); }
+.pcheck__oks li { display: inline-flex; gap: 6px; align-items: center; }

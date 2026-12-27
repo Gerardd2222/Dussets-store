@@ -140,3 +140,13 @@ test("precios por moneda: 1.000 Robux por Gamepass y desde 2.000", async () => {
   // 153,00 MXN por 1.000: 333 Robux = 50,949 → 50,95 MXN (redondeo al centavo)
   assert.equal(quoteRobux(333, "gamepass", DEFAULT_SETTINGS.MXN!).totalMinor, 5_095);
 });
+
+test("pase: el juego debe estar en público, con cuestionario y no ser solo para mayores de 18", () => {
+  const at = (access: PassFacts["access"], extra: Partial<PassFacts> = {}) => evaluatePass({ ...PASS, ...extra, access }, 42, 28_572).problems;
+  assert.deepEqual(at({ isPublic: true, age: { rated: true, minimumAge: 16 } }), []);
+  assert.deepEqual(at({ isPublic: false, age: null }), ["not_public"]);
+  assert.deepEqual(at({ isPublic: true, age: { rated: false, minimumAge: 13 } }), ["not_rated"]);
+  assert.deepEqual(at({ isPublic: true, age: { rated: true, minimumAge: 18 } }), ["adults_only"]);
+  assert.deepEqual(at({ isPublic: true, age: null }), [], "si Roblox no da la edad, no se bloquea");
+  assert.deepEqual(at({ isPublic: false, age: null }, { creatorType: "Group" }), ["group_owned"]);
+});

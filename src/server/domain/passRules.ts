@@ -16,6 +16,20 @@ export interface PassFacts {
   universeId: number | null;
   experienceName: string | null;
   iconImageUrl: string | null;
+  /** Juego del pase. Sin este dato (undefined) no se evalúa. */
+  access?: GameAccess;
+}
+
+export interface GameAccess {
+  /** El juego aparece entre los públicos de la persona. */
+  isPublic: boolean;
+  /** Edad según el cuestionario; null si Roblox no respondió (no se bloquea por eso). */
+  age: GameAge | null;
+}
+export interface GameAge {
+  /** Respondió el cuestionario de contenido. */
+  rated: boolean;
+  minimumAge: number;
 }
 
 export type PassProblem =
@@ -25,7 +39,13 @@ export type PassProblem =
   | "not_for_sale"
   | "price_unknown"
   | "price_too_low"
-  | "price_too_high";
+  | "price_too_high"
+  | "not_public"
+  | "not_rated"
+  | "adults_only";
+
+/** Problemas del juego (no del pase): se arreglan en Publish settings. */
+export const GAME_PROBLEMS: readonly PassProblem[] = ["not_public", "not_rated", "adults_only"];
 
 export interface PassEvaluation {
   /** true solo si todas las comprobaciones verificables pasan. */
@@ -53,6 +73,12 @@ export function evaluatePass(facts: PassFacts, recipientUserId: number, required
   if (facts.priceInRobux == null) problems.push("price_unknown");
   else if (facts.priceInRobux < requiredGross) problems.push("price_too_low");
   else if (facts.priceInRobux > requiredGross) problems.push("price_too_high");
+  // El juego solo importa si el pase es de la persona: si no, el problema es otro.
+  if (facts.access && !problems.includes("not_owner") && !problems.includes("group_owned")) {
+    if (!facts.access.isPublic) problems.push("not_public");
+    else if (facts.access.age && !facts.access.age.rated) problems.push("not_rated");
+    else if (facts.access.age && facts.access.age.minimumAge >= 18) problems.push("adults_only");
+  }
   return { ok: problems.length === 0, problems, required: requiredGross, observed: facts.priceInRobux, managedPricing: "unverified" };
 }
 
@@ -64,6 +90,9 @@ export const PROBLEM_TEXT: Record<PassProblem, string> = {
   price_unknown: "Roblox no devolvió el precio del pase. Revisa que esté a la venta y vuelve a verificar.",
   price_too_low: "El precio del pase es menor que el requerido.",
   price_too_high: "El precio del pase es mayor que el requerido. Ponlo exacto para que coincida con tu pedido.",
+  not_public: "Tu juego no está en público. Ábrelo a mayores de 16 en Publish settings → Manage Audience.",
+  not_rated: "A tu juego le falta el cuestionario de contenido. Respóndelo en Publish settings → Content ratings.",
+  adults_only: "Tu juego quedó solo para mayores de 18. Revisa el cuestionario para que quede en 16+.",
 };
 
 /** Extrae el id de un enlace o texto pegado: roblox.com/game-pass/123/... o solo el número. */
