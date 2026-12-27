@@ -72,3 +72,13 @@ test("códigos de referido", () => {
   assert.equal(suggestCode("gabo", (c) => taken.has(c)), "GABO3");
   assert.equal(suggestCode("ab", () => false), "ABPL");
 });
+
+test("referidos: 10 % para el amigo hasta el 6 de enero (hora Colombia) y luego vuelve solo a 5 %", async () => {
+  const { referralNow, DEFAULT_REFERRAL } = await import("../src/server/domain/perks.ts");
+  const at = (iso: string) => referralNow(DEFAULT_REFERRAL, Date.parse(iso));
+  assert.equal(at("2026-12-28T12:00:00Z").friendDiscountBps, 1_000);
+  assert.equal(at("2026-12-28T12:00:00Z").commissionBps, 500, "quien invita sigue en 5 %");
+  assert.equal(at("2027-01-06T23:59:00-05:00").friendDiscountBps, 1_000);
+  assert.equal(at("2027-01-07T00:00:00-05:00").friendDiscountBps, 500);
+  assert.equal(referralNow({ ...DEFAULT_REFERRAL, friendDiscountBps: 1_500 }, 0).friendDiscountBps, 1_500, "nunca baja lo configurado");
+});

@@ -1,3 +1,4 @@
+import { referralNow } from "@/server/domain/perks";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { DeliveryMethods } from "@/components/sections/DeliveryMethods";
 import { Catalog } from "@/components/commerce/Catalog";
@@ -35,7 +36,7 @@ export default async function Home() {
       <DeliveryMethods />
       <Catalog />
       <PaymentMethods />
-      <PerksBanner referral={db.settings.referral} membership={db.settings.membership} currency={currency} />
+      <PerksBanner referral={referralNow(db.settings.referral)} membership={db.settings.membership} currency={currency} />
       <HowItWorks />
       <ReviewsMarquee reviews={reviews} />
       <FaqSection faqs={catalog.faqs} supportHours={catalog.settings.supportHours} />

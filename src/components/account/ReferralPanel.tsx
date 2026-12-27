@@ -7,7 +7,7 @@ import { Money } from "@/components/ui/Money";
 import { relativeTime } from "@/features/activity/useActivity";
 
 interface Panel {
-  rules: { enabled: boolean; commissionBps: number; friendDiscountBps: number };
+  rules: { enabled: boolean; commissionBps: number; friendDiscountBps: number; friendBoostUntil?: string | null };
   code: string | null;
   link: string | null;
   referredBy: { name: string } | null;
@@ -93,6 +93,7 @@ export function ReferralPanel() {
           <p className="eyebrow">Programa de amigos</p>
           <h1>Invita a tus amigos. <span className="chrome-text">Gana saldo con cada compra suya.</span></h1>
           <p className="muted">Tu amigo paga {pct(r.friendDiscountBps)} menos en su primera compra y tú recibes el {pct(r.commissionBps)} de lo que compre, como saldo para tus próximos pedidos.</p>
+          {r.friendBoostUntil && <p><strong>Promoción: {pct(r.friendDiscountBps)} para tu amigo hasta el {new Date(Date.parse(r.friendBoostUntil) - 1).toLocaleDateString("es-CO", { day: "numeric", month: "long", timeZone: "America/Bogota" })}.</strong></p>}
         </div>
         <div className="refcard-wrap">
           <div className="refcard" aria-label="Tu código de amigo">

@@ -134,14 +134,15 @@ test("enlace de amigo: lleva a la dirección pública, avisa del descuento y lo 
   await register(a, `inv-${uid}@test.dev`, `inv_${uid}`);
   const code = `INV${uid.toUpperCase()}`;
   assert.equal((await a.call("/api/referrals/code", { code })).status, 200);
+  const bps = Date.now() < Date.parse("2027-01-07T05:00:00Z") ? 1000 : 500; // promoción de fin de año
   const f = client();
   assert.equal((await f.call(`/r/${code}`)).to, `${BASE}/entrar?modo=registro&amigo=${code}`);
-  assert.equal((await f.call("/api/me")).json.invite.discountBps, 500);
+  assert.equal((await f.call("/api/me")).json.invite.discountBps, bps);
   assert.equal((await client().call("/api/me")).json.invite, null);
   await guest(f, `fri-${uid}@test.dev`);
   assert.equal((await quote(f)).json.quote.discountMinor, 0, "sin cuenta no hay descuento de amigo");
   await register(f, `fri-${uid}@test.dev`, `fri_${uid}`);
   const q = (await quote(f)).json.quote;
-  assert.equal(q.discountMinor, Math.floor(q.subtotalMinor * 0.05));
+  assert.equal(q.discountMinor, Math.floor((q.subtotalMinor * bps) / 10_000));
   assert.equal((await f.call("/api/me")).json.invite, null);
 });

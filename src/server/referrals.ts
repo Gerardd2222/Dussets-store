@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { audit, mutateDb, readDb, type Db, type User } from "./store.ts";
 import { DomainError } from "./errors.ts";
-import { normalizeCode, REFERRAL_CODE, suggestCode } from "./domain/perks.ts";
+import { normalizeCode, referralNow, REFERRAL_CODE, suggestCode } from "./domain/perks.ts";
 
 export const REF_COOKIE = "ds_ref";
 
@@ -21,7 +21,7 @@ export function findReferrer(db: Db, code: string | null | undefined): User | nu
 export async function inviteFor(code: string | null | undefined): Promise<{ discountBps: number } | null> {
   if (!code) return null;
   const db = await readDb();
-  const r = db.settings.referral;
+  const r = referralNow(db.settings.referral);
   return r.enabled && r.friendDiscountBps > 0 && findReferrer(db, code) ? { discountBps: r.friendDiscountBps } : null;
 }
 
@@ -70,7 +70,7 @@ export async function applyReferralCode(userId: string, code: string) {
     if (!ref) throw new DomainError("code", "Ese código no existe. Revísalo con tu amigo.", 404);
     if (ref.id === userId) throw new DomainError("code", "No puedes usar tu propio código.", 409);
     linkReferral(db, u, code);
-    return { discountBps: db.settings.referral.friendDiscountBps };
+    return { discountBps: referralNow(db.settings.referral).friendDiscountBps };
   });
 }
 
@@ -78,7 +78,7 @@ export async function applyReferralCode(userId: string, code: string) {
 export async function referralPanel(userId: string, origin: string) {
   const db = await readDb();
   const me = db.users.find((u) => u.id === userId)!;
-  const rules = db.settings.referral;
+  const rules = referralNow(db.settings.referral);
   const invited = db.users.filter((u) => u.referredBy === userId);
   const commissions = db.ledger.filter((e) => e.userId === userId && e.kind === "referral");
   const byOrder = new Map(db.orders.map((o) => [o.id, o]));

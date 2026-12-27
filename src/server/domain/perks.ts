@@ -9,6 +9,8 @@ export interface ReferralRules {
   commissionBps: number;
   /** Descuento del amigo en su primera compra (500 = 5 %). */
   friendDiscountBps: number;
+  /** Fin de la promoción (ISO) si el descuento del amigo está subido ahora mismo. */
+  friendBoostUntil?: string | null;
 }
 
 export type MembershipPlan = "monthly" | "annual";
@@ -64,6 +66,14 @@ export interface MembershipState {
 }
 
 export const DEFAULT_REFERRAL: ReferralRules = { enabled: true, commissionBps: 500, friendDiscountBps: 500 };
+
+/** Promoción (decisión de Dussets, 27/12/2026): 10 % para el amigo hasta el 6 de enero, 11:59 p. m. de Colombia. Vuelve sola a lo configurado. */
+export const FRIEND_BOOST = { bps: 1_000, endsAt: "2027-01-07T05:00:00.000Z" } as const;
+/** Reglas de referidos que valen en este momento. Usar siempre esta función, no `settings.referral` directo. */
+export function referralNow(r: ReferralRules, at = Date.now()): ReferralRules {
+  const on = r.enabled && at < Date.parse(FRIEND_BOOST.endsAt) && r.friendDiscountBps < FRIEND_BOOST.bps;
+  return on ? { ...r, friendDiscountBps: FRIEND_BOOST.bps, friendBoostUntil: FRIEND_BOOST.endsAt } : { ...r, friendBoostUntil: null };
+}
 export const DEFAULT_MEMBERSHIP: MembershipRules = {
   enabled: true,
   name: "Dussets Plus",

@@ -33,7 +33,7 @@ import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { PASS_POLICY_2026, quoteRobux } from "./domain/robux.ts";
 import { PROBLEM_TEXT } from "./domain/passRules.ts";
 import { availableIn, cashbackFor, xpFor, balances } from "./domain/ledger.ts";
-import { bpsOf, checkPromo, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizePromo, purchaseDiscount } from "./domain/perks.ts";
+import { referralNow, bpsOf, checkPromo, extendUntil, isMember, membershipPrice, membershipPricesIn, normalizePromo, purchaseDiscount } from "./domain/perks.ts";
 import {
   canAttempt,
   canFulfill,
@@ -240,7 +240,7 @@ export async function createQuote(userId: string, input: QuoteInput): Promise<Qu
   const { discountMinor: discount, reason: discountReason } = purchaseDiscount(
     goods,
     { referralFirstPurchase: !!buyer?.referredBy && !hasPaidBefore, memberWelcome: isMember(buyer?.membership) && !buyer?.membership?.welcomeUsed, promoBps: promo?.bps },
-    db.settings.referral,
+    referralNow(db.settings.referral),
     db.settings.membership,
   );
   const quote: Quote = {

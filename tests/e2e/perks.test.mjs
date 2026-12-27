@@ -72,7 +72,7 @@ test("referidos: enlace, descuento del amigo en su primera compra y comisión al
   const lines = [{ kind: "robux", net: 1000, method: "group", recipientUsername: "demo_listo" }];
   const first = await buy(B, lines);
   assert.equal(first.quote.discountReason, "referral");
-  assert.equal(first.quote.discountMinor, Math.floor((first.quote.subtotalMinor * 500) / 10000), "5 % en la primera compra");
+  assert.equal(first.quote.discountMinor, Math.floor((first.quote.subtotalMinor * (Date.now() < Date.parse("2027-01-07T05:00:00Z") ? 1000 : 500)) / 10000), "descuento de amigo en la primera compra (10 % hasta el 6 de enero)");
 
   let panel = (await A.call("/api/referrals/panel")).json;
   assert.equal(panel.stats.invited, 1);
