@@ -41,9 +41,14 @@ export async function updateCustomerNote(input: z.infer<typeof crmNoteSchema>, a
 export function crmData(db: Db, now = new Date()) {
   const includeDemo = !commerceEnabled();
   const usdCop = (db.settings.finance ?? DEFAULT_FINANCE).usdCop;
-  // Cada venta por fuera va al cliente de la página que ya compró para esa cuenta de Roblox; si no hay, a una ficha propia.
+  // Cada venta por fuera va al cliente de la página que ya compró para esa cuenta de Roblox o cuya reseña está unida a la venta; si no hay, a una ficha propia.
   const ownerOf = new Map<number, string>();
   for (const o of db.orders) if (o.payment === "paid" && (includeDemo || !o.demo)) for (const l of o.lines) if (l.kind !== "membership" && !ownerOf.has(l.recipient.userId)) ownerOf.set(l.recipient.userId, o.userId);
+  const saleUser = new Map((db.externalSales ?? []).map((x) => [x.id, x.roblox.userId]));
+  for (const r of db.reviews) {
+    const robloxId = r.externalSaleId ? saleUser.get(r.externalSaleId) : undefined;
+    if (robloxId && r.userId && !ownerOf.has(robloxId) && db.users.some((u) => u.id === r.userId && u.role === "customer")) ownerOf.set(robloxId, r.userId);
+  }
   const outside = new Map<string, ExternalSale[]>();
   for (const x of db.externalSales ?? []) {
     const k = ownerOf.get(x.roblox.userId) ?? `${EXT}${x.roblox.userId}`;

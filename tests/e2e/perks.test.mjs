@@ -463,6 +463,12 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
   assert.equal((await admin.call("/api/admin", { action: "reviewPurchase", id: rid, saleId: `ext_${sale.key}` })).status, 200);
   assert.equal((await pub()).verified, true);
   assert.equal((await pub()).externalSaleId, undefined, "la venta no se publica");
+  if (c.external) {
+    const people = (await get()).crm.customers;
+    const own = people.find((x) => x.orders.some((o) => o.externalId === `ext_${sale.key}`));
+    assert.equal(own.name, `verif_${uid}`, "la compra pasa a la ficha de quien escribió la reseña");
+    assert.ok(!people.some((x) => x.id === c.id), "ya no hay una ficha aparte");
+  }
   assert.equal((await admin.call("/api/admin", { action: "externalSaleRemove", id: `ext_${sale.key}` })).status, 200);
   assert.equal((await pub()).verified, false);
   await admin.call("/api/admin", { action: "review", id: rid, status: "rejected" });
