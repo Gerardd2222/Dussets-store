@@ -3,9 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { adminSignIn } from "./adminLogin.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SECRET = process.env.SESSION_SECRET ?? readFileSync(".env.local", "utf8").match(/^SESSION_SECRET=(.+)$/m)[1].trim();
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? readFileSync(".env.local", "utf8").match(/^ADMIN_TOKEN=(.+)$/m)[1].trim();
 const PASS = "Cielo-Azul-2026";
 const uid = Date.now().toString(36).slice(-6);
 const social = (await (await fetch(`${BASE}/api/catalog`)).json()).settings.socialLogin?.includes("discord");
@@ -105,6 +107,13 @@ test("los pedidos de invitado pasan a la cuenta: mismo navegador, o correo compr
 });
 
 test("un invitado nuevo no reinicia el límite de los medios con contracargo", async (t) => {
+  // dLocal Go está apagado en la tienda: la tarjeta se enciende solo durante esta prueba.
+  const admin = client();
+  await adminSignIn(admin, ADMIN_TOKEN);
+  const st = (await admin.call("/api/admin")).json.settings;
+  const setCard = (on) => admin.call("/api/admin", { action: "settings", settings: { supportHours: st.supportHours, deliveredRobuxClaim: st.deliveredRobuxClaim, paymentMethods: { dlocalgo_card: on } } });
+  assert.equal((await setCard(true)).status, 200);
+  t.after(() => setCard(false));
   const q = (c) => c.call("/api/checkout/quote", { currency: "COP", country: "CO", lines: [{ kind: "robux", net: 1500, method: "group", recipientUsername: "demo_noventa" }] });
   const card = (r) => r.json.quote.methods.find((m) => m.method === "dlocalgo_card");
   const a = client();

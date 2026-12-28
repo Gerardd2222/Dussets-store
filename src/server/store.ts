@@ -868,6 +868,12 @@ async function load(): Promise<Db> {
       db.applied.push("peru-sin-tarjeta");
       changed = true;
     }
+    // Decisión de Dussets (28/12/2026): dLocal Go rechazó la cuenta. Se apaga una sola vez; la conexión queda en el código.
+    if (!db.applied.includes("sin-dlocalgo")) {
+      for (const m of db.paymentMethods) if (m.id.startsWith("dlocalgo")) m.enabled = false;
+      db.applied.push("sin-dlocalgo");
+      changed = true;
+    }
     if (missing.length || changed) await persist(db);
     return db;
   } catch (err) {

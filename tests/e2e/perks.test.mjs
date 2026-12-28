@@ -412,10 +412,10 @@ test("contracargos: titular y aceptación obligatorios, límite a clientes nuevo
   assert.ok((await quote(500)).id);
 });
 
-test("métodos de pago: encendidos menos PayPal, Wompi y Mercado Pago", async () => {
+test("métodos de pago: solo transferencia directa y Binance", async () => {
   const on = Object.fromEntries((await admin.call("/api/admin")).json.paymentMethods.map((m) => [m.id, m.enabled]));
-  for (const id of ["paypal", "wompi", "mercadopago"]) assert.equal(on[id], false, id);
-  for (const id of ["transferencia", "binance", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], true, id);
+  for (const id of ["paypal", "wompi", "mercadopago", "dlocalgo", "dlocalgo_cash", "dlocalgo_card"]) assert.equal(on[id], false, id);
+  for (const id of ["transferencia", "binance"]) assert.equal(on[id], true, id);
 });
 
 test("tarjeta: en todos los países de dLocal Go menos Perú, que conserva transferencia y efectivo", async () => {
