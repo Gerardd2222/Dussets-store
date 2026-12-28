@@ -107,3 +107,16 @@ test("finanzas: reparto de una venta (quien pagó los Robux recupera su costo)",
   const odd = splitSale({ cop: 101, receivedBy: "gabo", cost: 100, paidBy: "gabo", half: true });
   assert.equal(odd.share.gerard + odd.share.gabo, 1, "no se pierde ni un peso");
 });
+
+test("finanzas: corregir el efectivo deja el monto exacto sin tocar el historial", async () => {
+  const { adjustCash } = await import("../src/server/domain/finance.ts");
+  const f = structuredClone(DEFAULT_FINANCE);
+  f.movements = [{ id: "a", partner: "gerard", amount: 56_600, note: "Ventas", date: "2026-12-27" }];
+  const g = adjustCash(f, "gerard", 0, "b", "2026-12-27");
+  const cash = (x: typeof f, id: string) => financeSummary(x).partners.find((p) => p.id === id)!.cash;
+  assert.equal(cash(g, "gerard"), 0);
+  assert.equal(cash(g, "gabo"), cash(f, "gabo"));
+  assert.deepEqual(g.movements!.map((m) => m.amount), [-56_600, 56_600]);
+  assert.equal(cash(adjustCash(g, "gabo", 700_000, "c", "2026-12-27"), "gabo"), 700_000);
+  assert.equal(adjustCash(g, "gerard", 0, "d", "2026-12-27"), g);
+});

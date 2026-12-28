@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { GROUP_PER_1000, bogotaDate, financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
+import { GROUP_PER_1000, adjustCash, bogotaDate, financeSummary, nextCharge, toCop, type FinanceSettings, type PartnerId, type PartnerSummary } from "@/server/domain/finance";
 import { formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import s from "./FinanceTab.module.css";
 
@@ -50,7 +50,9 @@ function Chart({ days }: { days: Array<{ date: string; cop: number }> }) {
   );
 }
 
-function PartnerCard({ p, gross, valuePer1000 }: { p: PartnerSummary; gross: boolean; valuePer1000: number }) {
+function PartnerCard({ p, gross, valuePer1000, busy, onCash }: { p: PartnerSummary; gross: boolean; valuePer1000: number; busy: boolean; onCash: (target: number) => Promise<boolean> }) {
+  /** null = cerrado; texto = cuánto efectivo tiene de verdad. */
+  const [cash, setCash] = useState<string | null>(null);
   const robuxValue = gross ? p.robuxGross : p.robuxNet;
   const projected = gross ? p.projected - p.robuxNet + p.robuxGross : p.projected;
   const pct = p.goal > 0 ? Math.max(0, Math.min(100, (projected / p.goal) * 100)) : 0;
@@ -72,10 +74,24 @@ function PartnerCard({ p, gross, valuePer1000 }: { p: PartnerSummary; gross: boo
       <dl className={s.rows}>
         <div><dt>Robux <small>{formatRobux(p.robuxAvailable)} hoy{p.robuxPending ? ` + ${formatRobux(p.robuxPending)} por llegar` : ""}</small></dt><dd>{cop(robuxValue)}</dd></div>
         {p.robuxLate > 0 && <div><dt>Llegan después de la meta <small>no cuentan</small></dt><dd className={s.muted}>{formatRobux(p.robuxLate)} R$</dd></div>}
-        <div><dt>Efectivo{p.cashMoved ? <small>{cop(p.cashBase)} inicial {p.cashMoved >= 0 ? "+" : "−"} {cop(Math.abs(p.cashMoved))} en movimientos</small> : null}</dt><dd className={p.cash < 0 ? s.neg : undefined}>{cop(p.cash)}</dd></div>
+        <div><dt>Efectivo{p.cashMoved ? <small>{cop(p.cashBase)} inicial {p.cashMoved >= 0 ? "+" : "−"} {cop(Math.abs(p.cashMoved))} en movimientos</small> : null}</dt><dd className={p.cash < 0 ? s.neg : undefined}>{cop(p.cash)}{cash === null && <button type="button" className={s.edit} onClick={() => setCash("")} aria-label={`Corregir el efectivo de ${p.name}`}>Corregir</button>}</dd></div>
         <div><dt>{p.debtsNet >= 0 ? "Le deben" : "Debe"}</dt><dd className={p.debtsNet < 0 ? s.neg : undefined}>{p.debtsNet < 0 ? "−" : ""}{cop(Math.abs(p.debtsNet))}</dd></div>
         <div><dt>Gastos hasta la meta</dt><dd className={p.expenses ? s.neg : undefined}>{p.expenses ? "−" : ""}{cop(p.expenses)}</dd></div>
       </dl>
+      {cash !== null && (
+        <form className={s.need} style={{ gridTemplateColumns: "1fr" }} onSubmit={async (e) => { e.preventDefault(); if (cash !== "" && (await onCash(intOf(cash)))) setCash(null); }}>
+          <div>
+            <label className={s.field}><span>¿Cuánto efectivo tiene {p.name} ahora? (COP)</span>
+              <input className={s.in} inputMode="numeric" autoFocus value={cash} placeholder="0" maxLength={12} onChange={(e) => setCash(e.target.value.replace(/\D/g, ""))} />
+            </label>
+            <p className={s.muted} style={{ margin: "8px 0" }}>La diferencia queda en el historial como «Ajuste de efectivo». Las ventas no cambian.</p>
+            <span className={s.inline}>
+              <button type="submit" className={s.primary} style={{ flex: "0 0 auto" }} disabled={busy || cash === ""}>{busy ? "Guardando…" : "Guardar"}</button>
+              <button type="button" className={s.ghost} style={{ flex: "0 0 auto" }} onClick={() => setCash(null)}>Cancelar</button>
+            </span>
+          </div>
+        </form>
+      )}
       <footer className={s.cardFoot}>
         {missing > 0 ? (
           <>Faltan <strong>{cop(missing)}</strong> · {cop(p.daysLeft ? Math.ceil(missing / p.daysLeft) : missing)} por día · {formatRobux(p.daysLeft ? Math.ceil((gross ? (missing / valuePer1000) * 1_000 : p.robuxToSell) / p.daysLeft) : 0)} Robux por día</>
@@ -106,6 +122,14 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
     if (ok) setDraft(structuredClone(clean));
     return ok;
   };
+  const fixCash = async (partner: PartnerId, target: number) => {
+    const next = adjustCash(draft, partner, target, uid(), bogotaDate(new Date()));
+    if (next === draft) return true;
+    setBusy(true);
+    const ok = await save(next);
+    setBusy(false);
+    return ok;
+  };
   const netPer1000 = (premium: boolean) => Math.min(draft.valuePer1000, (draft.valuePer1000 * draft.keepBps) / 10_000 / (premium ? 1 - draft.premiumDiscountBps / 10_000 : 1));
   const total = sum.partners.reduce((t, p) => t + (gross ? p.projected - p.robuxNet + p.robuxGross : p.projected), 0);
 
@@ -127,7 +151,7 @@ export function FinanceTab({ data, act }: { data: FinanceData; act: Act }) {
         </p>
       )}
 
-      <section className={s.cols2}>{sum.partners.map((p) => <PartnerCard key={p.id} p={p} gross={gross} valuePer1000={draft.valuePer1000} />)}</section>
+      <section className={s.cols2}>{sum.partners.map((p) => <PartnerCard key={p.id} p={p} gross={gross} valuePer1000={draft.valuePer1000} busy={busy} onCash={(target) => fixCash(p.id, target)} />)}</section>
 
       <section className={s.card}>
         <header className={s.sectionHead}><h3>Efectivo</h3><span className={s.muted}>Registra la plata que entra o sale; se suma al efectivo de cada uno</span></header>
