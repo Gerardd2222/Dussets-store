@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { grossPassPrice, expectedNet, quoteRobux, robuxForBudget, PASS_POLICY_2026, type RobuxPricing } from "../src/server/domain/robux.ts";
 import { evaluatePass, parsePassId, type PassFacts } from "../src/server/domain/passRules.ts";
 import { itemPriceMinor } from "../src/server/domain/itemPricing.ts";
+import { COUNTRIES, visibleCountries, visibleCurrency } from "../src/server/domain/catalogSeed.ts";
 
 const PRICING: RobuxPricing = { minorPerRobux: { group: 25, gamepass: 27 }, min: 200, max: 100_000, volumeDiscounts: [] };
 
@@ -149,4 +150,12 @@ test("pase: el juego debe estar en público, con cuestionario y no ser solo para
   assert.deepEqual(at({ isPublic: true, age: { rated: true, minimumAge: 18 } }), ["adults_only"]);
   assert.deepEqual(at({ isPublic: true, age: null }), [], "si Roblox no da la edad, no se bloquea");
   assert.deepEqual(at({ isPublic: false, age: null }, { creatorType: "Group" }), ["group_owned"]);
+});
+
+test("monedas visibles: solo COP, MXN, ARS y USDT; el resto pasa a USDT", () => {
+  const list = visibleCountries(COUNTRIES);
+  assert.deepEqual(list.map((c) => [c.code, ...c.currencies]), [["CO", "COP"], ["MX", "MXN"], ["AR", "ARS"], ["GL", "USDT"]]);
+  assert.equal(COUNTRIES.length, 7, "la lista completa no se toca (pedidos viejos)");
+  for (const c of ["PEN", "CLP", "BRL", "USD"] as const) assert.equal(visibleCurrency(c), "USDT");
+  assert.equal(visibleCurrency("MXN"), "MXN");
 });

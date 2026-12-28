@@ -109,7 +109,9 @@ function suggestCountry(): CountryCode {
   const langs = navigator.languages ?? [navigator.language];
   for (const l of langs) {
     const region = l.split("-")[1]?.toUpperCase();
-    if (region === "CO" || region === "MX" || region === "PE" || region === "AR" || region === "BR") return region;
+    if (region === "CO" || region === "MX" || region === "AR") return region;
+    // Sin moneda propia en la tienda: ven los precios en USDT.
+    if (region === "PE" || region === "CL" || region === "BR") return "GL";
   }
   return "CO";
 }

@@ -8,7 +8,7 @@ import { basePer1000, quoteRobux } from "./domain/robux.ts";
 import { usableMethodIds } from "./payments/registry.ts";
 import { z } from "zod";
 import { readDb, mutateDb, newId, audit, type Review, type Db } from "./store.ts";
-import type { CountryCode, DeliveryMethodId } from "./domain/catalogSeed.ts";
+import { VISIBLE_CURRENCIES, visibleCountries, type CountryCode, type DeliveryMethodId } from "./domain/catalogSeed.ts";
 import type { CurrencyCode } from "./domain/money.ts";
 import { overallStatus } from "./domain/lifecycle.ts";
 import { DomainError, commerceEnabled } from "./errors.ts";
@@ -43,16 +43,16 @@ export async function getCatalog(): Promise<PublicCatalog> {
   const amounts = [...new Set(db.prices.map((p) => p.amount))].sort((a, b) => a - b);
   const robuxLimits: PublicCatalog["robuxLimits"] = {};
   for (const [cur, p] of Object.entries(db.settings.robuxPricing)) {
-    if (p) robuxLimits[cur as CurrencyCode] = { min: p.min, max: p.max, perRobux: p.minorPerRobux, per1000: { group: basePer1000("group", p), gamepass: basePer1000("gamepass", p) } };
+    if (p && VISIBLE_CURRENCIES.includes(cur as CurrencyCode)) robuxLimits[cur as CurrencyCode] = { min: p.min, max: p.max, perRobux: p.minorPerRobux, per1000: { group: basePer1000("group", p), gamepass: basePer1000("gamepass", p) } };
   }
   const usable = usableMethodIds();
   return {
-    countries: db.countries,
+    countries: visibleCountries(db.countries),
     deliveryMethods: db.deliveryMethods.filter((m) => m.enabled),
     paymentMethods: db.paymentMethods.filter((m) => m.enabled && usable.has(m.id)),
     // Paquetes de la portada calculados con la misma regla que cobra el pago (una sola fuente de precios).
     packages: Object.entries(db.settings.robuxPricing).flatMap(([cur, pr]) =>
-      pr
+      pr && VISIBLE_CURRENCIES.includes(cur as CurrencyCode)
         ? amounts.flatMap((amount) =>
             (["group", "gamepass"] as const).map((method) => {
               const ok = amount >= pr.min && amount <= pr.max && basePer1000(method, pr) > 0;

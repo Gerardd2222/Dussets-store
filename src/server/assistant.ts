@@ -59,7 +59,7 @@ async function pricingFor(currency: CurrencyCode, user: User | null) {
 /** Precio por 1.000 Robux de cada método en la moneda del cliente, con sus tramos. */
 async function priceSheet(ctx: Ctx): Promise<string> {
   const r = await pricingFor(ctx.currency, ctx.user);
-  if (!r) return `Aún no tenemos precio de Robux en ${ctx.currency}. Cambia la moneda arriba (por ejemplo a COP o USD) para ver el precio.`;
+  if (!r) return `Aún no tenemos precio de Robux en ${ctx.currency}. Cambia la moneda arriba (por ejemplo a COP o USDT) para ver el precio.`;
   const line = (m: RobuxMethod) => {
     const tiers = tiersOf(m, r.p, r.opts).filter((t) => t.per1000 < basePer1000(m, r.p));
     return `${METHOD_NAME[m]}: ${money(basePer1000(m, r.p), r.currency)} por 1.000 Robux${tiers.map((t) => `; desde ${n(t.fromRobux)} Robux, ${money(t.per1000, r.currency)}`).join("")}.`;

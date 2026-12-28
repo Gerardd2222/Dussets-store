@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     "Robux por Grupo o Gamepass desde 200 Robux. Mira el precio en tu moneda antes de pedir y sigue tu pedido paso a paso.",
   openGraph: {
     title: "Dussets Store · La mejor tienda de Robux global",
-    description: "Robux por Grupo o Gamepass desde 200 Robux. Paga en tu moneda (COP, MXN, USD, USDT y más) con Nequi, Bancolombia, Binance Pay o tarjeta.",
+    description: "Robux por Grupo o Gamepass desde 200 Robux. Paga en tu moneda (COP, MXN, ARS o USDT) con Nequi, Bancolombia, Binance Pay o tarjeta.",
     type: "website",
     locale: "es_CO",
     images: [{ url: "/img/share.jpg", width: 1200, height: 630, alt: "Dussets Store, la mejor tienda de Robux global: personaje de bloques con monedas cromadas" }],

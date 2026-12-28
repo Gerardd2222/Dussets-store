@@ -71,7 +71,7 @@ function PromoCode({ applied, error, onApply, onRemove }: { applied: string | nu
 
 export function CheckoutFlow() {
   const router = useRouter();
-  const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready, catalog } = useStore();
+  const { user, sessionLoaded, cart, currency, country, removeLine, clearCart, ready, catalog, setCurrency } = useStore();
   const paused = catalog.settings.paymentsPaused;
   const hasItems = cart.some((l) => l.kind === "item");
   const [itemRecipientName, setItemRecipientName] = useState("");
@@ -258,6 +258,14 @@ export function CheckoutFlow() {
                 </label>
               ))}
             </div>
+            {!quote.methods.some((m) => m.available) && (
+              <div className="co__nopay">
+                <p className="muted co__hint">
+                  {currency === "USDT" ? "Ahora mismo no hay un medio de pago activo. Escríbenos por el chat y te ayudamos." : `Por ahora no hay un medio de pago activo en ${currency}. Puedes pagar en USDT con Binance desde cualquier país.`}
+                </p>
+                {currency !== "USDT" && <button type="button" className="btn btn--secondary btn--sm" onClick={() => setCurrency("USDT")}>Ver el total en USDT</button>}
+              </div>
+            )}
             {!catalog.commerceEnabled && <p className="muted co__hint">Modo de prueba: no se cobra dinero real.</p>}
           </section>
         )}

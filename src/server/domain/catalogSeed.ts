@@ -60,6 +60,24 @@ export const COUNTRIES: Country[] = [
   { code: "GL", name: "Global", currencies: ["USD", "USDT"], flag: "gl" },
 ];
 
+/**
+ * Monedas que ve el cliente (decisión de Dussets, 28/12/2026). Las demás siguen en la base con sus precios,
+ * para los pedidos viejos y por si se quieren volver a mostrar: basta con agregarlas aquí.
+ */
+export const VISIBLE_CURRENCIES: readonly CurrencyCode[] = ["COP", "MXN", "ARS", "USDT"];
+
+/** Países con al menos una moneda visible, y solo con esas monedas. */
+export function visibleCountries(countries: readonly Country[]): Country[] {
+  return countries
+    .map((c) => ({ ...c, currencies: c.currencies.filter((x) => VISIBLE_CURRENCIES.includes(x)) }))
+    .filter((c) => c.currencies.length > 0);
+}
+
+/** Quien tenía guardada una moneda que ya no se muestra pasa a USDT, que se puede pagar desde cualquier país. */
+export function visibleCurrency(c: CurrencyCode): CurrencyCode {
+  return VISIBLE_CURRENCIES.includes(c) ? c : "USDT";
+}
+
 export const DELIVERY_METHODS: DeliveryMethod[] = [
   { id: "group", name: "Robux por Grupo", short: "Grupo", timing: "Requiere 14 días en el grupo", enabled: true },
   { id: "gamepass", name: "Robux por Gamepass", short: "Gamepass", timing: "Roblox los muestra como pendientes 5 días", enabled: true },
