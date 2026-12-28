@@ -1,13 +1,20 @@
 import "server-only";
 import { contactEmail } from "./guests.ts";
 import { z } from "zod";
-import { mutateDb, readDb, type User } from "./store.ts";
+import { mutateDb, readDb, type Db, type User } from "./store.ts";
 import { balances, levelFor } from "./domain/ledger.ts";
 import { overallStatus, OVERALL_LABEL, type OverallStatus } from "./domain/lifecycle.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { publicOrder, sweepExpired } from "./checkout.ts";
-import { completedOrdersOf } from "./robuxStore.ts";
+import { completedOrdersOf, outsideSalesOf } from "./robuxStore.ts";
+import { externalAt } from "./services.ts";
 import { isMember } from "./domain/perks.ts";
+
+/** Compra por fuera tal como la ve el cliente: sin datos internos (quién cobró, costo ni reparto). */
+export interface OutsidePurchase { id: string; what: string; robux: number; cop: number; method: string; recipient: string; at: string }
+const outsideFor = (db: Db, userId: string): OutsidePurchase[] =>
+  outsideSalesOf(db, userId).map((x) => ({ id: x.id, what: x.what, robux: x.robux, cop: x.cop, method: x.method, recipient: x.roblox.username, at: externalAt(x) }));
+export const listOutsidePurchases = async (userId: string) => outsideFor(await readDb(), userId);
 
 export async function walletFor(userId: string) {
   const db = await readDb();
@@ -41,28 +48,31 @@ export async function accountSummary(user: User) {
   await sweepExpired();
   const db = await readDb();
   const orders = db.orders.filter((o) => o.userId === user.id).map((o) => publicOrder(o, db));
+  const outside = outsideFor(db, user.id);
   const count = (s: OverallStatus[]) => orders.filter((o) => s.includes(o.status)).length;
   return {
     email: contactEmail(user),
     since: user.createdAt,
     prefs: user.prefs,
     totals: {
-      orders: orders.length,
+      orders: orders.length + outside.length,
       awaitingPayment: count(["awaiting_payment", "payment_failed", "payment_expired"]),
-      paid: count(["queued", "in_progress", "partially_delivered", "delivered", "requires_action"]),
-      delivered: count(["delivered"]),
+      paid: count(["queued", "in_progress", "partially_delivered", "delivered", "requires_action"]) + outside.length,
+      delivered: count(["delivered"]) + outside.length,
       requiresAction: count(["requires_action"]),
     },
     recent: orders.slice(0, 5),
+    outside,
     // Por pagar: el más reciente que aún se puede pagar (24 h).
     toPay: orders.filter((o) => o.status === "awaiting_payment" && !o.transferInReview && Date.now() - Date.parse(o.createdAt) < 86_400_000).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null,
     stats: (() => {
       const done = orders.filter((o) => o.status === "delivered" || o.status === "partially_delivered");
-      const robux = done.flatMap((o) => o.lines).filter((l) => l.kind === "robux" && l.fulfillment === "delivered").reduce((n, l) => n + (l.robux?.net ?? 0), 0);
+      const robux = done.flatMap((o) => o.lines).filter((l) => l.kind === "robux" && l.fulfillment === "delivered").reduce((n, l) => n + (l.robux?.net ?? 0), 0) + outside.reduce((n, x) => n + x.robux, 0);
       const items = done.flatMap((o) => o.lines).filter((l) => l.kind === "item" && l.fulfillment === "delivered").reduce((n, l) => n + l.quantity, 0);
       // Gasto por moneda (pedidos pagados que no se reembolsaron).
       const spent = new Map<CurrencyCode, number>();
       for (const o of orders) if (o.payment === "paid") spent.set(o.currency, (spent.get(o.currency) ?? 0) + o.accepted.totalMinor);
+      if (outside.length) spent.set("COP", (spent.get("COP") ?? 0) + outside.reduce((n, x) => n + x.cop, 0));
       const games = new Map<string, number>();
       for (const o of done) for (const l of o.lines) if (l.gameSlug) games.set(l.gameSlug, (games.get(l.gameSlug) ?? 0) + 1);
       const fav = [...games.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];

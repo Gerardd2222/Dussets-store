@@ -19,9 +19,15 @@ export function quoteOptionsFor(db: Db, userId: string | null | undefined): Quot
   return isMember(u?.membership) && db.settings.membership.enabled ? { tierFromOverride: db.settings.membership.wholesaleFromRobux } : {};
 }
 
-/** Pedidos completados de una persona: pagados y entregados por completo, sin reembolso ni cancelación. Suben el nivel. */
+/** Ventas por fuera de una persona: solo las que el equipo unió a su reseña. Por la cuenta de Roblox no basta: pudo comprarla otra persona. */
+export function outsideSalesOf(db: Db, userId: string) {
+  const ids = new Set(db.reviews.filter((r) => r.userId === userId && r.externalSaleId).map((r) => r.externalSaleId));
+  return (db.externalSales ?? []).filter((x) => ids.has(x.id));
+}
+
+/** Pedidos completados de una persona: pagados y entregados por completo, sin reembolso ni cancelación, más sus compras por fuera. Suben el nivel. */
 export function completedOrdersOf(db: Db, userId: string): number {
-  return db.orders.filter((o) => o.userId === userId && !o.cancelledAt && o.payment === "paid" && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length;
+  return outsideSalesOf(db, userId).length + db.orders.filter((o) => o.userId === userId && !o.cancelledAt && o.payment === "paid" && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length;
 }
 
 /**

@@ -469,8 +469,13 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
     assert.equal(own.name, `verif_${uid}`, "la compra pasa a la ficha de quien escribió la reseña");
     assert.ok(!people.some((x) => x.id === c.id), "ya no hay una ficha aparte");
   }
+  const mine = (await author.call("/api/me")).json.summary;
+  assert.deepEqual([mine.totals.orders, mine.totals.delivered, mine.stats.robux, mine.wallet.level.completed], [1, 1, 1000, 1], "el cliente ve su compra por fuera");
+  assert.deepEqual(Object.keys(mine.outside[0]).sort(), ["at", "cop", "id", "method", "recipient", "robux", "what"], "sin datos internos");
+  assert.match((await author.call("/cuenta/pedidos")).text, /Comprado por fuera de la página/);
   assert.equal((await admin.call("/api/admin", { action: "externalSaleRemove", id: `ext_${sale.key}` })).status, 200);
   assert.equal((await pub()).verified, false);
+  assert.equal((await author.call("/api/me")).json.summary.totals.orders, 0, "sin la venta, desaparece de su cuenta");
   await admin.call("/api/admin", { action: "review", id: rid, status: "rejected" });
   const end = await get();
   assert.equal(await seen(), seenBefore, "al quitarla desaparece de la página");

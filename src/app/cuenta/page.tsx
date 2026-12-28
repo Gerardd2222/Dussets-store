@@ -3,6 +3,7 @@ import { ArrowRight, Coins, Crown, Gamepad2, Gift, Headphones, Package, Sparkles
 import { pageUser } from "@/server/auth";
 import { accountSummary } from "@/server/account";
 import { OrderRow } from "@/components/account/OrderBits";
+import { OutsidePurchases } from "@/components/account/OutsidePurchases";
 import { Money } from "@/components/ui/Money";
 import { LevelBadge } from "@/components/account/LevelBadge";
 import { DiscordIcon, OpenSupportChat } from "@/components/account/SupportButtons";
@@ -98,9 +99,10 @@ export default async function AccountHome() {
 
       <section className="acsec">
         <div className="acsec__head"><h2>Pedidos recientes</h2><Link href="/cuenta/pedidos" className="link">Ver todos</Link></div>
-        {s.recent.length ? <div className="orows">{s.recent.map((o) => <OrderRow key={o.code} o={o} />)}</div> : (
+        {s.recent.length ? <div className="orows">{s.recent.map((o) => <OrderRow key={o.code} o={o} />)}</div> : !s.outside.length && (
           <div className="empty-state empty-state--left"><strong>Aún no tienes pedidos.</strong><p className="muted">Con tu tercer pedido completado subes a Plata y empiezas a recibir saldo extra.</p><div className="btn-row"><Link href="/juegos" className="btn btn--secondary">Ver juegos</Link><Link href="/robux" className="btn btn--primary">Comprar Robux</Link></div></div>
         )}
+        <OutsidePurchases items={s.outside} />
       </section>
     </>
   );
