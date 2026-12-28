@@ -511,11 +511,22 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .rv__intro { display: grid; gap: 8px; justify-items: start; }
 .rv__intro h1 { font-size: clamp(32px, 3vw + 10px, 48px); }
 .rv__grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
-@media (max-width: 1023px) { .rv__grid { grid-template-columns: 1fr; } .rv__side { order: -1; } }
 .rv__list { display: grid; gap: 12px; justify-items: start; }
 .rv__list > * { width: 100%; }
 .rv__list > .chip { width: auto; }
-.rv__side { position: sticky; top: calc(var(--nav) + 16px); display: grid; gap: 10px; }
+.rv__side { position: sticky; top: calc(var(--nav) + 16px); display: grid; gap: 10px; scroll-margin-top: 16px; }
+.rv__write { display: none; }
+/* En pantallas angostas van primero las reseñas y después el formulario: al revés parecía que había que entrar para verlas. */
+@media (max-width: 1023px) {
+  .rv__grid { grid-template-columns: minmax(0, 1fr); }
+  .rv__side { position: static; }
+  .rv__write { display: inline-flex; }
+}
+@media (max-width: 599px) {
+  .rv__head { grid-template-columns: auto minmax(0, 1fr); gap: 16px 18px; padding: 20px; }
+  .rv__intro { grid-column: 1 / -1; order: -1; }
+  .rv__score strong { font-size: 48px; }
+}
 .rvc { padding: 18px 20px; display: grid; gap: 10px; }
 .rvc header { display: flex; gap: 12px; align-items: center; }
 .rvc header > div { display: grid; flex: 1; }
