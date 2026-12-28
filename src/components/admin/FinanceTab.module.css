@@ -50,6 +50,8 @@
 .rows dt { color: var(--soft); font-size: 0.88rem; }
 .rows dt small { display: block; color: var(--faint); font-size: 0.76rem; margin-top: 2px; }
 .rows dd { margin: 0; font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
+.edit { border: 0; background: none; padding: 4px 0 4px 10px; font: inherit; font-size: 0.8rem; font-weight: 500; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.edit:hover { color: var(--ink); }
 .neg { color: var(--neg); }
 .pos { color: var(--ok); font-weight: 600; }
 .need { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

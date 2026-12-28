@@ -51,3 +51,11 @@ test("clientes nuevos: máximo diario hasta tener 2 pedidos entregados", () => {
   assert.match(newCustomerBlock({ completed: 1, used: 1500, value: 600, max: 2000 })!, /2\.000 Robux/);
   assert.equal(newCustomerBlock({ completed: 2, used: 0, value: 90_000, max: 2000 }), null);
 });
+
+test("dLocal Go: cada país ve el nombre de sus medios", async () => {
+  const { localMethodName } = await import("../src/server/domain/dlocalFees.ts");
+  assert.equal(localMethodName("dlocalgo", "General", "COP"), "PSE · transferencia bancaria");
+  assert.equal(localMethodName("dlocalgo_cash", "General", "MXN"), "Efectivo · OXXO");
+  assert.equal(localMethodName("dlocalgo", "General", "USD"), "General");
+  assert.equal(localMethodName("transferencia", "Nequi", "COP"), "Nequi");
+});

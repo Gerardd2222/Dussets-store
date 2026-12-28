@@ -129,6 +129,7 @@ export function ReviewsPage({ reviews }: { reviews: PublicReview[] }) {
           <h1>Reseñas</h1>
           <p className="muted">Todas pasan por revisión antes de publicarse. Las de compra verificada vienen de un pedido entregado.</p>
           {reviews.some((r) => r.demo) && <p className="tag tag--demo">Incluye reseñas de demostración</p>}
+          <a href="#escribir" className="btn btn--secondary rv__write"><MessageSquarePlus size={18} aria-hidden="true" /> Escribir reseña</a>
         </div>
       </header>
 
@@ -158,7 +159,7 @@ export function ReviewsPage({ reviews }: { reviews: PublicReview[] }) {
             <p className="muted">Todavía no hay reseñas{filter != null ? " con esa calificación" : ""}. ¡Sé el primero!</p>
           )}
         </section>
-        <aside className="rv__side">
+        <aside className="rv__side" id="escribir">
           <WriteReview onSent={() => setSent(true)} />
           {sent && <p className="muted">Tu reseña aparecerá aquí cuando la aprobemos.</p>}
         </aside>

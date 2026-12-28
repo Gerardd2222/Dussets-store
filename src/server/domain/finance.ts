@@ -250,6 +250,14 @@ export function financeSummary(f: FinanceSettings, at = new Date()): { today: st
   return { today, partners };
 }
 
+/** Deja el efectivo de un socio en `target` agregando un movimiento por la diferencia: las ventas y el historial no se tocan. */
+export function adjustCash(f: FinanceSettings, partner: PartnerId, target: number, id: string, date: string): FinanceSettings {
+  const movements = f.movements ?? [];
+  const now = (f.partners.find((p) => p.id === partner)?.cash ?? 0) + movements.reduce((s, m) => s + (m.partner === partner ? m.amount : 0), 0);
+  const amount = Math.round(target) - now;
+  return amount ? { ...f, movements: [{ id, partner, amount, note: "Ajuste de efectivo", date }, ...movements] } : f;
+}
+
 export interface SaleSplitInput {
   /** Lo que pagó el cliente. */
   cop: number;

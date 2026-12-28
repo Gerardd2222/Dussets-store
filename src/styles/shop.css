@@ -334,7 +334,7 @@
 .buybox__row .btn { flex: 1; --h: 50px; }
 .buybox__note { font-size: 12.5px; color: var(--muted); }
 .buybox__pay { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; padding-top: 10px; border-top: 1px solid var(--line); }
-.paychip { height: 26px; padding: 0 10px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--line-strong); font-size: 12.5px; display: inline-flex; align-items: center; }
+.paychip { min-height: 26px; max-width: 100%; padding: 4px 10px; line-height: 1.35; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--line-strong); font-size: 12.5px; display: inline-flex; align-items: center; }
 .buybox__help { justify-self: start; border: 0; background: none; color: var(--silver); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; font-size: 14px; padding: 0; }
 .buybox__help:hover { color: var(--white); }
 .pd__recs { display: grid; gap: var(--s-4); }

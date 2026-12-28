@@ -49,6 +49,12 @@ export function dlocalCountryOf(currency: CurrencyCode): CountryCode | null {
   return (Object.entries(DLOCAL_RATES).find(([, r]) => r.currency === currency)?.[0] as CountryCode | undefined) ?? null;
 }
 
+/** Nombre del medio en el país de esa moneda («PSE» en Colombia, «Pix» en Brasil); si no es de dLocal Go, el general. */
+export function localMethodName(id: string, name: string, currency: CurrencyCode): string {
+  const country = isDlocalMethod(id) ? dlocalCountryOf(currency) : null;
+  return country ? DLOCAL_RATES[country]!.rates[id as DlocalMethodId].name : name;
+}
+
 export interface DlocalFeeOptions {
   /** Unidades mínimas de la moneda que vale 1 dólar. */
   minorPerUsd: number;

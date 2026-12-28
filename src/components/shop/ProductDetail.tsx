@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronRight, Lock, MessageCircle, Minus, Plus, ShieldCheck, ShieldQuestion, Wallet, Gamepad2, Search, UserRound, PackageCheck, Repeat } from "lucide-react";
 import type { PublicProduct, PublicGame } from "@/server/catalog";
 import type { CurrencyCode } from "@/server/domain/money";
+import { localMethodName } from "@/server/domain/dlocalFees";
 import { ProductArt, AddButton, ProductCard } from "./ProductCard";
 import { Money } from "@/components/ui/Money";
 import { openAssistant } from "@/components/assistant/events";
@@ -133,7 +134,7 @@ export function ProductDetail({ data, currency, inModal = false }: { data: Produ
             <p className="buybox__note">Precio del producto. El cargo del método de pago, si tiene, se muestra aparte antes de confirmar.</p>
             <div className="buybox__pay">
               <span className="muted">Pagas con</span>
-              {methods.length ? methods.map((m) => <span key={m.id} className="paychip">{m.name}</span>) : <span className="muted">Métodos según tu país al pagar</span>}
+              {methods.length ? methods.map((m) => <span key={m.id} className="paychip">{localMethodName(m.id, m.name, currency)}</span>) : <span className="muted">Métodos según tu país al pagar</span>}
             </div>
             <button type="button" className="buybox__help" onClick={() => openAssistant(`Tengo una duda sobre ${p.name} de ${game.name}`)}>
               <MessageCircle size={15} aria-hidden="true" /> ¿Dudas? Pregúntanos
