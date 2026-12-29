@@ -160,6 +160,8 @@ export interface User {
   deletedAt?: string | null;
   /** Bloqueado por el equipo (contracargo o fraude): no puede hacer pedidos ni pagos nuevos. */
   blocked?: { at: string; by: string; reason: string } | null;
+  /** Pedidos que hizo antes, por fuera de la página, anotados a mano por el equipo: solo cuentan para el nivel, no para Finanzas. */
+  priorOrders?: number;
 }
 
 export interface PasswordReset {

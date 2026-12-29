@@ -83,6 +83,8 @@ export interface Customer {
   external?: boolean;
   /** Motivo del bloqueo (no puede comprar), o null. */
   blocked?: string | null;
+  /** Pedidos de antes de la página, anotados a mano: solo suben el nivel. */
+  priorOrders?: number;
   orders: Array<Omit<CrmOrderIn, "recipients" | "demo">>;
   conversations: CrmConversationIn[];
 }

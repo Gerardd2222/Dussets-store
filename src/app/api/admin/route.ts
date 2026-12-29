@@ -31,7 +31,7 @@ import { alertAdmins } from "@/server/alerts";
 import { addExternalSale, externalSaleSchema, removeExternalSale, saleSplitSchema, splitExternalSale } from "@/server/externalSales";
 import { financeSchema, updateFinance } from "@/server/finance";
 import { blockUserSchema, chargebackResultSchema, chargebackSchema, markChargeback, resolveChargeback, setUserBlocked } from "@/server/chargebacks";
-import { crmNoteSchema, updateCustomerNote } from "@/server/crm";
+import { crmNoteSchema, priorOrdersSchema, setPriorOrders, updateCustomerNote } from "@/server/crm";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +61,7 @@ const actionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("externalSaleSplit"), id: z.string().max(60), split: saleSplitSchema }),
   z.object({ action: z.literal("externalSaleRemove"), id: z.string().max(60) }),
   z.object({ action: z.literal("crmNote"), ...crmNoteSchema.shape }),
+  z.object({ action: z.literal("priorOrders"), ...priorOrdersSchema.shape }),
   z.object({ action: z.literal("chargeback"), ...chargebackSchema.shape }),
   z.object({ action: z.literal("chargebackResult"), ...chargebackResultSchema.shape }),
   z.object({ action: z.literal("blockUser"), ...blockUserSchema.shape }),
@@ -151,6 +152,9 @@ export async function POST(req: Request) {
         break;
       case "blockUser":
         result = await setUserBlocked(actor, { userId: a.userId, blocked: a.blocked, reason: a.reason });
+        break;
+      case "priorOrders":
+        await setPriorOrders({ userId: a.userId, count: a.count }, actor);
         break;
       case "crmNote":
         await updateCustomerNote({ userId: a.userId, note: a.note, tags: a.tags }, actor);

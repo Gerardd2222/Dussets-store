@@ -45,6 +45,7 @@ function Detail({ c, finance, act, onClose }: { c: Customer; finance: FinanceSet
   const [note, setNote] = useState(c.note);
   const [tags, setTags] = useState<string[]>(c.tags);
   const [custom, setCustom] = useState("");
+  const [prior, setPrior] = useState(String(c.priorOrders ?? 0));
   const [reply, setReply] = useState<Record<string, string>>({});
   const dirty = note !== c.note || JSON.stringify(tags) !== JSON.stringify(c.tags);
   const toggle = (t: string) => setTags((x) => (x.includes(t) ? x.filter((y) => y !== t) : [...x, t]));
@@ -92,6 +93,16 @@ function Detail({ c, finance, act, onClose }: { c: Customer; finance: FinanceSet
           )}
         </div>
         <div>
+          {!c.external && (
+            <form style={{ marginBottom: 14 }} onSubmit={(e) => { e.preventDefault(); void act({ action: "priorOrders", userId: c.id, count: Number(prior) || 0 }, "Pedidos anteriores guardados"); }}>
+              <p className={s.label}>Pedidos anteriores, por fuera de la página</p>
+              <div className={s.inline}>
+                <input className={s.in} style={{ width: 80 }} inputMode="numeric" value={prior} maxLength={2} onChange={(e) => setPrior(e.target.value.replace(/\D/g, ""))} aria-label="Cantidad de pedidos anteriores" />
+                <button type="submit" className={s.ghost} disabled={(Number(prior) || 0) === (c.priorOrders ?? 0)}>Guardar</button>
+              </div>
+              <small className={s.muted}>Solo suben su nivel. No cambian Finanzas.</small>
+            </form>
+          )}
           <p className={s.label}>Notas del equipo</p>
           <textarea className={`${s.in} ${s.area2}`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="Ej.: compra cada viernes, prefiere Gamepass, tiene 2 cuentas de Roblox…" aria-label="Notas sobre el cliente" />
           <p className={s.label} style={{ marginTop: 10 }}>Etiquetas</p>

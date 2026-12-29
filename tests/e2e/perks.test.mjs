@@ -485,6 +485,28 @@ test("venta por fuera: crea el cliente con foto, suma en Finanzas una sola vez y
   await admin.call("/api/admin", { action: "finance", finance: before.finance.settings });
 });
 
+test("pedidos anteriores: suben el nivel del cliente sin tocar Finanzas", async () => {
+  const get = async () => (await admin.call("/api/admin")).json;
+  const buyer = client();
+  assert.equal((await register(buyer, "prior")).status, 200);
+  const before = await get();
+  const id = before.crm.customers.find((x) => x.name === `prior_${uid}`).id;
+  const set = (who, count) => who.call("/api/admin", { action: "priorOrders", userId: id, count });
+  const level = async () => (await buyer.call("/api/me")).json.summary.wallet.level;
+  assert.equal((await set(buyer, 3)).status, 403, "solo el equipo");
+  assert.equal((await set(admin, -1)).status, 422);
+  assert.equal((await set(admin, 2)).status, 200);
+  assert.deepEqual([(await level()).name, (await level()).completed], ["Bronce", 2]);
+  assert.equal((await set(admin, 3)).status, 200);
+  assert.deepEqual([(await level()).name, (await level()).completed], ["Plata", 3]);
+  const d = await get();
+  const c = d.crm.customers.find((x) => x.id === id);
+  assert.deepEqual([c.level, c.priorOrders, c.paidOrders, c.spentCop], ["Plata", 3, 0, 0]);
+  assert.deepEqual(d.finance.sales, before.finance.sales, "Finanzas queda igual");
+  assert.equal((await set(admin, 0)).status, 200);
+  assert.equal((await level()).name, "Bronce");
+});
+
 test("venta por fuera: costo y reparto, al registrarla o después, y se deshace al quitarla", async () => {
   const get = async () => (await admin.call("/api/admin")).json;
   const cash = (d, id) => d.finance.summary.partners.find((p) => p.id === id).cash;

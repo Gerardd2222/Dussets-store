@@ -9,7 +9,7 @@ import { overallStatus } from "./domain/lifecycle.ts";
 import { levelFor } from "./domain/ledger.ts";
 import { isMember } from "./domain/perks.ts";
 import { completedOrdersOf } from "./robuxStore.ts";
-import { commerceEnabled } from "./errors.ts";
+import { commerceEnabled, DomainError } from "./errors.ts";
 import { DEFAULT_FINANCE } from "./domain/finance.ts";
 
 // CRM de /admin → Clientes. Solo lo ven las cuentas de administración.
@@ -38,6 +38,19 @@ export async function updateCustomerNote(input: z.infer<typeof crmNoteSchema>, a
   });
 }
 
+export const priorOrdersSchema = z.object({ userId: z.string().min(3).max(80), count: z.number().int().min(0).max(100) });
+
+/** Pedidos de antes de la página: suben el nivel del cliente sin sumar plata en Finanzas ni en sus compras. */
+export async function setPriorOrders(input: z.infer<typeof priorOrdersSchema>, actor: string) {
+  return mutateDb((db) => {
+    const u = db.users.find((x) => x.id === input.userId);
+    if (!u) throw new DomainError("not_found", "Cliente no encontrado.", 404);
+    audit(db, actor, "crm.prior_orders", `${u.id}: ${u.priorOrders ?? 0} → ${input.count}`);
+    if (input.count) u.priorOrders = input.count;
+    else delete u.priorOrders;
+  });
+}
+
 export function crmData(db: Db, now = new Date()) {
   const includeDemo = !commerceEnabled();
   const usdCop = (db.settings.finance ?? DEFAULT_FINANCE).usdCop;
@@ -62,6 +75,7 @@ export function crmData(db: Db, now = new Date()) {
     ),
     avatar: photo(sales[0]!.roblox.userId),
     external: true,
+    priorOrders: 0,
     blocked: null,
   }));
   const customers = db.users
@@ -99,6 +113,7 @@ export function crmData(db: Db, now = new Date()) {
         db.crm?.[u.id],
         { now, usdCop, includeDemo },
       ),
+      priorOrders: u.priorOrders ?? 0,
       blocked: u.blocked?.reason ?? null,
       avatar: photo(db.orders.find((o) => o.userId === u.id && o.payment === "paid")?.lines.find((l) => l.kind !== "membership")?.recipient.userId ?? outside.get(u.id)?.[0]?.roblox.userId),
       external: false,

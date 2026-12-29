@@ -25,9 +25,9 @@ export function outsideSalesOf(db: Db, userId: string) {
   return (db.externalSales ?? []).filter((x) => ids.has(x.id));
 }
 
-/** Pedidos completados de una persona: pagados y entregados por completo, sin reembolso ni cancelación, más sus compras por fuera. Suben el nivel. */
+/** Pedidos completados de una persona: pagados y entregados por completo, sin reembolso ni cancelación, más sus compras por fuera y los pedidos anteriores anotados a mano. Suben el nivel. */
 export function completedOrdersOf(db: Db, userId: string): number {
-  return outsideSalesOf(db, userId).length + db.orders.filter((o) => o.userId === userId && !o.cancelledAt && o.payment === "paid" && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length;
+  return (db.users.find((u) => u.id === userId)?.priorOrders ?? 0) + outsideSalesOf(db, userId).length + db.orders.filter((o) => o.userId === userId && !o.cancelledAt && o.payment === "paid" && overallStatus(o.payment, o.lines.map((l) => l.fulfillment)) === "delivered").length;
 }
 
 /**
