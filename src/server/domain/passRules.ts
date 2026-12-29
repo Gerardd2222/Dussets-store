@@ -86,12 +86,12 @@ export const PROBLEM_TEXT: Record<PassProblem, string> = {
   not_a_pass: "Ese enlace no es un pase (Game Pass) de Roblox.",
   group_owned: "Este pase pertenece a un grupo: los Robux irían al grupo, no a tu cuenta. Crea el pase en una experiencia tuya.",
   not_owner: "Este pase no pertenece a la cuenta que elegiste.",
-  not_for_sale: "El pase no está a la venta. Actívalo en Sales.",
+  not_for_sale: "El pase no está a la venta. Actívalo en Ventas (Sales).",
   price_unknown: "Roblox no devolvió el precio del pase. Revisa que esté a la venta y vuelve a verificar.",
   price_too_low: "El precio del pase es menor que el requerido.",
   price_too_high: "El precio del pase es mayor que el requerido. Ponlo exacto para que coincida con tu pedido.",
-  not_public: "Tu juego no está en público. Ábrelo a mayores de 16 en Publish settings → Manage Audience.",
-  not_rated: "A tu juego le falta el cuestionario de contenido. Respóndelo en Publish settings → Content ratings.",
+  not_public: "Tu juego no está en público. Ábrelo a mayores de 16 en Ajustes de publicación → Administrar audiencia (Publish settings → Manage Audience).",
+  not_rated: "A tu juego le falta el cuestionario de contenido. Respóndelo en Ajustes de publicación → Clasificaciones de contenido (Publish settings → Content ratings).",
   adults_only: "Tu juego quedó solo para mayores de 18. Revisa el cuestionario para que quede en 16+.",
 };
 

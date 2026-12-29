@@ -456,7 +456,7 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .saved small { font-size: 12.5px; }
 .saved .avatar-img { border-radius: 999px !important; }
 
-.gp2 { display: grid; gap: 14px; }
+.gp2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .gp2__req { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--blue-line); background: var(--blue-wash); font-size: 14px; }
 .gp2__req strong { font-family: var(--font-display); font-size: 20px; }
 .gp2__paste summary { cursor: pointer; color: var(--blue-soft); font-size: 14px; }
@@ -1354,6 +1354,9 @@ a.card:hover, .card--interactive:hover { border-color: var(--blue-line); box-sha
 .tut__msg { padding: 12px 14px; border-radius: var(--r-md); border: 1px solid rgba(255, 193, 94, .4); background: rgba(255, 193, 94, .08); font-size: 14px; display: grid; gap: 6px; justify-items: start; }
 .tut__foot { padding: 14px 22px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 10px; }
 .tut__foot > .link-btn { justify-self: center; }
+.tut__row > span, .tut__path { display: grid; gap: 1px; min-width: 0; }
+.tut__shot small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.tut__body > .tut__lang { margin-top: -6px; font-size: 13px; color: var(--muted); }
 .tut__nav .btn { width: 100%; }
 .tut__nav { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
 .gp2__help { justify-self: start; }

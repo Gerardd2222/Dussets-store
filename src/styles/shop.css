@@ -414,7 +414,7 @@
 .gp__item > div { display: grid; flex: 1; min-width: 0; }
 .gp__item small { font-size: 12.5px; }
 .gp__item.is-good { border-color: rgba(61,220,132,.4); }
-.gp__none { display: grid; gap: 10px; padding: var(--s-4); border-radius: var(--r-md); border: 1px dashed var(--line-strong); }
+.gp__none { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: var(--s-4); border-radius: var(--r-md); border: 1px dashed var(--line-strong); }
 .gp__paste { display: flex; gap: 10px; align-items: end; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .gp__paste .field { flex: 1; }
 .gp__paste .btn { --h: 48px; }
@@ -803,6 +803,7 @@
 @media (max-width: 560px) {
   .co { grid-template-columns: minmax(0, 1fr); }
   .co__main, .co__sec, .co__sec .rlookup { grid-template-columns: minmax(0, 1fr); }
-  .co .rcp__found { flex-wrap: wrap; }
-  .co .rcp__found > .btn { width: 100%; }
+  .rcp__found { flex-wrap: wrap; }
+  .rcp__found > .btn { width: 100%; }
+  .gp__none .btn-row .btn { width: 100%; padding-inline: 12px; font-size: 14px; }
 }

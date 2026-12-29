@@ -162,7 +162,7 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
           {last.problems.some((x) => !GAME_PROBLEMS.includes(x)) && (
           <ol className="dash-steps">
             <li>Toca <strong>Cambiar precio en Roblox</strong>: se abre la página de ventas de este pase en el Creator Hub.</li>
-            <li>Activa <strong>Item for Sale</strong> y escribe <strong>{formatRobux(last.required)}</strong>. Desactiva Regional Pricing.</li>
+            <li>Activa <strong>Artículo a la venta</strong> (Item for Sale) y escribe <strong>{formatRobux(last.required)}</strong>. Desactiva Precios gestionados (Managed Pricing).</li>
             <li>Guarda y vuelve aquí: <strong>Ya lo cambié, verificar</strong>.</li>
           </ol>
           )}
@@ -251,7 +251,7 @@ export function PassChecker({ net, recipient, onVerified }: { net: number; recip
               <button type="button" className="btn btn--primary" onClick={() => setTutorial(true)}><ListChecks size={15} aria-hidden="true" /> Crear mi pase paso a paso</button>
               <button type="button" className="btn btn--secondary" onClick={() => void search()}><RefreshCw size={15} aria-hidden="true" /> Ya lo creé, buscar de nuevo</button>
             </div>
-            <Link href="/ayuda/crear-pase" target="_blank" className="link">Guía con imágenes</Link>
+            <Link href="/ayuda/crear-pase" target="_blank" className="link">Leer la guía completa</Link>
           </div>
         )
       )}

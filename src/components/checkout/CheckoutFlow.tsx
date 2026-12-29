@@ -306,6 +306,7 @@ export function CheckoutFlow() {
                   {placing ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />} Pagar {total != null ? <Money minor={total} currency={quote.currency} /> : ""}
                 </button>
               )}
+              {!terms && !expired && !unsigned && <p className="muted co__hint">Acepta los términos para continuar.</p>}
               {unsigned && !expired && <p className="muted co__hint">Falta el nombre y apellido del titular y marcar la casilla.</p>}
               {placeErr && <p className="field__error" role="alert">{placeErr}</p>}
               <p className="muted co__hint"><Check size={13} aria-hidden="true" /> Guardamos una copia de lo que aceptas. El total lo calcula el servidor.</p>
