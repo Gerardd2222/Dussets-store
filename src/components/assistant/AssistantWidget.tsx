@@ -79,7 +79,8 @@ export function AssistantWidget() {
       if (q) {
         setDraft(q);
         setTab("messages");
-        setCurrent(null);
+        // Con «human», la conversación nueva ya va con el equipo: solo se deja el texto escrito.
+        if (!d?.human) setCurrent(null);
       }
     };
     window.addEventListener("ds:assistant", onEvent);

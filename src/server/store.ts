@@ -313,7 +313,7 @@ export interface Order {
   };
   signature?: OrderSignature | null;
   /** Desde dónde se hizo el pedido: prueba ante un contracargo. Solo la ve el equipo. */
-  client?: { ip: string; userAgent: string } | null;
+  client?: { ip: string; userAgent: string; /** País aproximado por zona horaria. */ country?: string } | null;
   chargeback?: { at: string; by: string; note: string; status: "open" | "won" | "lost"; resolvedAt?: string } | null;
   lines: OrderLine[];
   payment: PaymentStatus;

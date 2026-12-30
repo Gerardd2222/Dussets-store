@@ -4,6 +4,7 @@ import { gatewayStatus } from "./payments/registry.ts";
 import { configProblems } from "./config.ts";
 import { z } from "zod";
 import { audit, mutateDb, readDb, type GiftingStatus, type Product } from "./store.ts";
+import { visitReport } from "./visits.ts";
 import { isCurrencyCode, type CurrencyCode } from "./domain/money.ts";
 import { commerceEnabled, DomainError } from "./errors.ts";
 import { openTransfers, publicOrder, sweepExpired } from "./checkout.ts";
@@ -43,6 +44,7 @@ export async function getAdminData() {
     configWarnings: configProblems(),
     finance: financeData(db),
     crm: crmData(db),
+    visits: await visitReport(db),
     transfers: openTransfers(db),
     conversations: db.conversations.filter((c) => c.mode === "human").slice(0, 50),
     games: db.games.map((g) => ({ ...g, products: db.products.filter((p) => p.gameSlug === g.slug).length })),

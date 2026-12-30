@@ -7,6 +7,7 @@ import type { PublicOrderV2 } from "@/server/checkout";
 import { OVERALL_LABEL, FULFILLMENT_LABEL, PAYMENT_LABEL, nextFulfillment, type FulfillmentStatus } from "@/server/domain/lifecycle";
 import { CURRENCY_EXPONENT, formatMoney, formatRobux, type CurrencyCode } from "@/server/domain/money";
 import { FinanceTab, type FinanceData } from "./FinanceTab";
+import { VisitsTab } from "./VisitsTab";
 import { ClientsTab, type CrmData } from "./ClientsTab";
 import { DeliveryPhotos, type Photo, type SendPhoto } from "./DeliveryPhotos";
 
@@ -37,6 +38,7 @@ type AdminData = Pick<Db, "prices" | "countries" | "deliveryMethods" | "paymentM
   stats: { orders: number; awaiting: number; queue: number; requiresAction: number; pendingReviews: number; productsVerified: number; productsTotal: number; waitingHuman: number };
   finance: FinanceData;
   crm: CrmData;
+  visits: Parameters<typeof VisitsTab>[0]["data"];
   externalSales: Array<{ id: string; label: string }>;
 };
 
@@ -103,7 +105,7 @@ export function AdminLogin({ mode }: { mode: LoginMode }) {
   );
 }
 
-const TABS = ["Finanzas", "Clientes", "Cola de entrega", "Transferencias", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
+const TABS = ["Finanzas", "Clientes", "Visitas", "Cola de entrega", "Transferencias", "Pedidos", "Catálogo", "Juegos", "Soporte", "Precios", "Reseñas", "Ajustes", "Preguntas", "Auditoría"] as const;
 type Act = (body: unknown, ok?: string) => Promise<boolean>;
 type TransferItem = { ref: string; code: string; demo: boolean; amountMinor: number; currency: CurrencyCode; createdAt: string; expiresAt: string; claim: { at: string; reference: string; payer: string; bank: string } | null; customer: string };
 
@@ -186,6 +188,7 @@ export function AdminPanel() {
       </div>
       {tab === "Finanzas" && <FinanceTab key={JSON.stringify(data.finance.settings)} data={data.finance} act={act} />}
       {tab === "Clientes" && <ClientsTab data={data.crm} finance={data.finance.settings} act={act} />}
+      {tab === "Visitas" && <VisitsTab data={data.visits} />}
       {tab === "Cola de entrega" && <QueueTab data={data} act={act} sendPhoto={sendPhoto} />}
       {tab === "Transferencias" && <TransfersTab data={data} act={act} />}
       {tab === "Pedidos" && <OrdersTab data={data} act={act} sendPhoto={sendPhoto} />}

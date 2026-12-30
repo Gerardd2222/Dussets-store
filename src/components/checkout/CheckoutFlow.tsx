@@ -11,6 +11,7 @@ import { LoginForm } from "@/components/account/LoginForm";
 import { EMPTY_SIGNATURE, SignatureBox, signatureReady, type SignatureValue } from "./SignatureBox";
 import { Money } from "@/components/ui/Money";
 import { formatRobux } from "@/server/domain/money";
+import { countStep, timeZone } from "@/lib/visits";
 import type { Quote } from "@/server/store";
 
 type Recipient = { userId: number; username: string; displayName: string; avatarUrl: string | null; mode: "live" | "mock" };
@@ -96,6 +97,19 @@ export function CheckoutFlow() {
     return () => window.clearInterval(t);
   }, []);
 
+  // «Llegó al pago»: abrió esta página con algo en el carrito.
+  const hasCart = ready && cart.length > 0;
+  useEffect(() => {
+    if (hasCart) countStep("checkout");
+  }, [hasCart]);
+
+  const askOtherMethod = () => {
+    countStep("help");
+    const what = (quote?.lines ?? []).map((l) => `${l.quantity > 1 ? `${l.quantity} × ` : ""}${l.name}`).join(", ").slice(0, 200);
+    const from = currency === "MXN" ? "Soy de México. " : currency === "ARS" ? "Soy de Argentina. " : "Soy de (tu país). ";
+    window.dispatchEvent(new CustomEvent("ds:assistant", { detail: { human: true, question: `Hola. ${from}Quiero comprar ${what} y no uso Binance. Me gustaría pagar con: ` } }));
+  };
+
   const lines = useMemo(() => cart.map(toQuoteLine), [cart]);
   const canQuote = !!user && cart.length > 0 && (!hasItems || !!itemRecipient);
 
@@ -141,7 +155,7 @@ export function CheckoutFlow() {
     setPlacing(true);
     setPlaceErr(null);
     try {
-      const d = await apiFetch<{ code: string; redirectUrl: string }>("/api/checkout/order", { quoteId: quote.id, paymentMethod: method, useBalance, acceptTerms: terms, idempotencyKey: idem.current, signature: fee?.needsSignature ? { ...signature, name: signature.name.trim() } : null });
+      const d = await apiFetch<{ code: string; redirectUrl: string }>("/api/checkout/order", { quoteId: quote.id, paymentMethod: method, useBalance, acceptTerms: terms, tz: timeZone(), idempotencyKey: idem.current, signature: fee?.needsSignature ? { ...signature, name: signature.name.trim() } : null });
       clearCart();
       router.push(d.redirectUrl);
     } catch (e) {
@@ -266,6 +280,7 @@ export function CheckoutFlow() {
                 {currency !== "USDT" && <button type="button" className="btn btn--secondary btn--sm" onClick={() => setCurrency("USDT")}>Ver el total en USDT</button>}
               </div>
             )}
+            {currency !== "COP" && <button type="button" className="link-btn" onClick={askOtherMethod}>¿No usas Binance? Escríbenos</button>}
             {!catalog.commerceEnabled && <p className="muted co__hint">Modo de prueba: no se cobra dinero real.</p>}
           </section>
         )}

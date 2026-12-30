@@ -32,4 +32,4 @@ export function legalInfo(): LegalInfo {
   };
 }
 
-export const LEGAL_UPDATED = "26 de diciembre de 2026";
+export const LEGAL_UPDATED = "30 de diciembre de 2026";

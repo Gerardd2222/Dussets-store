@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { PublicCatalog } from "@/server/services";
+import { countStep } from "@/lib/visits";
 import type { CountryCode, DeliveryMethodId } from "@/server/domain/catalogSeed";
 import type { CurrencyCode } from "@/server/domain/money";
 import { track } from "@/lib/analytics";
@@ -195,6 +196,10 @@ export function StoreProvider({ catalog, initialCurrency = "COP", children }: { 
   useEffect(() => {
     if (ready) writeJson(PREFS_KEY, { country: prefs.country, currency: prefs.currency, language: prefs.language, delivery: prefs.method });
   }, [prefs.country, prefs.currency, prefs.language, prefs.method, ready]);
+
+  useEffect(() => {
+    if (!window.location.pathname.startsWith("/admin")) countStep("visit");
+  }, []);
 
   useEffect(() => {
     if (ready) writeJson(CART_KEY, cart);

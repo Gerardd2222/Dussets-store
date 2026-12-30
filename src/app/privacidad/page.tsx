@@ -30,6 +30,7 @@ export default function Privacy() {
             <li><strong>Pagos:</strong> si pagas por transferencia directa o Binance Pay, vemos los datos que muestra ese pago (como el nombre de quien paga y la referencia) para confirmarlo. Si usas una pasarela, solo recibimos el estado del pago, su identificador y el importe. <strong>Nunca vemos ni guardamos números de tarjeta, códigos de seguridad ni claves bancarias.</strong></li>
             <li><strong>Transferencia directa:</strong> la referencia del comprobante y el nombre o celular desde el que transferiste, para comprobar el pago.</li>
             <li><strong>Prueba de la compra:</strong> la dirección IP y el navegador desde los que haces el pedido y, con medios como la tarjeta, el nombre del titular y lo que aceptaste al pagar. Los usamos para prevenir fraudes y los compartimos con la pasarela o el banco solo si hay una disputa por ese pago.</li>
+            <li><strong>Visitas:</strong> contamos cuántas personas entran y llegan al pago por país, según la zona horaria del dispositivo. Son solo sumas por día: no guardamos quién fue. En los pedidos guardamos ese país aproximado.</li>
             <li><strong>Soporte:</strong> los mensajes que nos escribes en el chat.</li>
             <li><strong>Seguridad:</strong> la dirección IP y la fecha de intentos de acceso y de acciones sensibles, para prevenir fraudes.</li>
           </ul>

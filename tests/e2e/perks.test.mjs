@@ -535,3 +535,14 @@ test("venta por fuera: costo y reparto, al registrarla o después, y se deshace 
   for (const p of ["gerard", "gabo"]) assert.equal(cash(end, p), cash(start, p), p);
   assert.deepEqual(end.finance.settings.debts, start.finance.settings.debts);
 });
+
+test("visitas: se suman por país, sin contar al equipo ni aceptar otros orígenes", async () => {
+  const mx = async () => (await admin.call("/api/admin")).json.visits.ranges["1"].find((r) => r.country === "MX")?.visit ?? 0;
+  const before = await mx();
+  const body = { step: "visit", tz: "America/Mexico_City" };
+  assert.equal((await client().call("/api/visit", body)).status, 200);
+  assert.equal((await admin.call("/api/visit", body)).status, 200);
+  assert.equal(await mx(), before + 1, "la del panel no cuenta");
+  assert.equal((await client().call("/api/visit", { step: "otro", tz: "" })).status, 422);
+  assert.equal((await fetch(`${BASE}/api/visit`, { method: "POST", headers: { origin: "https://otro.example", "content-type": "application/json" }, body: JSON.stringify(body) })).status, 403);
+});

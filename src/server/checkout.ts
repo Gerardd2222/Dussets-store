@@ -43,6 +43,7 @@ import {
   type AttemptStatus,
   type FulfillmentStatus,
 } from "./domain/lifecycle.ts";
+import { countryOfTimeZone } from "./domain/geo.ts";
 import { PAYMENT_METHOD_IDS, type CountryCode, type PaymentMethodId } from "./domain/catalogSeed.ts";
 
 import { contactEmail } from "./guests.ts";
@@ -273,6 +274,8 @@ export const placeOrderSchema = z.object({
   useBalance: z.boolean(),
   acceptTerms: z.literal(true, { message: "Acepta las condiciones para continuar" }),
   idempotencyKey: z.string().uuid(),
+  /** Zona horaria del navegador: solo para saber de qué país llegan los pedidos. */
+  tz: z.string().max(64).optional(),
   /** Titular y aceptación: obligatorio con los medios que permiten contracargos. */
   signature: z
     .object({
@@ -376,7 +379,7 @@ export async function placeOrder(userId: string, input: z.infer<typeof placeOrde
         termsVersion: LEGAL_UPDATED,
       },
       signature: risky && input.signature ? { at: t, name: input.signature.name, version: SIGNATURE_VERSION, statements: [...SIGNATURE_STATEMENTS] } : null,
-      client: client ? { ip: client.ip, userAgent: client.userAgent.slice(0, 300) } : null,
+      client: client ? { ip: client.ip, userAgent: client.userAgent.slice(0, 300), ...(input.tz ? { country: countryOfTimeZone(input.tz) } : {}) } : null,
       lines: quote.lines.map((l) => ({ ...structuredClone(l), fulfillment: "waiting_payment" as FulfillmentStatus })),
       payment: "pending",
       paymentExpiresAt: new Date(Date.now() + db.settings.paymentTtlMinutes * 60_000).toISOString(),
